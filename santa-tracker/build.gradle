@@ -4,7 +4,7 @@ plugins {
     id 'org.jetbrains.kotlin.kapt'
 }
 
-def prop = { String name, String fallback -> project.hasProperty(name) ? project.property(name).toString().trim() : fallback }
+def prop = { String name, String fallback -> def v = project.hasProperty(name) ? project.property(name).toString().trim() : ''; v ? v : fallback }
 
 android {
     namespace 'com.google.android.apps.santatracker'
