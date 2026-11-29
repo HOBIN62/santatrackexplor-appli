@@ -57,8 +57,8 @@ jobs:
           java -jar bundletool.jar build-apks \
             --bundle=santa-tracker/build/outputs/bundle/release/santa-tracker-release.aab \
             --output=ste.apks --mode=universal \
-            --ks=santa-tracker/santatrackexplor.keystore --ks-pass=env:KS_PASS \
-            --ks-key-alias=santatrackexplor --key-pass=env:KS_PASS
+            --ks=santa-tracker/santatrackexplor.keystore --ks-pass="pass:$KS_PASS" \
+            --ks-key-alias=santatrackexplor --key-pass="pass:$KS_PASS"
           unzip -o ste.apks universal.apk
           mv universal.apk SantaTrackExplor.apk
           rm -f santa-tracker/santatrackexplor.keystore
