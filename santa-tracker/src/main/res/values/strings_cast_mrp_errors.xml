@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="error_start_session_failed" translation_description="Error message from Cast MediaRouteProvider that indicates that the provider was not able to connect to the selected Cast device. [CHAR LIMIT=NONE]">Impossible de démarrer une session avec l\'appareil Chromecast.</string>
+  <string name="error_session_ended" translation_description="Error message from Cast MediaRouteProvider that indicates that the provider has lost its connection to the selected Cast device. [CHAR LIMIT=NONE]">La connexion avec l\'appareil Chromecast a été perdue.</string>
+  <string name="error_ramp_command_failed" translation_description="Error message from Cast MediaRouteProvider that indicates that the provider got an error when sending a media command (e.g., load media, pause, etc.) to the selected Cast device. [CHAR LIMIT=NONE]">Impossible de contrôler le média.</string>
+  <string name="error_no_session" translation_description="Error message  from Cast MediaRouteProvider that indicates that the user's device is not connected to a Cast device.">Aucune connexion à l\'appareil Chromecast actuellement.</string>
+</resources>

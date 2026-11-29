@@ -1,0 +1,52 @@
+name: Photos de Noël des villes
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'outils/photos/**', '.github/workflows/photos.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow requests
+      - run: python3 outils/photos/noel.py --test
+  chercher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        partie: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow requests
+      - run: python3 outils/photos/noel.py --partie ${{ matrix.partie }}/6 outils/photos/villes.json parties
+      - uses: actions/upload-artifact@v4
+        with:
+          name: partie-${{ matrix.partie }}
+          path: parties/
+  fusion:
+    needs: chercher
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow requests
+      - uses: actions/download-artifact@v4
+        with:
+          path: parties
+          merge-multiple: true
+      - run: python3 outils/photos/noel.py --fusion outils/photos/villes.json parties sortie
+      - name: Publier sur la branche photos-noel
+        run: |
+          cd sortie
+          git init -q -b photos-noel
+          git config user.name "photos-bot"; git config user.email "bot@example.invalid"
+          git add -A; git commit -qm "Photos de Noël ($GITHUB_SHA)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" photos-noel

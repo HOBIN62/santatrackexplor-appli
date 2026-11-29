@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'com.google.android.apps.santatracker.compat'
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        minSdk rootProject.ext.minSdkVersion
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    api rootProject.ext.playServicesBase
+    api rootProject.ext.supportAnnotations
+    api 'androidx.fragment:fragment:1.8.5'
+    api 'androidx.core:core:1.13.1'
+    // Carte libre (OpenStreetMap / OpenFreeMap) à la place de Google Maps
+    api 'org.maplibre.gl:android-sdk:11.8.0'
+}

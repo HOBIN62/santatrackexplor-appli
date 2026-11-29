@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="back_to_map" translation_description="Button text to take user back to map view.">Retour à la carte</string>
+  <string name="back_to_village" translation_description="Button text to take user back to the village.">Retour au village</string>
+  <string name="go_to_play_store" translation_description="Prompt telling the user to upgrade the app">Cette version du jeu \"Sur la piste du père Noël\" est obsolète. Veuillez accéder au Play Store pour télécharger la dernière version.</string>
+  <string name="game_over" translation_description="Message shown at end of game">Jeu terminé</string>
+  <string name="loading_screen" translation_description="Content description for a single image on the loading screen above a progress indicator.">Écran de chargement</string>
+  <string name="menu_resume" translation_description="Text for resume game button">Reprendre</string>
+  <string name="menu_replay" translation_description="Text for replay game button">Réessayer</string>
+  <string name="menu_home" translation_description="Text for button to return to home screen">Accueil</string>
+  <string name="menu_share" translation_description="Share menu item. Will likely be high scores but could be others">Partager</string>
+  <string name="extra_large_present_key" translatable="false">extra_large_present</string>
+  <string name="error_fetch_module" translation_description="Error message shown when an error happens when downloading a game">Une erreur s\'est produite lors du téléchargement %1$s. Votre connexion réseau fonctionne-t-elle correctement ?</string>
+</resources>

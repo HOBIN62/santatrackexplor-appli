@@ -1,0 +1,27 @@
+# Supprime les anciennes versions publiées (Releases) : garde seulement la dernière Android et la dernière iPhone.
+# À lancer à la main : onglet Actions > « Nettoyer les anciennes versions » > Run workflow.
+name: Nettoyer les anciennes versions
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  nettoyer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Supprimer les anciennes versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          tags=$(gh release list -R "$REPO" -L 500 --json tagName -q '.[].tagName')
+          garde_apk=$(echo "$tags" | grep '^apk-' | sort -t- -k2 -n | tail -1)
+          garde_ipa=$(echo "$tags" | grep '^ipa-' | sort -t- -k2 -n | tail -1)
+          echo "On garde : $garde_apk et $garde_ipa"
+          for t in $tags; do
+            if [ "$t" != "$garde_apk" ] && [ "$t" != "$garde_ipa" ]; then
+              echo "Suppression de $t"
+              gh release delete "$t" -R "$REPO" --cleanup-tag -y
+            fi
+          done

@@ -1,0 +1,97 @@
+name: Appli iPhone
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'ios/**', '.github/workflows/ios.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Code PIN admin (secret)
+        env:
+          ADMIN_PIN: ${{ secrets.ADMIN_PIN }}
+        run: |
+          h=$(printf '%s' "${ADMIN_PIN:-0000}" | shasum -a 256 | cut -d' ' -f1)
+          sed -i '' "s/EMPREINTE_PIN_ADMIN/$h/" ios/SantaTrackExplor/Sources/Admin.swift
+
+      - name: Projet Xcode
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+          xcodebuild -version
+
+      - name: Compiler pour le simulateur
+        run: |
+          cd ios
+          xcodebuild -project SantaTrackExplor.xcodeproj -scheme SantaTrackExplor -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build-sim.log | grep -E "error:|warning: .*Sources|BUILD" | head -80
+          test -d build/Build/Products/Debug-iphonesimulator/SantaTrackExplor.app
+
+      - name: Essai sur un iPhone simulé
+        run: |
+          set -x
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Plus' in x['name']] or \
+            [x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          print(c[-1]['udid'])")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/SantaTrackExplor.app
+          B=fr.generationcineado.santatrackexplor
+          mkdir -p captures
+          lancer() { xcrun simctl terminate "$UDID" $B 2>/dev/null || true; sleep 1; xcrun simctl launch "$UDID" $B -essai "${@:2}"; sleep $1; }
+          lancer 15; xcrun simctl terminate "$UDID" $B || true    # premier lancement (plus lent)
+          lancer 8;                                                   xcrun simctl io "$UDID" screenshot captures/1-accueil-compte.png
+          lancer 6 -heure 1798124400000;                              xcrun simctl io "$UDID" screenshot captures/2-accueil-tournee.png
+          lancer 6 -heure 1798124400000 -defiler;                     xcrun simctl io "$UDID" screenshot captures/2b-accueil-jeux.png
+          lancer 7 -heure 1798124400000 -bas;                         xcrun simctl io "$UDID" screenshot captures/2c-carte-bouton.png
+          lancer 20 -heure 1798124400000 -suivi;                      xcrun simctl io "$UDID" screenshot captures/3-carte-vol.png
+          lancer 26 -heure 1798155140000 -suivi;                      xcrun simctl io "$UDID" screenshot captures/4-carte-paris.png
+          lancer 14 -heure 1798155140000 -suivi -fiches;              xcrun simctl io "$UDID" screenshot captures/5-fiches.png
+          lancer 8 -heure 1798155140000 -siri;                        xcrun simctl io "$UDID" screenshot captures/6-siri-vol.png
+          lancer 8 -heure 1798155330000 -siri;                        xcrun simctl io "$UDID" screenshot captures/6b-siri-escale.png
+          lancer 8 -heure 1796000000000 -siri;                        xcrun simctl io "$UDID" screenshot captures/6c-siri-avant.png
+          xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process == "SantaTrackExplor"' --style compact 2>/dev/null | grep -iE "error|fault|crash" | tail -30 || true
+          ls -la captures
+
+      - name: Publier les captures (branche captures-ios)
+        if: always()
+        run: |
+          [ -d captures ] || exit 0
+          cd captures
+          git init -q -b captures-ios
+          git config user.name "ios-bot"; git config user.email "bot@example.invalid"
+          git add -A; git commit -qm "Captures iPhone ($GITHUB_SHA)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" captures-ios
+
+      - name: Compiler l'appli pour iPhone (.ipa non signé)
+        run: |
+          cd ios
+          xcodebuild -project SantaTrackExplor.xcodeproj -scheme SantaTrackExplor -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee build-ios.log | grep -E "error:|BUILD" | head -40
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/SantaTrackExplor.app Payload/
+          zip -qry SantaTrackExplor.ipa Payload
+          ls -la SantaTrackExplor.ipa
+
+      - name: Publier l'appli
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ipa-${{ github.run_number }}
+          name: Appli iPhone ${{ github.run_number }}
+          body: Appli iPhone SantaTrackExplor (non signée, à installer avec AltStore).
+          files: ios/SantaTrackExplor.ipa
+          make_latest: false

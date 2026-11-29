@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.dynamic-feature'
+}
+
+android {
+    namespace 'com.google.android.apps.gumball'
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        minSdk rootProject.ext.minSdkVersion
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation project(':santa-tracker')
+    implementation rootProject.files('third_party/jbox2d/jbox2d-library-2.2.1.1.jar')
+}

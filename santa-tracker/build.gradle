@@ -1,0 +1,129 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.kapt'
+}
+
+def prop = { String name, String fallback -> project.hasProperty(name) ? project.property(name).toString().trim() : fallback }
+
+android {
+    namespace 'com.google.android.apps.santatracker'
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId "fr.generationcineado.santatrackexplor"
+        minSdk rootProject.ext.minSdkVersion
+        targetSdk rootProject.ext.targetSdkVersion
+        versionCode rootProject.ext.versionCode
+        versionName rootProject.ext.versionName
+        multiDexEnabled true
+
+        manifestPlaceholders = [mapsApiKey: prop('MAPS_API_KEY', '')]
+        buildConfigField 'String', 'ADMIN_PIN', '"' + prop('ADMIN_PIN', '0000') + '"'
+    }
+
+    signingConfigs {
+        release {
+            // Clé de signature : fournie par le secret KEYSTORE_BASE64 lors de la compilation sur GitHub.
+            // Sans elle (compilation sur un autre ordinateur), on utilise la clé de débogage d'Android.
+            def cle = file('santatrackexplor.keystore')
+            storeFile cle.exists() ? cle : file("${System.getProperty('user.home')}/.android/debug.keystore")
+            storePassword cle.exists() ? prop('KEYSTORE_PASSWORD', '') : 'android'
+            keyAlias cle.exists() ? 'santatrackexplor' : 'androiddebugkey'
+            keyPassword cle.exists() ? prop('KEYSTORE_PASSWORD', '') : 'android'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.release
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    bundle {
+        density { enableSplit = false }
+        language { enableSplit = false }
+        abi { enableSplit = false }
+    }
+
+    dynamicFeatures = [
+            ":cityquiz",
+            ":dasherdancer",
+            ":penguinswim",
+            ":presenttoss",
+            ":snowballrun",
+            ":gumball",
+            ":jetpack",
+            ":memory",
+            ":rocketsleigh"
+    ]
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        buildConfig true
+        resValues true
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation project(':tracker')
+
+    api project(':common')
+    api project(':playgames')
+    api project(':doodles-lib')
+
+    api rootProject.ext.kotlinRuntime
+
+    api rootProject.ext.design
+    api rootProject.ext.appCompat
+    api rootProject.ext.mediaRouter
+    api rootProject.ext.cardView
+    api rootProject.ext.recyclerView
+    api rootProject.ext.customTabs
+    api rootProject.ext.leanback
+    api rootProject.ext.coreKtx
+    api rootProject.ext.localBroadcast
+
+    api rootProject.ext.glide
+
+    api rootProject.ext.archLifecycleRuntime
+    api rootProject.ext.archLifecycleExtentions
+    kapt rootProject.ext.archLifecycleCompiler
+    api rootProject.ext.archRoomRuntime
+    kapt rootProject.ext.archRoomCompiler
+
+    api rootProject.ext.playServicesBase
+    api rootProject.ext.playServicesCastFramework
+
+    api rootProject.ext.daggerCore
+    api rootProject.ext.daggerAndroid
+    api rootProject.ext.daggerAndroidSupport
+    kapt rootProject.ext.daggerAndroidProcessor
+    kapt rootProject.ext.daggerCompiler
+
+    api rootProject.ext.constraintLayout
+    api rootProject.ext.flexbox
+    api rootProject.ext.seismic
+    api rootProject.ext.gson
+    api rootProject.ext.okhttp
+    api rootProject.ext.playCore
+
+}
+
+kapt {
+    correctErrorTypes true
+}

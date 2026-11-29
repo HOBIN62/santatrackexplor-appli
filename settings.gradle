@@ -1,0 +1,24 @@
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'SantaTrackExplor'
+
+include ':compat',
+        ':santa-tracker',
+        ':common',
+        ':tracker',
+        ':dasherdancer',
+        ':rocketsleigh',
+        ':doodles-lib',
+        ':snowballrun',
+        ':presenttoss',
+        ':penguinswim',
+        ':playgames',
+        ':jetpack',
+        ':memory',
+        ':gumball',
+        ':cityquiz'

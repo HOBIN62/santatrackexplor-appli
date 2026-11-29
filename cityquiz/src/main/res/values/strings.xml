@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="what_city" translation_description="Prompt directing the user to guess the location on the map">Où est-ce ?</string>
+  <string formatted="true" name="round_count_fmt" translation_description="Counter of rounds, ex: 1 of 5. These are rounds in a quiz game where each round represents a question the user must answer.">%1$d sur %2$d</string>
+  <string formatted="true" name="game_score_fmt" translation_description="Points so far in game, ex: 5 points">%1$d points</string>
+  <string name="photo_by" translation_description="To give credit to the photographor that took an image we display.">Photo de : %1$s</string>
+</resources>

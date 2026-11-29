@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SantaTrackExplor</title>
+<meta name="description" content="Suis le Père Noël le 24 décembre et joue au village des lutins.">
+<meta name="theme-color" content="#0f3480">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SantaTrackExplor">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=1">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+
+<!-- ===================== VILLAGE (accueil) ===================== -->
+<main id="village" class="vue">
+  <header id="entete" class="jour">
+    <canvas id="neige" aria-hidden="true"></canvas>
+    <img class="nuage n1" src="img/cloud.webp" alt="">
+    <img class="nuage n2" src="img/cloud.webp" alt="">
+    <img id="avion" src="img/plane.webp" alt="">
+    <div id="logo" role="button" tabindex="0" aria-label="SantaTrackExplor">
+      <span class="logo-texte">SantaTrackExplor</span>
+    </div>
+
+    <div id="bloc-compte" class="bloc">
+      <div id="compte" aria-live="off">
+        <div class="case"><b id="c-j">00</b><span>Jours</span></div>
+        <div class="case"><b id="c-h">00</b><span>Heures</span></div>
+        <div class="case"><b id="c-m">00</b><span>Min.</span></div>
+        <div class="case"><b id="c-s">00</b><span>s</span></div>
+      </div>
+      <p class="legende">Avant le décollage</p>
+    </div>
+
+    <div id="bloc-suivre" class="bloc" hidden>
+      <a id="btn-suivre" class="ruban" href="#suivi">Suivre le père Noël</a>
+    </div>
+
+    <div id="bloc-retour" class="bloc" hidden>
+      <p class="retour-texte">Le père Noël est rentré au pôle Nord&nbsp;!</p>
+      <a class="ruban petit" href="#suivi">Revoir sa tournée</a>
+    </div>
+
+    <div id="pere-noel" aria-hidden="true">
+      <img id="bras" src="img/santa_arm.webp" alt="">
+      <img id="corps" src="img/santa_body.webp" alt="">
+    </div>
+  </header>
+
+  <section class="rayon" id="rayon-jeux">
+    <h2>Jouer</h2>
+    <div class="grille" id="grille-jeux"></div>
+  </section>
+
+  <section class="rayon sombre" id="rayon-videos">
+    <h2>Regarder</h2>
+    <div class="grille" id="grille-videos"></div>
+  </section>
+
+  <footer id="pied">
+    <p>SantaTrackExplor · d'après Santa Tracker de Google (Apache 2.0)</p>
+    <p>Carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a></p>
+  </footer>
+</main>
+
+<!-- ===================== SUIVI (carte) ===================== -->
+<section id="suivi" class="vue" hidden>
+  <div id="carte"></div>
+  <a id="retour" href="#" aria-label="Retour au village">
+    <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+  </a>
+  <div id="compteur-cadeaux"><span>Cadeaux distribués</span><b id="nb-cadeaux">0</b></div>
+  <button id="suivre-pn" hidden aria-label="Suivre le père Noël"><img src="img/tracker/follow_santa.webp" alt=""></button>
+
+  <div id="feuille" class="repliee">
+    <button id="poignee" aria-label="Agrandir les fiches"><span></span></button>
+    <div id="bandeau">
+      <div class="col"><span id="b1-titre">Arrivée prévue dans</span><b id="b1-val">--:--</b></div>
+      <div class="col"><span id="b2-titre">Destination suivante</span><b id="b2-val">…</b></div>
+    </div>
+    <div id="fiches"></div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN (caché) ===================== -->
+<div id="admin" hidden>
+  <div class="admin-boite">
+    <form id="admin-pin">
+      <h2>Espace admin</h2>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Code PIN" aria-label="Code PIN">
+      <p id="pin-erreur" class="erreur" hidden>Code incorrect</p>
+      <div class="ligne">
+        <button type="button" class="secondaire" data-fermer>Annuler</button>
+        <button type="submit">Entrer</button>
+      </div>
+    </form>
+    <div id="admin-panneau" hidden>
+      <h2>SantaTrackExplor · admin</h2>
+      <pre id="admin-etat"></pre>
+      <h3>Vitesse du temps</h3>
+      <div class="ligne" id="vitesses"></div>
+      <h3>Aller à un moment de la tournée</h3>
+      <div class="pile" id="sauts"></div>
+      <button type="button" id="heure-reelle" class="secondaire">Revenir à l'heure réelle</button>
+      <p class="note">L'heure simulée ne concerne que cet appareil.</p>
+      <button type="button" class="secondaire" data-fermer>Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>window.STE_PIN_SHA256 = "EMPREINTE_PIN_ADMIN";</script>
+<script src="vendor/maplibre-gl.js?v=1" defer></script>
+<script src="app.js?v=1" defer></script>
+</body>
+</html>

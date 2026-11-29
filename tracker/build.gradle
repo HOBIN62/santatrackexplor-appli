@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.kapt'
+}
+
+android {
+    namespace 'com.google.android.apps.santatracker.tracker'
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        minSdk rootProject.ext.minSdkVersion
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    packaging {
+        resources { excludes += ['protobuf.meta'] }
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation project(':common')
+    implementation rootProject.ext.kotlinRuntime
+    implementation rootProject.ext.appCompat
+    implementation rootProject.ext.design
+    implementation rootProject.ext.coreKtx
+    implementation rootProject.ext.archLifecycleRuntime
+    implementation rootProject.ext.archLifecycleExtentions
+    kapt rootProject.ext.archLifecycleCompiler
+    implementation rootProject.ext.archRoomRuntime
+    kapt rootProject.ext.archRoomCompiler
+    implementation rootProject.ext.playServicesCastFramework
+    implementation rootProject.ext.gson
+    implementation rootProject.ext.daggerCore
+    implementation rootProject.ext.daggerAndroid
+    implementation rootProject.ext.daggerAndroidSupport
+    kapt rootProject.ext.daggerAndroidProcessor
+    kapt rootProject.ext.daggerCompiler
+    implementation rootProject.ext.glide
+}
+
+kapt {
+    correctErrorTypes true
+    arguments { arg("room.schemaLocation", "$projectDir/schemas".toString()) }
+}

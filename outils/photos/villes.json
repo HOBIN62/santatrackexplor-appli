@@ -1,0 +1,3296 @@
+[
+{
+"id": "takeoff",
+"key": "pôle nord|arctique",
+"city": "North Pole",
+"region": "Arctic",
+"city_fr": "Pôle Nord",
+"lat": 84.6,
+"lng": 168
+},
+{
+"id": "provideniya",
+"key": "provideniya|russie",
+"city": "Provideniya",
+"region": "Russia",
+"city_fr": "Provideniya",
+"lat": 64.436249,
+"lng": -173.233337
+},
+{
+"id": "anadyr",
+"key": "anadyr|russie",
+"city": "Anadyr",
+"region": "Russia",
+"city_fr": "Anadyr",
+"lat": 64.736656,
+"lng": 177.477371
+},
+{
+"id": "petropavlovsk-kamchatsky",
+"key": "petropavlovsk-kamtchatski|russie",
+"city": "Petropavlovsk-Kamchatsky",
+"region": "Russia",
+"city_fr": "Petropavlovsk-Kamtchatski",
+"lat": 53.061562,
+"lng": 158.622482
+},
+{
+"id": "bikini",
+"key": "atoll de bikini|îles marshall",
+"city": "Bikini",
+"region": "Marshall Islands",
+"city_fr": "Atoll de Bikini",
+"lat": 11.626074,
+"lng": 165.545318
+},
+{
+"id": "majuro",
+"key": "majuro|îles marshall",
+"city": "Majuro",
+"region": "Marshall Islands",
+"city_fr": "Majuro",
+"lat": 7.110464,
+"lng": 171.13456
+},
+{
+"id": "labasa",
+"key": "labasa|fidji",
+"city": "Labasa",
+"region": "Fiji",
+"city_fr": "Labasa",
+"lat": -16.466749,
+"lng": 179.339859
+},
+{
+"id": "suva",
+"key": "suva|fidji",
+"city": "Suva",
+"region": "Fiji",
+"city_fr": "Suva",
+"lat": -18.08769,
+"lng": 178.3841
+},
+{
+"id": "auckland",
+"key": "auckland|nouvelle-zélande",
+"city": "Auckland",
+"region": "New Zealand",
+"city_fr": "Auckland",
+"lat": -36.847385,
+"lng": 174.765735
+},
+{
+"id": "wanganui",
+"key": "wanganui|nouvelle-zélande",
+"city": "Wanganui",
+"region": "New Zealand",
+"city_fr": "Wanganui",
+"lat": -39.9300887,
+"lng": 175.0478901
+},
+{
+"id": "wellington",
+"key": "wellington|nouvelle-zélande",
+"city": "Wellington",
+"region": "New Zealand",
+"city_fr": "Wellington",
+"lat": -41.28648,
+"lng": 174.776217
+},
+{
+"id": "christchurch",
+"key": "christchurch|nouvelle-zélande",
+"city": "Christchurch",
+"region": "New Zealand",
+"city_fr": "Christchurch",
+"lat": -43.531637,
+"lng": 172.636645
+},
+{
+"id": "invercargill",
+"key": "invercargill|nouvelle-zélande",
+"city": "Invercargill",
+"region": "New Zealand",
+"city_fr": "Invercargill",
+"lat": -46.4131866,
+"lng": 168.3537731
+},
+{
+"id": "port_vila",
+"key": "port vila|vanuatu",
+"city": "Port Vila",
+"region": "Vanuatu",
+"city_fr": "Port Vila",
+"lat": -17.740391,
+"lng": 168.320999
+},
+{
+"id": "luganville",
+"key": "luganville|vanuatu",
+"city": "Luganville",
+"region": "Vanuatu",
+"city_fr": "Luganville",
+"lat": -15.51268,
+"lng": 167.151993
+},
+{
+"id": "honiara",
+"key": "honiara|îles salomon",
+"city": "Honiara",
+"region": "Solomon Islands",
+"city_fr": "Honiara",
+"lat": -9.426761,
+"lng": 159.948735
+},
+{
+"id": "gizo",
+"key": "gizo|îles salomon",
+"city": "Gizo",
+"region": "Solomon Islands",
+"city_fr": "Gizo",
+"lat": -8.1,
+"lng": 156.85
+},
+{
+"id": "kolonia",
+"key": "kolonia|micronésie",
+"city": "Kolonia",
+"region": "Micronesia",
+"city_fr": "Kolonia",
+"lat": 6.9608,
+"lng": 158.208795
+},
+{
+"id": "urup",
+"key": "urup|îles kouriles",
+"city": "Urup",
+"region": "Kuril Islands",
+"city_fr": "Urup",
+"lat": 45.89974,
+"lng": 149.982132
+},
+{
+"id": "onekotan",
+"key": "onekotan|îles kouriles",
+"city": "Onekotan",
+"region": "Kuril Islands",
+"city_fr": "Onekotan",
+"lat": 49.445231,
+"lng": 154.765861
+},
+{
+"id": "magadan",
+"key": "magadan|russie",
+"city": "Magadan",
+"region": "Russia",
+"city_fr": "Magadan",
+"lat": 59.55632,
+"lng": 150.81308
+},
+{
+"id": "yuzhno-sakhalinsk",
+"key": "ioujno-sakhalinsk|île de sakhaline",
+"city": "Yuzhno-Sakhalinsk",
+"region": "Sakhalin Island",
+"city_fr": "Ioujno-Sakhalinsk",
+"lat": 50.157665,
+"lng": 143.18821
+},
+{
+"id": "birobidzhan",
+"key": "birobidjan|russie",
+"city": "Birobidzhan",
+"region": "Russia",
+"city_fr": "Birobidjan",
+"lat": 48.783333,
+"lng": 132.933333
+},
+{
+"id": "vladivostok",
+"key": "vladivostok|russie",
+"city": "Vladivostok",
+"region": "Russia",
+"city_fr": "Vladivostok",
+"lat": 43.13137,
+"lng": 131.923828
+},
+{
+"id": "chichi-jima_island",
+"key": "île chichi-jima|japon",
+"city": "Chichi-jima Island",
+"region": "Japan",
+"city_fr": "Île Chichi-jima",
+"lat": 27.094,
+"lng": 142.192
+},
+{
+"id": "iwo_jima",
+"key": "iwo jima|japon",
+"city": "Iwo Jima",
+"region": "Japan",
+"city_fr": "Iwo Jima",
+"lat": 24.783305,
+"lng": 141.319448
+},
+{
+"id": "andersen_afb",
+"key": "base aérienne andersen|guam",
+"city": "Andersen AFB",
+"region": "Guam",
+"city_fr": "Base aérienne Andersen",
+"lat": 13.58505,
+"lng": 144.93237
+},
+{
+"id": "hagatna",
+"key": "hagåtña|guam",
+"city": "Hagatna",
+"region": "Guam",
+"city_fr": "Hagåtña",
+"lat": 13.46671,
+"lng": 144.746506
+},
+{
+"id": "yap_islands",
+"key": "îles yap|micronésie",
+"city": "Yap Islands",
+"region": "Micronesia",
+"city_fr": "Îles Yap",
+"lat": 9.537352,
+"lng": 138.124779
+},
+{
+"id": "rabaul",
+"key": "rabaul|papouasie-nouvelle-guinée",
+"city": "Rabaul",
+"region": "Papua New Guinea",
+"city_fr": "Rabaul",
+"lat": -4.21029,
+"lng": 152.1516
+},
+{
+"id": "lae",
+"key": "lae|papouasie-nouvelle-guinée",
+"city": "Lae",
+"region": "Papua New Guinea",
+"city_fr": "Lae",
+"lat": -6.72367,
+"lng": 146.990906
+},
+{
+"id": "port_moresby",
+"key": "port moresby|papouasie-nouvelle-guinée",
+"city": "Port Moresby",
+"region": "Papua New Guinea",
+"city_fr": "Port Moresby",
+"lat": -9.481553,
+"lng": 147.190242
+},
+{
+"id": "cairns",
+"key": "cairns|australie",
+"city": "Cairns",
+"region": "Australia",
+"city_fr": "Cairns",
+"lat": -16.923151,
+"lng": 145.773897
+},
+{
+"id": "townsville",
+"key": "townsville|australie",
+"city": "Townsville",
+"region": "Australia",
+"city_fr": "Townsville",
+"lat": -19.258106,
+"lng": 146.818351
+},
+{
+"id": "mackay",
+"key": "mackay|australie",
+"city": "Mackay",
+"region": "Australia",
+"city_fr": "Mackay",
+"lat": -21.14342,
+"lng": 149.186845
+},
+{
+"id": "brisbane",
+"key": "brisbane|australie",
+"city": "Brisbane",
+"region": "Australia",
+"city_fr": "Brisbane",
+"lat": -27.46758,
+"lng": 153.027892
+},
+{
+"id": "sydney",
+"key": "sydney|australie",
+"city": "Sydney",
+"region": "Australia",
+"city_fr": "Sydney",
+"lat": -33.867139,
+"lng": 151.207114
+},
+{
+"id": "wollongong",
+"key": "wollongong|australie",
+"city": "Wollongong",
+"region": "Australia",
+"city_fr": "Wollongong",
+"lat": -34.424984,
+"lng": 150.8931239
+},
+{
+"id": "canberra",
+"key": "canberra|australie",
+"city": "Canberra",
+"region": "Australia",
+"city_fr": "Canberra",
+"lat": -35.28204,
+"lng": 149.12858
+},
+{
+"id": "melbourne",
+"key": "melbourne|australie",
+"city": "Melbourne",
+"region": "Australia",
+"city_fr": "Melbourne",
+"lat": -37.814251,
+"lng": 144.963169
+},
+{
+"id": "hobart",
+"key": "hobart|tasmanie",
+"city": "Hobart",
+"region": "Tasmania",
+"city_fr": "Hobart",
+"lat": -42.882743,
+"lng": 147.330234
+},
+{
+"id": "adelaide",
+"key": "adelaide|australie",
+"city": "Adelaide",
+"region": "Australia",
+"city_fr": "Adelaide",
+"lat": -34.92577,
+"lng": 138.599732
+},
+{
+"id": "alice_springs",
+"key": "alice springs|australie",
+"city": "Alice Springs",
+"region": "Australia",
+"city_fr": "Alice Springs",
+"lat": -23.700358,
+"lng": 133.880889
+},
+{
+"id": "darwin",
+"key": "darwin|australie",
+"city": "Darwin",
+"region": "Australia",
+"city_fr": "Darwin",
+"lat": -12.461334,
+"lng": 130.841904
+},
+{
+"id": "bungku_utara",
+"key": "bungku utara|indonésie",
+"city": "Bungku Utara",
+"region": "Indonesia",
+"city_fr": "Bungku Utara",
+"lat": -1.7736183,
+"lng": 121.7101995
+},
+{
+"id": "koror",
+"key": "koror|palaos",
+"city": "Koror",
+"region": "Palau",
+"city_fr": "Koror",
+"lat": 7.343782,
+"lng": 134.484604
+},
+{
+"id": "naha",
+"key": "naha|okinawa, japon",
+"city": "Naha",
+"region": "Okinawa, Japan",
+"city_fr": "Naha",
+"lat": 26.228759,
+"lng": 127.688942
+},
+{
+"id": "kobe",
+"key": "kobe|japon",
+"city": "Kobe",
+"region": "Japan",
+"city_fr": "Kobe",
+"lat": 34.692251,
+"lng": 135.164986
+},
+{
+"id": "kyoto",
+"key": "kyoto|japon",
+"city": "Kyoto",
+"region": "Japan",
+"city_fr": "Kyoto",
+"lat": 35.011636,
+"lng": 135.768029
+},
+{
+"id": "nagoya",
+"key": "nagoya|japon",
+"city": "Nagoya",
+"region": "Japan",
+"city_fr": "Nagoya",
+"lat": 35.182227,
+"lng": 136.906128
+},
+{
+"id": "fuji",
+"key": "mont fuji|japon",
+"city": "Mt Fuji",
+"region": "Japan",
+"city_fr": "Mont Fuji",
+"lat": 35.36497,
+"lng": 138.731275
+},
+{
+"id": "ayase",
+"key": "ayase|japon",
+"city": "Ayase",
+"region": "Japan",
+"city_fr": "Ayase",
+"lat": 35.4371752,
+"lng": 139.4261482
+},
+{
+"id": "yokohama",
+"key": "yokohama|japon",
+"city": "Yokohama",
+"region": "Japan",
+"city_fr": "Yokohama",
+"lat": 35.443708,
+"lng": 139.638026
+},
+{
+"id": "tokyo",
+"key": "tokyo|japon",
+"city": "Tokyo",
+"region": "Japan",
+"city_fr": "Tokyo",
+"lat": 35.678451,
+"lng": 139.682282
+},
+{
+"id": "sendai",
+"key": "sendai|japon",
+"city": "Sendai",
+"region": "Japan",
+"city_fr": "Sendai",
+"lat": 38.268645,
+"lng": 140.869102
+},
+{
+"id": "seoul",
+"key": "séoul|corée du sud",
+"city": "Seoul",
+"region": "South Korea",
+"city_fr": "Séoul",
+"lat": 37.566535,
+"lng": 126.977969
+},
+{
+"id": "pyongyang",
+"key": "pyongyang|corée du nord",
+"city": "P’yongyang",
+"region": "North Korea",
+"city_fr": "Pyongyang",
+"lat": 39.014916,
+"lng": 125.71106
+},
+{
+"id": "yakutsk",
+"key": "iakoutsk|russie",
+"city": "Yakutsk",
+"region": "Russia",
+"city_fr": "Iakoutsk",
+"lat": 62.039261,
+"lng": 129.746399
+},
+{
+"id": "irkutsk",
+"key": "irkoutsk|russie",
+"city": "Irkutsk",
+"region": "Russia",
+"city_fr": "Irkoutsk",
+"lat": 52.275261,
+"lng": 104.30864
+},
+{
+"id": "bayanchandmani",
+"key": "bayanchandmani|mongolie",
+"city": "Bayanchandmani",
+"region": "Mongolia",
+"city_fr": "Bayanchandmani",
+"lat": 48.2252778,
+"lng": 106.2913889
+},
+{
+"id": "wall_of_china",
+"key": "grande muraille de chine|chine",
+"city": "Wall of China",
+"region": "China",
+"city_fr": "Grande Muraille de Chine",
+"lat": 40.336717,
+"lng": 116.033564
+},
+{
+"id": "beijing",
+"key": "pékin|chine",
+"city": "Beijing",
+"region": "China",
+"city_fr": "Pékin",
+"lat": 39.904214,
+"lng": 116.407413
+},
+{
+"id": "tianjin",
+"key": "tianjin|chine",
+"city": "Tianjin",
+"region": "China",
+"city_fr": "Tianjin",
+"lat": 39.121079,
+"lng": 117.214389
+},
+{
+"id": "chongqing",
+"key": "chongqing|chine",
+"city": "Chongqing",
+"region": "China",
+"city_fr": "Chongqing",
+"lat": 29.552778,
+"lng": 106.545833
+},
+{
+"id": "shanghai",
+"key": "shanghai|chine",
+"city": "Shanghai",
+"region": "China",
+"city_fr": "Shanghai",
+"lat": 31.222222,
+"lng": 121.475
+},
+{
+"id": "zhaoqing",
+"key": "zhaoqing|chine",
+"city": "Zhaoqing",
+"region": "China",
+"city_fr": "Zhaoqing",
+"lat": 23.047192,
+"lng": 112.465091
+},
+{
+"id": "kowloon",
+"key": "kowloon|hong kong",
+"city": "Kowloon",
+"region": " Hong Kong",
+"city_fr": "Kowloon",
+"lat": 22.321423,
+"lng": 114.169003
+},
+{
+"id": "taipei",
+"key": "taipei|taïwan",
+"city": "Taipei",
+"region": "Taiwan",
+"city_fr": "Taipei",
+"lat": 25.091818,
+"lng": 121.559601
+},
+{
+"id": "calumpit",
+"key": "calumpit|philippines",
+"city": "Calumpit",
+"region": "Philippines",
+"city_fr": "Calumpit",
+"lat": 14.917085,
+"lng": 120.766611
+},
+{
+"id": "manila",
+"key": "manille|philippines",
+"city": "Manila",
+"region": "Philippines",
+"city_fr": "Manille",
+"lat": 14.583333,
+"lng": 120.966667
+},
+{
+"id": "zamboanga",
+"key": "zamboanga|philippines",
+"city": "Zamboanga",
+"region": "Philippines",
+"city_fr": "Zamboanga",
+"lat": 6.90553,
+"lng": 122.068604
+},
+{
+"id": "muara",
+"key": "muara|brunei",
+"city": "Muara",
+"region": "Brunei",
+"city_fr": "Muara",
+"lat": 4.805784,
+"lng": 114.646698
+},
+{
+"id": "bintulu",
+"key": "bintulu|malaisie",
+"city": "Bintulu",
+"region": "Malaysia",
+"city_fr": "Bintulu",
+"lat": 3.193499,
+"lng": 113.467076
+},
+{
+"id": "makassar",
+"key": "makassar|indonésie",
+"city": "Makassar",
+"region": "Indonesia",
+"city_fr": "Makassar",
+"lat": -5.152193,
+"lng": 119.412399
+},
+{
+"id": "broome",
+"key": "broome|australie",
+"city": "Broome",
+"region": "Australia",
+"city_fr": "Broome",
+"lat": -17.955123,
+"lng": 122.241457
+},
+{
+"id": "albany",
+"key": "albany|australie",
+"city": "Albany",
+"region": "Australia",
+"city_fr": "Albany",
+"lat": -35.023873,
+"lng": 117.883543
+},
+{
+"id": "bunbury",
+"key": "bunbury|australie",
+"city": "Bunbury",
+"region": "Australia",
+"city_fr": "Bunbury",
+"lat": -33.327112,
+"lng": 115.636993
+},
+{
+"id": "fremantle",
+"key": "fremantle|australie",
+"city": "Fremantle",
+"region": "Australia",
+"city_fr": "Fremantle",
+"lat": -32.055736,
+"lng": 115.747061
+},
+{
+"id": "perth",
+"key": "perth|australie",
+"city": "Perth",
+"region": "Australia",
+"city_fr": "Perth",
+"lat": -31.9554,
+"lng": 115.85859
+},
+{
+"id": "the_settlement",
+"key": "the settlement|île christmas",
+"city": "The Settlement",
+"region": "Christmas Island",
+"city_fr": "The Settlement",
+"lat": -10.428593,
+"lng": 105.680687
+},
+{
+"id": "cipongkor",
+"key": "cipongkor|indonésie",
+"city": "Cipongkor",
+"region": "Indonesia",
+"city_fr": "Cipongkor",
+"lat": -6.9356019,
+"lng": 107.3588506
+},
+{
+"id": "jakarta",
+"key": "jakarta|indonésie",
+"city": "Jakarta",
+"region": "Indonesia",
+"city_fr": "Jakarta",
+"lat": -6.211544,
+"lng": 106.845172
+},
+{
+"id": "singapore",
+"key": "singapour|singapour",
+"city": "Singapore",
+"region": "Republic of Singapore",
+"city_fr": "Singapour",
+"lat": 1.370414,
+"lng": 103.822861
+},
+{
+"id": "taiping",
+"key": "taiping|malaisie",
+"city": "Taiping",
+"region": "Malaysia",
+"city_fr": "Taiping",
+"lat": 4.856756,
+"lng": 100.728203
+},
+{
+"id": "port_blair",
+"key": "port blair|îles andaman",
+"city": "Port Blair",
+"region": "Andaman Islands",
+"city_fr": "Port Blair",
+"lat": 11.618338,
+"lng": 92.722088
+},
+{
+"id": "bangkok",
+"key": "bangkok|thaïlande",
+"city": "Bangkok",
+"region": "Thailand",
+"city_fr": "Bangkok",
+"lat": 13.723419,
+"lng": 100.476232
+},
+{
+"id": "phnom_penh",
+"key": "phnom penh|cambodge",
+"city": "Phnom Penh",
+"region": "Cambodia",
+"city_fr": "Phnom Penh",
+"lat": 11.558831,
+"lng": 104.917445
+},
+{
+"id": "vientiane",
+"key": "vientiane|laos",
+"city": "Vientiane",
+"region": "Laos",
+"city_fr": "Vientiane",
+"lat": 17.962769,
+"lng": 102.614429
+},
+{
+"id": "hanoi",
+"key": "hanoi|viêt nam",
+"city": "Hanoi",
+"region": "Vietnam",
+"city_fr": "Hanoi",
+"lat": 21.033333,
+"lng": 105.85
+},
+{
+"id": "lhasa",
+"key": "lhasa|chine",
+"city": "Lhasa",
+"region": "China",
+"city_fr": "Lhasa",
+"lat": 29.647222,
+"lng": 91.145833
+},
+{
+"id": "urumqi",
+"key": "ürümqi|chine",
+"city": "Urumqi",
+"region": "China",
+"city_fr": "Ürümqi",
+"lat": 43.825645,
+"lng": 87.616823
+},
+{
+"id": "krasnoyarsk",
+"key": "krasnoïarsk|russie",
+"city": "Krasnoyarsk",
+"region": "Russia",
+"city_fr": "Krasnoïarsk",
+"lat": 56.001251,
+"lng": 92.88559
+},
+{
+"id": "norilsk",
+"key": "norilsk|russie",
+"city": "Noril’sk",
+"region": "Russia",
+"city_fr": "Norilsk",
+"lat": 69.330406,
+"lng": 88.220482
+},
+{
+"id": "dudinka",
+"key": "doudinka|russie",
+"city": "Dudinka",
+"region": "Russia",
+"city_fr": "Doudinka",
+"lat": 69.408341,
+"lng": 86.181664
+},
+{
+"id": "omsk",
+"key": "omsk|russie",
+"city": "Omsk",
+"region": "Russia",
+"city_fr": "Omsk",
+"lat": 54.970902,
+"lng": 73.393753
+},
+{
+"id": "pavlodar",
+"key": "pavlodar|kazakhstan",
+"city": "Pavlodar",
+"region": "Kazakhstan",
+"city_fr": "Pavlodar",
+"lat": 52.240821,
+"lng": 76.436789
+},
+{
+"id": "kara-kol",
+"key": "karakol|kirghizistan",
+"city": "Kara-Kol",
+"region": "Kyrgyzstan",
+"city_fr": "Karakol",
+"lat": 41.5661,
+"lng": 77.8521
+},
+{
+"id": "kulob",
+"key": "kulob|tadjikistan",
+"city": "Kulob",
+"region": "Tajikistan",
+"city_fr": "Kulob",
+"lat": 37.9097,
+"lng": 69.75
+},
+{
+"id": "mount_everest",
+"key": "mont everest|népal",
+"city": "Mount Everest",
+"region": "Nepal",
+"city_fr": "Mont Everest",
+"lat": 27.983333,
+"lng": 86.933333
+},
+{
+"id": "pokhara",
+"key": "pokhara|népal",
+"city": "Pokhara",
+"region": "Nepal",
+"city_fr": "Pokhara",
+"lat": 28.2025654,
+"lng": 83.985008
+},
+{
+"id": "kolkata",
+"key": "kolkata|inde",
+"city": "Kolkata",
+"region": "India",
+"city_fr": "Kolkata",
+"lat": 22.572646,
+"lng": 88.363895
+},
+{
+"id": "dhaka",
+"key": "dhaka|bangladesh",
+"city": "Dhaka",
+"region": "Bangladesh",
+"city_fr": "Dhaka",
+"lat": 23.709921,
+"lng": 90.407143
+},
+{
+"id": "chiang_mai",
+"key": "chiang mai|thaïlande",
+"city": "Chiang Mai",
+"region": "Thailand",
+"city_fr": "Chiang Mai",
+"lat": 18.780217,
+"lng": 98.96759
+},
+{
+"id": "taunggyi",
+"key": "taunggyi|birmanie (myanmar)",
+"city": "Taunggyi",
+"region": "Burma (Myanmar) ",
+"city_fr": "Taunggyi",
+"lat": 17.094561,
+"lng": 97.183022
+},
+{
+"id": "diego_garcia",
+"key": "diego garcia|territoire britannique de l'océan indien",
+"city": "Diego Garcia",
+"region": "British Indian Ocean Territory",
+"city_fr": "Diego Garcia",
+"lat": -7.336367,
+"lng": 72.422489
+},
+{
+"id": "maldives",
+"key": "malé|maldives",
+"city": "Male",
+"region": "Maldives",
+"city_fr": "Malé",
+"lat": 3.202778,
+"lng": 73.22068
+},
+{
+"id": "bangalore",
+"key": "bangalore|inde",
+"city": "Bangalore",
+"region": "India",
+"city_fr": "Bangalore",
+"lat": 12.97378,
+"lng": 77.594376
+},
+{
+"id": "badulla",
+"key": "badulla|sri lanka",
+"city": "Badulla",
+"region": "Sri Lanka",
+"city_fr": "Badulla",
+"lat": 6.9935,
+"lng": 81.0473
+},
+{
+"id": "mumbai",
+"key": "mumbai|inde",
+"city": "Mumbai",
+"region": "India",
+"city_fr": "Mumbai",
+"lat": 19.017656,
+"lng": 72.856178
+},
+{
+"id": "taj_mahal",
+"key": "taj mahal|inde",
+"city": "Taj Mahal",
+"region": "India",
+"city_fr": "Taj Mahal",
+"lat": 27.174858,
+"lng": 78.042383
+},
+{
+"id": "new_delhi",
+"key": "new delhi|inde",
+"city": "New Delhi",
+"region": "India",
+"city_fr": "New Delhi",
+"lat": 28.635308,
+"lng": 77.22496
+},
+{
+"id": "mussoorie",
+"key": "mussoorie|inde",
+"city": "Mussoorie",
+"region": "India",
+"city_fr": "Mussoorie",
+"lat": 30.449895,
+"lng": 78.080006
+},
+{
+"id": "karachi",
+"key": "karachi|pakistan",
+"city": "Karachi",
+"region": "Pakistan",
+"city_fr": "Karachi",
+"lat": 24.893379,
+"lng": 67.028061
+},
+{
+"id": "islamabad",
+"key": "islamabad|pakistan",
+"city": "Islamabad",
+"region": "Pakistan",
+"city_fr": "Islamabad",
+"lat": 33.718151,
+"lng": 73.060547
+},
+{
+"id": "mazar-e_sharif",
+"key": "mazâr-e charif|afghanistan",
+"city": "Mazar-e Sharif",
+"region": "Afghanistan",
+"city_fr": "Mazâr-e Charif",
+"lat": 36.7075,
+"lng": 67.108
+},
+{
+"id": "balkanabat",
+"key": "balkanabat|turkménistan",
+"city": "Balkanabat",
+"region": "Turkmenistan",
+"city_fr": "Balkanabat",
+"lat": 39.5119,
+"lng": 54.365
+},
+{
+"id": "zarafshan",
+"key": "zarafshan|ouzbékistan",
+"city": "Zarafshan",
+"region": "Uzbekistan",
+"city_fr": "Zarafshan",
+"lat": 41.578861,
+"lng": 64.19313
+},
+{
+"id": "aqtobe",
+"key": "aqtobe|kazakhstan",
+"city": "Aqtobe",
+"region": "Kazakhstan",
+"city_fr": "Aqtobe",
+"lat": 50.270931,
+"lng": 57.23138
+},
+{
+"id": "kirov",
+"key": "kirov|russie",
+"city": "Kirov",
+"region": "Russia",
+"city_fr": "Kirov",
+"lat": 58.596081,
+"lng": 49.662659
+},
+{
+"id": "samara",
+"key": "samara|russie",
+"city": "Samara",
+"region": "Russia",
+"city_fr": "Samara",
+"lat": 53.20216,
+"lng": 50.159618
+},
+{
+"id": "gori",
+"key": "gori|géorgie",
+"city": "Gori",
+"region": "Georgia",
+"city_fr": "Gori",
+"lat": 41.981361,
+"lng": 44.109539
+},
+{
+"id": "laki",
+"key": "laki|azerbaïdjan",
+"city": "Laki",
+"region": "Azerbaijan",
+"city_fr": "Laki",
+"lat": 40.56028,
+"lng": 47.42583
+},
+{
+"id": "yerevan",
+"key": "erevan|arménie",
+"city": "Yerevan",
+"region": "Armenia",
+"city_fr": "Erevan",
+"lat": 40.15959,
+"lng": 44.508999
+},
+{
+"id": "tehran",
+"key": "téhéran|iran",
+"city": "Tehran",
+"region": "Iran",
+"city_fr": "Téhéran",
+"lat": 35.696111,
+"lng": 51.423056
+},
+{
+"id": "kuwait_city",
+"key": "koweït|koweït",
+"city": "Kuwait City",
+"region": "Kuwait",
+"city_fr": "Koweït",
+"lat": 29.3697222,
+"lng": 47.9783333
+},
+{
+"id": "mina_jabal_ali",
+"key": "djebel ali|émirats arabes unis",
+"city": "Mina Jabal Ali",
+"region": "United Arab Emirates",
+"city_fr": "Djebel Ali",
+"lat": 24.988527,
+"lng": 55.06691
+},
+{
+"id": "sur",
+"key": "sur|oman",
+"city": "Sur",
+"region": "Oman",
+"city_fr": "Sur",
+"lat": 22.568,
+"lng": 59.5269
+},
+{
+"id": "victoria",
+"key": "victoria|seychelles",
+"city": "Victoria",
+"region": "Seychelles",
+"city_fr": "Victoria",
+"lat": -4.6309,
+"lng": 55.4466
+},
+{
+"id": "mahebourg",
+"key": "mahébourg|maurice",
+"city": "Mahebourg",
+"region": "Mauritius",
+"city_fr": "Mahébourg",
+"lat": -20.4069809,
+"lng": 57.70042
+},
+{
+"id": "enderby_land",
+"key": "terre d'enderby|antarctique",
+"city": "Enderby Land",
+"region": "Antarctic",
+"city_fr": "Terre d'Enderby",
+"lat": -67.5,
+"lng": 53
+},
+{
+"id": "crozet_islands",
+"key": "îles crozet|terres australes françaises",
+"city": "Crozet Islands",
+"region": "French Southern Territories",
+"city_fr": "Îles Crozet",
+"lat": -46.413245,
+"lng": 51.800537
+},
+{
+"id": "prince_edward_islands",
+"key": "îles du prince-édouard|afrique du sud",
+"city": "Prince Edward Islands",
+"region": "South Africa",
+"city_fr": "Îles du Prince-Édouard",
+"lat": -46.642847,
+"lng": 37.93647
+},
+{
+"id": "taolagnaro",
+"key": "taolagnaro|madagascar",
+"city": "Taolagnaro",
+"region": "Madagascar",
+"city_fr": "Taolagnaro",
+"lat": -25.0245,
+"lng": 46.9886
+},
+{
+"id": "mahajanga",
+"key": "mahajanga|madagascar",
+"city": "Mahajanga",
+"region": "Madagascar",
+"city_fr": "Mahajanga",
+"lat": -16.616666,
+"lng": 46.686174
+},
+{
+"id": "moroni",
+"key": "moroni|comores",
+"city": "Moroni",
+"region": "Comoros",
+"city_fr": "Moroni",
+"lat": -11.7004,
+"lng": 43.2412
+},
+{
+"id": "zanzibar",
+"key": "zanzibar|tanzanie",
+"city": "Zanzibar",
+"region": "Tanzania",
+"city_fr": "Zanzibar",
+"lat": -6.097406,
+"lng": 39.3822
+},
+{
+"id": "mombasa",
+"key": "mombasa|kenya",
+"city": "Mombasa",
+"region": "Kenya",
+"city_fr": "Mombasa",
+"lat": -4.053054,
+"lng": 39.672859
+},
+{
+"id": "kampala",
+"key": "kampala|ouganda",
+"city": "Kampala",
+"region": "Uganda",
+"city_fr": "Kampala",
+"lat": 0.314482,
+"lng": 32.580986
+},
+{
+"id": "soroti",
+"key": "soroti|ouganda",
+"city": "Soroti",
+"region": "Uganda",
+"city_fr": "Soroti",
+"lat": 1.71509,
+"lng": 33.61104
+},
+{
+"id": "jima",
+"key": "jimma|éthiopie",
+"city": "Jima",
+"region": "Ethiopia",
+"city_fr": "Jimma",
+"lat": 7.916667,
+"lng": 40.033333
+},
+{
+"id": "jizan",
+"key": "jizan|arabie saoudite",
+"city": "Jizan",
+"region": "Saudi Arabia",
+"city_fr": "Jizan",
+"lat": 16.884389,
+"lng": 42.567816
+},
+{
+"id": "baghdad",
+"key": "bagdad|irak",
+"city": "Baghdad",
+"region": "Iraq",
+"city_fr": "Bagdad",
+"lat": 33.3157,
+"lng": 44.3922
+},
+{
+"id": "moscow",
+"key": "moscou|russie",
+"city": "Moscow",
+"region": "Russia",
+"city_fr": "Moscou",
+"lat": 55.755786,
+"lng": 37.617633
+},
+{
+"id": "klin",
+"key": "klin|russie",
+"city": "Klin",
+"region": "Russia",
+"city_fr": "Klin",
+"lat": 56.334431,
+"lng": 36.721115
+},
+{
+"id": "st_petersburg",
+"key": "saint-pétersbourg|russie",
+"city": "St. Petersburg",
+"region": "Russia",
+"city_fr": "Saint-Pétersbourg",
+"lat": 59.939039,
+"lng": 30.315785
+},
+{
+"id": "kokkola",
+"key": "kokkola|finlande",
+"city": "Kokkola",
+"region": "Finland",
+"city_fr": "Kokkola",
+"lat": 63.838481,
+"lng": 23.130477
+},
+{
+"id": "helsinki",
+"key": "helsinki|finlande",
+"city": "Helsinki",
+"region": "Finland",
+"city_fr": "Helsinki",
+"lat": 60.17294,
+"lng": 24.936218
+},
+{
+"id": "tartu",
+"key": "tartu|estonie",
+"city": "Tartu",
+"region": "Estonia",
+"city_fr": "Tartu",
+"lat": 58.370884,
+"lng": 26.714828
+},
+{
+"id": "valmiera",
+"key": "valmiera|lettonie",
+"city": "Valmiera",
+"region": "Latvia",
+"city_fr": "Valmiera",
+"lat": 57.543388,
+"lng": 25.429757
+},
+{
+"id": "panevezys",
+"key": "panevėžys|lituanie",
+"city": "Panevezys",
+"region": "Lithuania",
+"city_fr": "Panevėžys",
+"lat": 55.7374357,
+"lng": 24.3703332
+},
+{
+"id": "pinsk",
+"key": "pinsk|biélorussie",
+"city": "Pinsk",
+"region": "Belarus",
+"city_fr": "Pinsk",
+"lat": 52.122623,
+"lng": 26.090521
+},
+{
+"id": "kirovohrad",
+"key": "kropyvnytskyï|ukraine",
+"city": "Kirovohrad",
+"region": "Ukraine",
+"city_fr": "Kropyvnytskyï",
+"lat": 48.51754,
+"lng": 32.249933
+},
+{
+"id": "chisinau",
+"key": "chișinău|moldavie",
+"city": "Chisinau",
+"region": "Moldova",
+"city_fr": "Chișinău",
+"lat": 47.016717,
+"lng": 28.849742
+},
+{
+"id": "brasov",
+"key": "brașov|roumanie",
+"city": "Brasov",
+"region": "Romania",
+"city_fr": "Brașov",
+"lat": 45.654788,
+"lng": 25.610676
+},
+{
+"id": "timisoara",
+"key": "timișoara|roumanie",
+"city": "Timișoara",
+"region": "Romania",
+"city_fr": "Timișoara",
+"lat": 45.761056,
+"lng": 21.230392
+},
+{
+"id": "burgas",
+"key": "bourgas|bulgarie",
+"city": "Burgas",
+"region": "Bulgaria",
+"city_fr": "Bourgas",
+"lat": 42.497678,
+"lng": 27.470025
+},
+{
+"id": "athens",
+"key": "athènes|grèce",
+"city": "Athens",
+"region": "Greece",
+"city_fr": "Athènes",
+"lat": 37.97918,
+"lng": 23.716647
+},
+{
+"id": "cesme",
+"key": "çeşme|turquie",
+"city": "Ceşme",
+"region": "Turkey",
+"city_fr": "Çeşme",
+"lat": 38.3209,
+"lng": 26.3051
+},
+{
+"id": "istanbul",
+"key": "istanbul|turquie",
+"city": "Istanbul",
+"region": "Turkey",
+"city_fr": "Istanbul",
+"lat": 41.012379,
+"lng": 28.975926
+},
+{
+"id": "ankara",
+"key": "ankara|turquie",
+"city": "Ankara",
+"region": "Turkey",
+"city_fr": "Ankara",
+"lat": 39.922376,
+"lng": 32.853928
+},
+{
+"id": "nicosia",
+"key": "nicosie|chypre",
+"city": "Nicosia",
+"region": "Cyprus",
+"city_fr": "Nicosie",
+"lat": 35.166932,
+"lng": 33.366508
+},
+{
+"id": "jerusalem",
+"key": "jérusalem|israël",
+"city": "Jerusalem",
+"region": "Israel",
+"city_fr": "Jérusalem",
+"lat": 31.777577,
+"lng": 35.235772
+},
+{
+"id": "cairo",
+"key": "le caire|égypte",
+"city": "Cairo",
+"region": "Egypt",
+"city_fr": "Le Caire",
+"lat": 30.065826,
+"lng": 31.249237
+},
+{
+"id": "pyramids",
+"key": "pyramides de gizeh|égypte",
+"city": "Pyramids",
+"region": "Egypt",
+"city_fr": "Pyramides de Gizeh",
+"lat": 29.97744,
+"lng": 31.132318
+},
+{
+"id": "kusti",
+"key": "kosti|soudan",
+"city": "Kusti",
+"region": "Sudan",
+"city_fr": "Kosti",
+"lat": 13.159,
+"lng": 32.6594
+},
+{
+"id": "kindu",
+"key": "kindu|république démocratique du congo",
+"city": "Kindu",
+"region": "Democratic Republic of Congo",
+"city_fr": "Kindu",
+"lat": -2.92075,
+"lng": 25.915138
+},
+{
+"id": "kabwe",
+"key": "kabwe|zambie",
+"city": "Kabwe",
+"region": "Zambia",
+"city_fr": "Kabwe",
+"lat": -8.568496,
+"lng": 29.562201
+},
+{
+"id": "masvingo",
+"key": "masvingo|zimbabwe",
+"city": "Masvingo",
+"region": "Zimbabwe",
+"city_fr": "Masvingo",
+"lat": -20.072,
+"lng": 30.8344
+},
+{
+"id": "ghanzi",
+"key": "ghanzi|botswana",
+"city": "Ghanzi",
+"region": "Botswana",
+"city_fr": "Ghanzi",
+"lat": -21.69677,
+"lng": 21.65237
+},
+{
+"id": "johannesburg",
+"key": "johannesburg|afrique du sud",
+"city": "Johannesburg",
+"region": "South Africa",
+"city_fr": "Johannesburg",
+"lat": -26.201452,
+"lng": 28.045488
+},
+{
+"id": "maputo",
+"key": "maputo|mozambique",
+"city": "Maputo",
+"region": "Mozambique",
+"city_fr": "Maputo",
+"lat": -25.965453,
+"lng": 32.583733
+},
+{
+"id": "cape_town",
+"key": "le cap|afrique du sud",
+"city": "Cape Town",
+"region": "South Africa",
+"city_fr": "Le Cap",
+"lat": -33.918292,
+"lng": 18.424072
+},
+{
+"id": "keetmanshoop",
+"key": "keetmanshoop|namibie",
+"city": "Keetmanshoop",
+"region": "Namibia",
+"city_fr": "Keetmanshoop",
+"lat": -26.5762,
+"lng": 18.1466
+},
+{
+"id": "porto_amboim",
+"key": "porto amboim|angola",
+"city": "Porto Amboim",
+"region": "Angola",
+"city_fr": "Porto Amboim",
+"lat": -10.72682,
+"lng": 13.75716
+},
+{
+"id": "kango",
+"key": "kango|gabon",
+"city": "Kango",
+"region": "Gabon",
+"city_fr": "Kango",
+"lat": 0.1578,
+"lng": 10.102
+},
+{
+"id": "bambari",
+"key": "bambari|république centrafricaine",
+"city": "Bambari",
+"region": "Central African Republic",
+"city_fr": "Bambari",
+"lat": 5.7566,
+"lng": 20.6665
+},
+{
+"id": "douala",
+"key": "douala|cameroun",
+"city": "Douala",
+"region": "Cameroon",
+"city_fr": "Douala",
+"lat": 4.0445,
+"lng": 9.6977
+},
+{
+"id": "lagos",
+"key": "lagos|nigeria",
+"city": "Lagos",
+"region": "Nigeria",
+"city_fr": "Lagos",
+"lat": 6.453,
+"lng": 3.3958
+},
+{
+"id": "abuja",
+"key": "abuja|nigeria",
+"city": "Abuja",
+"region": "Nigeria",
+"city_fr": "Abuja",
+"lat": 9.058533,
+"lng": 7.488899
+},
+{
+"id": "mongo",
+"key": "mongo|tchad",
+"city": "Mongo",
+"region": "Chad",
+"city_fr": "Mongo",
+"lat": 12.184,
+"lng": 18.7004
+},
+{
+"id": "agadez",
+"key": "agadez|niger",
+"city": "Agadez",
+"region": "Niger",
+"city_fr": "Agadez",
+"lat": 16.9893,
+"lng": 7.9886
+},
+{
+"id": "sabha",
+"key": "sebha|libye",
+"city": "Sabha",
+"region": "Libya",
+"city_fr": "Sebha",
+"lat": 27.0521,
+"lng": 14.4161
+},
+{
+"id": "ghardaia",
+"key": "ghardaïa|algérie",
+"city": "Ghardaia",
+"region": "Algeria",
+"city_fr": "Ghardaïa",
+"lat": 32.4937,
+"lng": 3.6723
+},
+{
+"id": "palermo",
+"key": "palerme|sicile, italie",
+"city": "Palermo",
+"region": "Sicily, Italy",
+"city_fr": "Palerme",
+"lat": 38.115681,
+"lng": 13.361159
+},
+{
+"id": "sorrento",
+"key": "sorrento|italie",
+"city": "Sorrento",
+"region": "Italy",
+"city_fr": "Sorrento",
+"lat": 40.6262925,
+"lng": 14.3757985
+},
+{
+"id": "rome",
+"key": "rome|italie",
+"city": "Rome",
+"region": "Italy",
+"city_fr": "Rome",
+"lat": 41.895466,
+"lng": 12.482324
+},
+{
+"id": "venice",
+"key": "venise|italie",
+"city": "Venice",
+"region": "Italy",
+"city_fr": "Venise",
+"lat": 45.434961,
+"lng": 12.338505
+},
+{
+"id": "split",
+"key": "split|croatie",
+"city": "Split",
+"region": "Croatia",
+"city_fr": "Split",
+"lat": 43.515996,
+"lng": 16.446622
+},
+{
+"id": "banja_luka",
+"key": "banja luka|bosnie-herzégovine",
+"city": "Banja Luka",
+"region": "Bosnia-Herzegovina",
+"city_fr": "Banja Luka",
+"lat": 44.762885,
+"lng": 17.186565
+},
+{
+"id": "ljubljana",
+"key": "ljubljana|slovénie",
+"city": "Ljubljana",
+"region": "Slovenia",
+"city_fr": "Ljubljana",
+"lat": 46.051426,
+"lng": 14.505965
+},
+{
+"id": "debrecen",
+"key": "debrecen|hongrie",
+"city": "Debrecen",
+"region": "Hungary",
+"city_fr": "Debrecen",
+"lat": 47.529974,
+"lng": 21.639357
+},
+{
+"id": "bratislava",
+"key": "bratislava|slovaquie",
+"city": "Bratislava",
+"region": "Slovakia",
+"city_fr": "Bratislava",
+"lat": 48.148376,
+"lng": 17.10731
+},
+{
+"id": "prague",
+"key": "prague|république tchèque",
+"city": "Prague",
+"region": "Czech Republic",
+"city_fr": "Prague",
+"lat": 50.087811,
+"lng": 14.42046
+},
+{
+"id": "poznan",
+"key": "poznań|pologne",
+"city": "Poznań",
+"region": "Poland",
+"city_fr": "Poznań",
+"lat": 52.408702,
+"lng": 16.924438
+},
+{
+"id": "vienna",
+"key": "vienne|autriche",
+"city": "Vienna",
+"region": "Austria",
+"city_fr": "Vienne",
+"lat": 48.209206,
+"lng": 16.372778
+},
+{
+"id": "zurich",
+"key": "zurich|suisse",
+"city": "Zurich",
+"region": "Switzerland",
+"city_fr": "Zurich",
+"lat": 47.369024,
+"lng": 8.538033
+},
+{
+"id": "frankfurt",
+"key": "francfort|allemagne",
+"city": "Frankfurt",
+"region": "Germany",
+"city_fr": "Francfort",
+"lat": 50.112653,
+"lng": 8.680573
+},
+{
+"id": "berlin",
+"key": "berlin|allemagne",
+"city": "Berlin",
+"region": "Germany",
+"city_fr": "Berlin",
+"lat": 52.52348,
+"lng": 13.411494
+},
+{
+"id": "hamburg",
+"key": "hambourg|allemagne",
+"city": "Hamburg",
+"region": "Germany",
+"city_fr": "Hambourg",
+"lat": 53.559073,
+"lng": 9.990692
+},
+{
+"id": "copenhagen",
+"key": "copenhague|danemark",
+"city": "Copenhagen",
+"region": "Denmark",
+"city_fr": "Copenhague",
+"lat": 55.677004,
+"lng": 12.568016
+},
+{
+"id": "stockholm",
+"key": "stockholm|suède",
+"city": "Stockholm",
+"region": "Sweden",
+"city_fr": "Stockholm",
+"lat": 59.33389,
+"lng": 18.06427
+},
+{
+"id": "sundsvall",
+"key": "sundsvall|suède",
+"city": "Sundsvall",
+"region": "Sweden",
+"city_fr": "Sundsvall",
+"lat": 62.390836,
+"lng": 17.306916
+},
+{
+"id": "oslo",
+"key": "oslo|norvège",
+"city": "Oslo",
+"region": "Norway",
+"city_fr": "Oslo",
+"lat": 59.915107,
+"lng": 10.751495
+},
+{
+"id": "netherlands",
+"key": "amsterdam|pays-bas",
+"city": "Amsterdam",
+"region": "Netherlands",
+"city_fr": "Amsterdam",
+"lat": 52.373812,
+"lng": 4.890951
+},
+{
+"id": "brussels",
+"key": "bruxelles|belgique",
+"city": "Brussels",
+"region": "Belgium",
+"city_fr": "Bruxelles",
+"lat": 50.837051,
+"lng": 4.367612
+},
+{
+"id": "paris",
+"key": "paris|france",
+"city": "Paris",
+"region": "France",
+"city_fr": "Paris",
+"lat": 48.856667,
+"lng": 2.350987
+},
+{
+"id": "luxembourg",
+"key": "luxembourg|luxembourg",
+"city": "Luxembourg City",
+"region": "Luxembourg",
+"city_fr": "Luxembourg",
+"lat": 49.610004,
+"lng": 6.129596
+},
+{
+"id": "monte_carlo",
+"key": "monte carlo|monaco",
+"city": "Monte Carlo",
+"region": "Monaco",
+"city_fr": "Monte Carlo",
+"lat": 43.740439,
+"lng": 7.425577
+},
+{
+"id": "encamp",
+"key": "encamp|andorre",
+"city": "Encamp",
+"region": "Andorra",
+"city_fr": "Encamp",
+"lat": 42.536331,
+"lng": 1.58311
+},
+{
+"id": "barcelona",
+"key": "barcelone|espagne",
+"city": "Barcelona",
+"region": "Spain",
+"city_fr": "Barcelone",
+"lat": 41.387917,
+"lng": 2.169919
+},
+{
+"id": "madrid",
+"key": "madrid|espagne",
+"city": "Madrid",
+"region": "Spain",
+"city_fr": "Madrid",
+"lat": 40.416691,
+"lng": -3.700345
+},
+{
+"id": "portalegre",
+"key": "portalegre|portugal",
+"city": "Portalegre",
+"region": "Portugal",
+"city_fr": "Portalegre",
+"lat": 39.291397,
+"lng": -7.432346
+},
+{
+"id": "casablanca",
+"key": "casablanca|maroc",
+"city": "Casablanca",
+"region": "Morocco",
+"city_fr": "Casablanca",
+"lat": 33.5889,
+"lng": -7.6089
+},
+{
+"id": "kiffa",
+"key": "kiffa|mauritanie",
+"city": "Kiffa",
+"region": "Mauritania",
+"city_fr": "Kiffa",
+"lat": 16.617,
+"lng": -11.3987
+},
+{
+"id": "tombouctou",
+"key": "tombouctou|mali",
+"city": "Timbuktu",
+"region": "Mali",
+"city_fr": "Tombouctou",
+"lat": 16.7688,
+"lng": -3.0073
+},
+{
+"id": "accra",
+"key": "accra|ghana",
+"city": "Accra",
+"region": "Ghana",
+"city_fr": "Accra",
+"lat": 5.55824,
+"lng": -0.196724
+},
+{
+"id": "divo",
+"key": "divo|côte d'ivoire",
+"city": "Divo",
+"region": "Cote D’Ivoire",
+"city_fr": "Divo",
+"lat": 5.8478,
+"lng": -5.3628
+},
+{
+"id": "labe",
+"key": "labé|guinée",
+"city": "Labe",
+"region": "Guinea",
+"city_fr": "Labé",
+"lat": 11.323278,
+"lng": -12.298036
+},
+{
+"id": "bignona",
+"key": "bignona|sénégal",
+"city": "Bignona",
+"region": "Senegal",
+"city_fr": "Bignona",
+"lat": 12.8135,
+"lng": -16.2386
+},
+{
+"id": "dakar",
+"key": "dakar|sénégal",
+"city": "Dakar",
+"region": "Senegal",
+"city_fr": "Dakar",
+"lat": 14.751311,
+"lng": -17.333336
+},
+{
+"id": "santa_cruz_de_tenerife",
+"key": "santa cruz de tenerife|îles canaries",
+"city": "Santa Cruz de Tenerife",
+"region": "Canary Islands",
+"city_fr": "Santa Cruz de Tenerife",
+"lat": 28.46981,
+"lng": -16.254856
+},
+{
+"id": "lisbon",
+"key": "lisbonne|portugal",
+"city": "Lisbon",
+"region": "Portugal",
+"city_fr": "Lisbonne",
+"lat": 38.708286,
+"lng": -9.136162
+},
+{
+"id": "bilbao",
+"key": "bilbao|espagne",
+"city": "Bilbao",
+"region": "Spain",
+"city_fr": "Bilbao",
+"lat": 43.2569629,
+"lng": -2.9234409
+},
+{
+"id": "ely",
+"key": "ely|royaume-uni",
+"city": "Ely",
+"region": "United Kingdom",
+"city_fr": "Ely",
+"lat": 52.400534,
+"lng": 0.259552
+},
+{
+"id": "millennium_stadium",
+"key": "millennium stadium|pays de galles",
+"city": "Millennium Stadium",
+"region": "Wales ",
+"city_fr": "Millennium Stadium",
+"lat": 51.478176,
+"lng": -3.182645
+},
+{
+"id": "london",
+"key": "londres|royaume-uni",
+"city": "London",
+"region": "United Kingdom",
+"city_fr": "Londres",
+"lat": 51.500152,
+"lng": -0.126236
+},
+{
+"id": "edinburgh",
+"key": "édimbourg|écosse",
+"city": "Edinburgh",
+"region": "Scotland",
+"city_fr": "Édimbourg",
+"lat": 55.950176,
+"lng": -3.187536
+},
+{
+"id": "inverness",
+"key": "inverness|écosse",
+"city": "Inverness",
+"region": "Scotland",
+"city_fr": "Inverness",
+"lat": 57.477081,
+"lng": -4.231625
+},
+{
+"id": "cork",
+"key": "cork|irlande",
+"city": "Cork",
+"region": "Ireland",
+"city_fr": "Cork",
+"lat": 51.898952,
+"lng": -8.471489
+},
+{
+"id": "dublin",
+"key": "dublin|irlande",
+"city": "Dublin",
+"region": "Ireland",
+"city_fr": "Dublin",
+"lat": 53.343865,
+"lng": -6.254954
+},
+{
+"id": "belfast",
+"key": "belfast|irlande du nord",
+"city": "Belfast",
+"region": "Northern Ireland",
+"city_fr": "Belfast",
+"lat": 54.596471,
+"lng": -5.930117
+},
+{
+"id": "shannon",
+"key": "shannon|irlande",
+"city": "Shannon",
+"region": "Ireland",
+"city_fr": "Shannon",
+"lat": 52.710743,
+"lng": -8.878969
+},
+{
+"id": "londonderry",
+"key": "londonderry (derry)|irlande du nord",
+"city": "Londonderry (Derry)",
+"region": "Northern Ireland",
+"city_fr": "Londonderry (Derry)",
+"lat": 54.997621,
+"lng": -7.320623
+},
+{
+"id": "vik",
+"key": "vík|islande",
+"city": "Vik",
+"region": "Iceland",
+"city_fr": "Vík",
+"lat": 63.427502,
+"lng": -19.000959
+},
+{
+"id": "lajes_do_pico",
+"key": "lajes do pico|açores",
+"city": "Lajes do Pico",
+"region": "Azores",
+"city_fr": "Lajes do Pico",
+"lat": 38.472124,
+"lng": -28.288376
+},
+{
+"id": "tarrafal",
+"key": "tarrafal|cap-vert",
+"city": "Tarrafal",
+"region": "Cape Verde",
+"city_fr": "Tarrafal",
+"lat": 15.2732,
+"lng": -23.76123
+},
+{
+"id": "grytviken",
+"key": "grytviken|géorgie du sud-et-les îles sandwich du sud",
+"city": "Grytviken",
+"region": "South Georgia and the South Sandwich Islands",
+"city_fr": "Grytviken",
+"lat": -54.274151,
+"lng": -36.511219
+},
+{
+"id": "goose_green",
+"key": "goose green|îles malouines",
+"city": "Goose Green",
+"region": "Falkland Islands (Islas Malvinas)",
+"city_fr": "Goose Green",
+"lat": -51.8311,
+"lng": -58.969021
+},
+{
+"id": "puerto_santa_cruz",
+"key": "puerto santa cruz|argentine",
+"city": "Puerto Santa Cruz",
+"region": "Argentina",
+"city_fr": "Puerto Santa Cruz",
+"lat": -50.019446,
+"lng": -68.520613
+},
+{
+"id": "buenos_aires",
+"key": "buenos aires|argentine",
+"city": "Buenos Aires",
+"region": "Argentina",
+"city_fr": "Buenos Aires",
+"lat": -34.608418,
+"lng": -58.373161
+},
+{
+"id": "montevideo",
+"key": "montevideo|uruguay",
+"city": "Montevideo",
+"region": "Uruguay",
+"city_fr": "Montevideo",
+"lat": -34.881988,
+"lng": -56.182022
+},
+{
+"id": "durazno",
+"key": "durazno|uruguay",
+"city": "Durazno",
+"region": "Uruguay",
+"city_fr": "Durazno",
+"lat": -33.381699,
+"lng": -56.529497
+},
+{
+"id": "sao_paulo",
+"key": "são paulo|brésil",
+"city": "Sao Paulo",
+"region": "Brazil",
+"city_fr": "São Paulo",
+"lat": -23.548943,
+"lng": -46.638818
+},
+{
+"id": "rio_de_janeiro",
+"key": "rio de janeiro|brésil",
+"city": "Rio de Janeiro",
+"region": "Brazil",
+"city_fr": "Rio de Janeiro",
+"lat": -22.903539,
+"lng": -43.209587
+},
+{
+"id": "holetown",
+"key": "holetown|barbade",
+"city": "Holetown",
+"region": "Barbados",
+"city_fr": "Holetown",
+"lat": 13.192174,
+"lng": -59.636538
+},
+{
+"id": "saint_georges",
+"key": "saint george’s|grenade",
+"city": "Saint George’s",
+"region": "Grenada",
+"city_fr": "Saint George’s",
+"lat": 12.053968,
+"lng": -61.748614
+},
+{
+"id": "georgetown",
+"key": "georgetown|guyana",
+"city": "Georgetown",
+"region": "Guyana",
+"city_fr": "Georgetown",
+"lat": 6.804611,
+"lng": -58.154831
+},
+{
+"id": "rio_claro",
+"key": "rio claro|trinité-et-tobago",
+"city": "Rio Claro",
+"region": "Trinidad & Tobago",
+"city_fr": "Rio Claro",
+"lat": 10.304254,
+"lng": -61.17115
+},
+{
+"id": "san_juan",
+"key": "san juan|porto rico",
+"city": "San Juan",
+"region": "Puerto Rico",
+"city_fr": "San Juan",
+"lat": 18.46646,
+"lng": -66.118302
+},
+{
+"id": "nuuk",
+"key": "nuuk|groenland",
+"city": "Nuuk",
+"region": "Greenland",
+"city_fr": "Nuuk",
+"lat": 64.18362,
+"lng": -51.721407
+},
+{
+"id": "grand_falls-windsor",
+"key": "grand falls - windsor|terre-neuve, canada",
+"city": "Grand Falls - Windsor",
+"region": "Newfoundland, Canada",
+"city_fr": "Grand Falls - Windsor",
+"lat": 48.929001,
+"lng": -55.65049
+},
+{
+"id": "labrador_city",
+"key": "labrador city|terre-neuve, canada",
+"city": "Labrador City",
+"region": "Newfoundland, Canada",
+"city_fr": "Labrador City",
+"lat": 52.945175,
+"lng": -66.909417
+},
+{
+"id": "charlottetown",
+"key": "charlottetown|île-du-prince-édouard, canada",
+"city": "Charlottetown",
+"region": "Prince Edward Island, Canada",
+"city_fr": "Charlottetown",
+"lat": 46.235419,
+"lng": -63.126521
+},
+{
+"id": "dartmouth",
+"key": "dartmouth|nouvelle-écosse, canada",
+"city": "Dartmouth",
+"region": "Nova Scotia, Canada",
+"city_fr": "Dartmouth",
+"lat": 44.670089,
+"lng": -63.577491
+},
+{
+"id": "st_john",
+"key": "st. john|nouveau-brunswick, canada",
+"city": "St. John",
+"region": "New Brunswick, Canada",
+"city_fr": "St. John",
+"lat": 45.272938,
+"lng": -66.063243
+},
+{
+"id": "san_fernando_de_apure",
+"key": "san fernando de apure|venezuela",
+"city": "San Fernando de Apure",
+"region": "Venezuela",
+"city_fr": "San Fernando de Apure",
+"lat": 7.893962,
+"lng": -67.473
+},
+{
+"id": "amazon_rain_forest",
+"key": "forêt amazonienne|brésil",
+"city": "Amazon Rain Forest",
+"region": "Brazil",
+"city_fr": "Forêt amazonienne",
+"lat": -2.553047,
+"lng": -59.434147
+},
+{
+"id": "manaus",
+"key": "manaus|brésil",
+"city": "Manaus",
+"region": "Brazil",
+"city_fr": "Manaus",
+"lat": -3.107192,
+"lng": -60.026127
+},
+{
+"id": "san_pedro",
+"key": "san pedro|paraguay",
+"city": "San Pedro",
+"region": "Paraguay",
+"city_fr": "San Pedro",
+"lat": -24.091369,
+"lng": -56.446724
+},
+{
+"id": "sucre",
+"key": "sucre|bolivie",
+"city": "Sucre",
+"region": "Bolivia",
+"city_fr": "Sucre",
+"lat": -19.042139,
+"lng": -65.255882
+},
+{
+"id": "santiago",
+"key": "santiago|chili",
+"city": "Santiago",
+"region": "Chile",
+"city_fr": "Santiago",
+"lat": -33.42536,
+"lng": -70.566466
+},
+{
+"id": "machu_picchu",
+"key": "machu picchu|pérou",
+"city": "Machu Picchu",
+"region": "Peru",
+"city_fr": "Machu Picchu",
+"lat": -13.163737,
+"lng": -72.545777
+},
+{
+"id": "lima",
+"key": "lima|pérou",
+"city": "Lima",
+"region": "Peru",
+"city_fr": "Lima",
+"lat": -12.043333,
+"lng": -77.028333
+},
+{
+"id": "quito",
+"key": "quito|équateur",
+"city": "Quito",
+"region": "Ecuador",
+"city_fr": "Quito",
+"lat": -0.2166667,
+"lng": -78.5166667
+},
+{
+"id": "bogota",
+"key": "bogotá|colombie",
+"city": "Bogota",
+"region": "Colombia",
+"city_fr": "Bogotá",
+"lat": 4.605172,
+"lng": -74.075317
+},
+{
+"id": "coco_solo",
+"key": "coco solo|panama",
+"city": "Coco Solo",
+"region": "Panama",
+"city_fr": "Coco Solo",
+"lat": 9.368985,
+"lng": -79.879913
+},
+{
+"id": "spanish_town",
+"key": "spanish town|jamaïque",
+"city": "Spanish Town",
+"region": "Jamaica",
+"city_fr": "Spanish Town",
+"lat": 17.994761,
+"lng": -76.951599
+},
+{
+"id": "saint_marc",
+"key": "saint marc|haïti",
+"city": "Saint Marc",
+"region": "Haiti",
+"city_fr": "Saint Marc",
+"lat": 19.108931,
+"lng": -72.697548
+},
+{
+"id": "havana",
+"key": "la havane|cuba",
+"city": "Havana",
+"region": "Cuba",
+"city_fr": "La Havane",
+"lat": 23.1168,
+"lng": -82.388557
+},
+{
+"id": "matthew_town",
+"key": "matthew town|bahamas",
+"city": "Matthew Town",
+"region": "The Bahamas",
+"city_fr": "Matthew Town",
+"lat": 20.95027,
+"lng": -73.682953
+},
+{
+"id": "cape_canaveral",
+"key": "cap canaveral|floride, états-unis",
+"city": "Cape Canaveral",
+"region": "Florida, United States",
+"city_fr": "Cap Canaveral",
+"lat": 28.391772,
+"lng": -80.608261
+},
+{
+"id": "atlanta",
+"key": "atlanta|géorgie, états-unis",
+"city": "Atlanta",
+"region": "Georgia, United States",
+"city_fr": "Atlanta",
+"lat": 33.754487,
+"lng": -84.389663
+},
+{
+"id": "charleston",
+"key": "charleston|caroline du sud, états-unis",
+"city": "Charleston",
+"region": "South Carolina, United States",
+"city_fr": "Charleston",
+"lat": 32.793053,
+"lng": -79.941294
+},
+{
+"id": "charlotte",
+"key": "charlotte|caroline du nord, états-unis",
+"city": "Charlotte",
+"region": "North Carolina, United States",
+"city_fr": "Charlotte",
+"lat": 35.231402,
+"lng": -80.845841
+},
+{
+"id": "charleston_wv",
+"key": "charleston|virginie-occidentale, états-unis",
+"city": "Charleston",
+"region": "West Virginia, United States",
+"city_fr": "Charleston",
+"lat": 38.353298,
+"lng": -81.635375
+},
+{
+"id": "salem",
+"key": "salem|virginie, états-unis",
+"city": "Salem",
+"region": "Virginia, United States",
+"city_fr": "Salem",
+"lat": 37.2934681,
+"lng": -80.0547626
+},
+{
+"id": "baltimore",
+"key": "baltimore|maryland, états-unis",
+"city": "Baltimore",
+"region": "Maryland, United States",
+"city_fr": "Baltimore",
+"lat": 39.294255,
+"lng": -76.614275
+},
+{
+"id": "wilmington",
+"key": "wilmington|delaware, états-unis",
+"city": "Wilmington",
+"region": "Delaware, United States",
+"city_fr": "Wilmington",
+"lat": 39.742961,
+"lng": -75.538493
+},
+{
+"id": "pittsburgh",
+"key": "pittsburgh|pennsylvanie, états-unis",
+"city": "Pittsburgh",
+"region": "Pennsylvania, United States",
+"city_fr": "Pittsburgh",
+"lat": 40.438355,
+"lng": -80.001983
+},
+{
+"id": "carbondale",
+"key": "carbondale|pennsylvanie, états-unis",
+"city": "Carbondale",
+"region": "Pennsylvania, United States",
+"city_fr": "Carbondale",
+"lat": 41.574361,
+"lng": -75.501823
+},
+{
+"id": "newark",
+"key": "newark|new jersey, états-unis",
+"city": "Newark",
+"region": "New Jersey, United States",
+"city_fr": "Newark",
+"lat": 40.73558,
+"lng": -74.172247
+},
+{
+"id": "new_york",
+"key": "new york|new york, états-unis",
+"city": "New York",
+"region": "New York, United States",
+"city_fr": "New York",
+"lat": 40.75604,
+"lng": -73.986941
+},
+{
+"id": "boston",
+"key": "boston|massachusetts, états-unis",
+"city": "Boston",
+"region": "Massachusetts, United States",
+"city_fr": "Boston",
+"lat": 42.35888,
+"lng": -71.056896
+},
+{
+"id": "new_haven",
+"key": "new haven|connecticut, états-unis",
+"city": "New Haven",
+"region": "Connecticut, United States",
+"city_fr": "New Haven",
+"lat": 41.308116,
+"lng": -72.928104
+},
+{
+"id": "providence",
+"key": "providence|rhode island, états-unis",
+"city": "Providence",
+"region": "Rhode Island, United States",
+"city_fr": "Providence",
+"lat": 41.826956,
+"lng": -71.408718
+},
+{
+"id": "manchester",
+"key": "manchester|new hampshire, états-unis",
+"city": "Manchester",
+"region": "New Hampshire, United States",
+"city_fr": "Manchester",
+"lat": 42.991007,
+"lng": -71.463082
+},
+{
+"id": "burlington",
+"key": "burlington|vermont, états-unis",
+"city": "Burlington",
+"region": "Vermont, United States",
+"city_fr": "Burlington",
+"lat": 44.476188,
+"lng": -73.211815
+},
+{
+"id": "maine",
+"key": "portland|maine, états-unis",
+"city": "Portland",
+"region": "Maine, United States",
+"city_fr": "Portland",
+"lat": 43.65467,
+"lng": -70.262434
+},
+{
+"id": "montreal",
+"key": "montréal|québec, canada",
+"city": "Montreal",
+"region": "Quebec, Canada",
+"city_fr": "Montréal",
+"lat": 45.545447,
+"lng": -73.639076
+},
+{
+"id": "ottawa",
+"key": "ottawa|ontario, canada",
+"city": "Ottawa",
+"region": "Ontario, Canada",
+"city_fr": "Ottawa",
+"lat": 45.422552,
+"lng": -75.697517
+},
+{
+"id": "fort_george",
+"key": "fort george|québec, canada",
+"city": "Fort George",
+"region": "Quebec, Canada",
+"city_fr": "Fort George",
+"lat": 53.783336,
+"lng": -78.888187
+},
+{
+"id": "kivitoo",
+"key": "kivitoo|île de baffin, nunavut, canada",
+"city": "Kivitoo",
+"region": "Baffin Island, Nunavut, Canada",
+"city_fr": "Kivitoo",
+"lat": 67.934944,
+"lng": -64.868088
+},
+{
+"id": "thule",
+"key": "thule|groenland",
+"city": "Thule",
+"region": "Greenland",
+"city_fr": "Thule",
+"lat": 77.48262,
+"lng": -69.345131
+},
+{
+"id": "reindeer_lake",
+"key": "lac reindeer|saskatchewan, canada",
+"city": "Reindeer Lake",
+"region": "Saskatchewan, Canada",
+"city_fr": "Lac Reindeer",
+"lat": 57.185366,
+"lng": -102.269831
+},
+{
+"id": "toronto",
+"key": "toronto|ontario, canada",
+"city": "Toronto",
+"region": "Ontario, Canada",
+"city_fr": "Toronto",
+"lat": 43.670233,
+"lng": -79.386755
+},
+{
+"id": "thunder_bay",
+"key": "thunder bay|ontario, canada",
+"city": "Thunder Bay",
+"region": "Ontario, Canada",
+"city_fr": "Thunder Bay",
+"lat": 48.406897,
+"lng": -89.245935
+},
+{
+"id": "detroit",
+"key": "detroit|michigan, états-unis",
+"city": "Detroit",
+"region": "Michigan, United States",
+"city_fr": "Detroit",
+"lat": 42.330165,
+"lng": -83.045913
+},
+{
+"id": "columbus",
+"key": "columbus|ohio, états-unis",
+"city": "Columbus",
+"region": "Ohio, United States",
+"city_fr": "Columbus",
+"lat": 39.962208,
+"lng": -83.000676
+},
+{
+"id": "indianapolis",
+"key": "indianapolis|indiana, états-unis",
+"city": "Indianapolis",
+"region": "Indiana, United States",
+"city_fr": "Indianapolis",
+"lat": 39.767016,
+"lng": -86.156255
+},
+{
+"id": "santa_claus",
+"key": "santa claus|indiana, états-unis",
+"city": "Santa Claus",
+"region": "Indiana, United States",
+"city_fr": "Santa Claus",
+"lat": 38.120243,
+"lng": -86.914129
+},
+{
+"id": "louisville",
+"key": "louisville|kentucky, états-unis",
+"city": "Louisville",
+"region": "Kentucky, United States",
+"city_fr": "Louisville",
+"lat": 38.254552,
+"lng": -85.759486
+},
+{
+"id": "knoxville",
+"key": "knoxville|tennessee, états-unis",
+"city": "Knoxville",
+"region": "Tennessee, United States",
+"city_fr": "Knoxville",
+"lat": 35.966572,
+"lng": -83.924377
+},
+{
+"id": "st_louis",
+"key": "saint-louis|missouri, états-unis",
+"city": "St. Louis",
+"region": "Missouri, United States",
+"city_fr": "Saint-Louis",
+"lat": 38.627522,
+"lng": -90.19841
+},
+{
+"id": "birmingham",
+"key": "birmingham|alabama, états-unis",
+"city": "Birmingham",
+"region": "Alabama, United States",
+"city_fr": "Birmingham",
+"lat": 33.518879,
+"lng": -86.816122
+},
+{
+"id": "san_lorenzo",
+"key": "san lorenzo|honduras",
+"city": "San Lorenzo",
+"region": "Honduras",
+"city_fr": "San Lorenzo",
+"lat": 15.152,
+"lng": -86.06633
+},
+{
+"id": "san_jose",
+"key": "san jose|costa rica",
+"city": "San Jose",
+"region": "Costa Rica",
+"city_fr": "San Jose",
+"lat": 9.927128,
+"lng": -84.082012
+},
+{
+"id": "fernandina",
+"key": "fernandina|îles galápagos",
+"city": "Fernandina",
+"region": "Galapagos Islands",
+"city_fr": "Fernandina",
+"lat": -0.378108,
+"lng": -91.518932
+},
+{
+"id": "quetzaltenango",
+"key": "quetzaltenango|guatemala",
+"city": "Quetzaltenango",
+"region": "Guatemala",
+"city_fr": "Quetzaltenango",
+"lat": 14.836156,
+"lng": -91.521959
+},
+{
+"id": "new_orleans",
+"key": "la nouvelle-orléans|louisiane, états-unis",
+"city": "New Orleans",
+"region": "Louisiana, United States",
+"city_fr": "La Nouvelle-Orléans",
+"lat": 29.943073,
+"lng": -90.070381
+},
+{
+"id": "jackson",
+"key": "jackson|mississippi, états-unis",
+"city": "Jackson",
+"region": "Mississippi, United States",
+"city_fr": "Jackson",
+"lat": 32.312208,
+"lng": -90.177951
+},
+{
+"id": "fayetteville",
+"key": "fayetteville|arkansas, états-unis",
+"city": "Fayetteville",
+"region": "Arkansas, United States",
+"city_fr": "Fayetteville",
+"lat": 36.063829,
+"lng": -94.157254
+},
+{
+"id": "des_moines",
+"key": "des moines|iowa, états-unis",
+"city": "Des Moines",
+"region": "Iowa, United States",
+"city_fr": "Des Moines",
+"lat": 41.601187,
+"lng": -93.609278
+},
+{
+"id": "chicago",
+"key": "chicago|illinois, états-unis",
+"city": "Chicago",
+"region": "Illinois, United States",
+"city_fr": "Chicago",
+"lat": 41.879535,
+"lng": -87.624333
+},
+{
+"id": "milwaukee",
+"key": "milwaukee|wisconsin, états-unis",
+"city": "Milwaukee",
+"region": "Wisconsin, United States",
+"city_fr": "Milwaukee",
+"lat": 43.040658,
+"lng": -87.906131
+},
+{
+"id": "lawrence",
+"key": "lawrence|kansas, états-unis",
+"city": "Lawrence",
+"region": "Kansas, United States",
+"city_fr": "Lawrence",
+"lat": 38.94261,
+"lng": -95.260632
+},
+{
+"id": "minneapolis",
+"key": "minneapolis|minnesota, états-unis",
+"city": "Minneapolis",
+"region": "Minnesota, United States",
+"city_fr": "Minneapolis",
+"lat": 44.977482,
+"lng": -93.264351
+},
+{
+"id": "winnipeg",
+"key": "winnipeg|manitoba, canada",
+"city": "Winnipeg",
+"region": "Manitoba, Canada",
+"city_fr": "Winnipeg",
+"lat": 49.895591,
+"lng": -97.138341
+},
+{
+"id": "fargo",
+"key": "fargo|dakota du nord, états-unis",
+"city": "Fargo",
+"region": "North Dakota, United States",
+"city_fr": "Fargo",
+"lat": 46.875,
+"lng": -96.798263
+},
+{
+"id": "sioux_falls",
+"key": "sioux falls|dakota du sud, états-unis",
+"city": "Sioux Falls",
+"region": "South Dakota, United States",
+"city_fr": "Sioux Falls",
+"lat": 43.54599,
+"lng": -96.731291
+},
+{
+"id": "lincoln",
+"key": "lincoln|nebraska, états-unis",
+"city": "Lincoln",
+"region": "Nebraska, United States",
+"city_fr": "Lincoln",
+"lat": 40.813628,
+"lng": -96.70262
+},
+{
+"id": "tulsa",
+"key": "tulsa|oklahoma, états-unis",
+"city": "Tulsa",
+"region": "Oklahoma, United States",
+"city_fr": "Tulsa",
+"lat": 36.133354,
+"lng": -95.975663
+},
+{
+"id": "san_antonio",
+"key": "san antonio|texas, états-unis",
+"city": "San Antonio",
+"region": "Texas, United States",
+"city_fr": "San Antonio",
+"lat": 29.425037,
+"lng": -98.493722
+},
+{
+"id": "monterrey",
+"key": "monterrey|mexique",
+"city": "Monterrey",
+"region": "Mexico",
+"city_fr": "Monterrey",
+"lat": 25.67464,
+"lng": -100.309639
+},
+{
+"id": "guadalajara",
+"key": "guadalajara|mexique",
+"city": "Guadalajara",
+"region": "Mexico",
+"city_fr": "Guadalajara",
+"lat": 20.659649,
+"lng": -103.349625
+},
+{
+"id": "mexico_city",
+"key": "mexico|mexique",
+"city": "Mexico City",
+"region": "Mexico",
+"city_fr": "Mexico",
+"lat": 19.42705,
+"lng": -99.127571
+},
+{
+"id": "easter_island",
+"key": "île de pâques|chili",
+"city": "Easter Island",
+"region": "Chile",
+"city_fr": "Île de Pâques",
+"lat": -27.130829,
+"lng": -109.342495
+},
+{
+"id": "cabo_san_lucas",
+"key": "cabo san lucas|mexique",
+"city": "Cabo San Lucas",
+"region": "Mexico",
+"city_fr": "Cabo San Lucas",
+"lat": 22.890533,
+"lng": -109.916737
+},
+{
+"id": "guaymas",
+"key": "guaymas|mexique",
+"city": "Guaymas",
+"region": "Mexico",
+"city_fr": "Guaymas",
+"lat": 27.913961,
+"lng": -110.902075
+},
+{
+"id": "roswell",
+"key": "roswell|nouveau-mexique, états-unis",
+"city": "Roswell",
+"region": "New Mexico, United States",
+"city_fr": "Roswell",
+"lat": 33.370915,
+"lng": -104.532024
+},
+{
+"id": "colorado_springs",
+"key": "colorado springs|colorado, états-unis",
+"city": "Colorado Springs",
+"region": "Colorado, United States",
+"city_fr": "Colorado Springs",
+"lat": 38.838114,
+"lng": -104.82136
+},
+{
+"id": "denver",
+"key": "denver|colorado, états-unis",
+"city": "Denver",
+"region": "Colorado, United States",
+"city_fr": "Denver",
+"lat": 39.739154,
+"lng": -104.984703
+},
+{
+"id": "boulder",
+"key": "boulder|colorado, états-unis",
+"city": "Boulder",
+"region": "Colorado, United States",
+"city_fr": "Boulder",
+"lat": 40.018949,
+"lng": -105.275239
+},
+{
+"id": "fort_collins",
+"key": "fort collins|colorado, états-unis",
+"city": "Fort Collins",
+"region": "Colorado, United States",
+"city_fr": "Fort Collins",
+"lat": 40.57374,
+"lng": -105.083241
+},
+{
+"id": "lander",
+"key": "lander|wyoming, états-unis",
+"city": "Lander",
+"region": "Wyoming, United States",
+"city_fr": "Lander",
+"lat": 42.830613,
+"lng": -108.729991
+},
+{
+"id": "calgary",
+"key": "calgary|alberta, canada",
+"city": "Calgary",
+"region": "Alberta, Canada",
+"city_fr": "Calgary",
+"lat": 51.053728,
+"lng": -114.062474
+},
+{
+"id": "edmonton",
+"key": "edmonton|alberta, canada",
+"city": "Edmonton",
+"region": "Alberta, Canada",
+"city_fr": "Edmonton",
+"lat": 53.544176,
+"lng": -113.490795
+},
+{
+"id": "echo_bay",
+"key": "echo bay|territoires du nord-ouest, canada",
+"city": "Echo Bay",
+"region": "Northwest Territories, Canada",
+"city_fr": "Echo Bay",
+"lat": 66.092607,
+"lng": -118.026662
+},
+{
+"id": "forty_mile",
+"key": "forty mile|yukon, canada",
+"city": "Forty Mile",
+"region": "Yukon, Canada",
+"city_fr": "Forty Mile",
+"lat": 64.45,
+"lng": -140.55
+},
+{
+"id": "missoula",
+"key": "missoula|montana, états-unis",
+"city": "Missoula",
+"region": "Montana, United States",
+"city_fr": "Missoula",
+"lat": 46.874495,
+"lng": -114.001853
+},
+{
+"id": "boise",
+"key": "boise|idaho, états-unis",
+"city": "Boise",
+"region": "Idaho, United States",
+"city_fr": "Boise",
+"lat": 43.602071,
+"lng": -116.212539
+},
+{
+"id": "cedar_city",
+"key": "cedar city|utah, états-unis",
+"city": "Cedar City",
+"region": "Utah, United States",
+"city_fr": "Cedar City",
+"lat": 37.681854,
+"lng": -113.088024
+},
+{
+"id": "salt_lake_city",
+"key": "salt lake city|utah, états-unis",
+"city": "Salt Lake City",
+"region": "Utah, United States",
+"city_fr": "Salt Lake City",
+"lat": 40.761949,
+"lng": -111.891219
+},
+{
+"id": "phoenix",
+"key": "phoenix|arizona, états-unis",
+"city": "Phoenix",
+"region": "Arizona, United States",
+"city_fr": "Phoenix",
+"lat": 33.453214,
+"lng": -112.07428
+},
+{
+"id": "tucson",
+"key": "tucson|arizona, états-unis",
+"city": "Tucson",
+"region": "Arizona, United States",
+"city_fr": "Tucson",
+"lat": 32.227832,
+"lng": -110.943784
+},
+{
+"id": "san_diego",
+"key": "san diego|californie, états-unis",
+"city": "San Diego",
+"region": "California, United States",
+"city_fr": "San Diego",
+"lat": 32.718834,
+"lng": -117.163841
+},
+{
+"id": "los_angeles",
+"key": "los angeles|californie, états-unis",
+"city": "Los Angeles",
+"region": "California, United States",
+"city_fr": "Los Angeles",
+"lat": 34.052234,
+"lng": -118.243685
+},
+{
+"id": "las_vegas",
+"key": "las vegas|nevada, états-unis",
+"city": "Las Vegas",
+"region": "Nevada, United States",
+"city_fr": "Las Vegas",
+"lat": 36.117142,
+"lng": -115.173159
+},
+{
+"id": "morgan_hill",
+"key": "morgan hill|californie, états-unis",
+"city": "Morgan Hill",
+"region": "California, United States",
+"city_fr": "Morgan Hill",
+"lat": 37.130501,
+"lng": -121.65439
+},
+{
+"id": "san_francisco",
+"key": "san francisco|californie, états-unis",
+"city": "San Francisco",
+"region": "California, United States",
+"city_fr": "San Francisco",
+"lat": 37.775196,
+"lng": -122.419204
+},
+{
+"id": "redding",
+"key": "redding|californie, états-unis",
+"city": "Redding",
+"region": "California, United States",
+"city_fr": "Redding",
+"lat": 40.572284,
+"lng": -122.374268
+},
+{
+"id": "eugene",
+"key": "eugene|oregon, états-unis",
+"city": "Eugene",
+"region": "Oregon, United States",
+"city_fr": "Eugene",
+"lat": 44.0520691,
+"lng": -123.0867536
+},
+{
+"id": "portland",
+"key": "portland|oregon, états-unis",
+"city": "Portland",
+"region": "Oregon, United States",
+"city_fr": "Portland",
+"lat": 45.523927,
+"lng": -122.676101
+},
+{
+"id": "seattle",
+"key": "seattle|washington, états-unis",
+"city": "Seattle",
+"region": "Washington, United States",
+"city_fr": "Seattle",
+"lat": 47.620973,
+"lng": -122.347276
+},
+{
+"id": "spokane",
+"key": "spokane|washington, états-unis",
+"city": "Spokane",
+"region": "Washington, United States",
+"city_fr": "Spokane",
+"lat": 47.659838,
+"lng": -117.425995
+},
+{
+"id": "fort_nelson",
+"key": "fort nelson|colombie-britannique, canada",
+"city": "Fort Nelson",
+"region": "British Columbia, Canada",
+"city_fr": "Fort Nelson",
+"lat": 58.804594,
+"lng": -122.697436
+},
+{
+"id": "vancouver",
+"key": "vancouver|colombie-britannique, canada",
+"city": "Vancouver",
+"region": "British Columbia, Canada",
+"city_fr": "Vancouver",
+"lat": 49.303188,
+"lng": -123.145065
+},
+{
+"id": "palmer",
+"key": "palmer|alaska, états-unis",
+"city": "Palmer",
+"region": "Alaska, United States",
+"city_fr": "Palmer",
+"lat": 61.581489,
+"lng": -149.439468
+},
+{
+"id": "anchorage",
+"key": "anchorage|alaska, états-unis",
+"city": "Anchorage",
+"region": "Alaska, United States",
+"city_fr": "Anchorage",
+"lat": 61.215603,
+"lng": -149.897568
+},
+{
+"id": "mcgrath",
+"key": "mcgrath|alaska, états-unis",
+"city": "McGrath",
+"region": "Alaska, United States",
+"city_fr": "McGrath",
+"lat": 62.947563,
+"lng": -155.555283
+},
+{
+"id": "nome_alaska",
+"key": "nome|alaska, états-unis",
+"city": "Nome",
+"region": "Alaska, United States",
+"city_fr": "Nome",
+"lat": 64.502118,
+"lng": -165.406729
+},
+{
+"id": "lihue",
+"key": "lihue|hawaï, états-unis",
+"city": "Lihue",
+"region": "Hawaii, United States",
+"city_fr": "Lihue",
+"lat": 21.973295,
+"lng": -159.353758
+},
+{
+"id": "waipahu",
+"key": "waipahu|hawaï, états-unis",
+"city": "Waipahu",
+"region": "Hawaii, United States",
+"city_fr": "Waipahu",
+"lat": 21.386441,
+"lng": -158.010761
+},
+{
+"id": "molokai",
+"key": "molokai|hawaï, états-unis",
+"city": "Molokai",
+"region": "Hawaii, United States",
+"city_fr": "Molokai",
+"lat": 21.139263,
+"lng": -157.010468
+},
+{
+"id": "maui",
+"key": "maui|hawaï, états-unis",
+"city": "Maui",
+"region": "Hawaii, United States",
+"city_fr": "Maui",
+"lat": 20.804858,
+"lng": -156.337974
+},
+{
+"id": "hilo",
+"key": "hilo|hawaï, états-unis",
+"city": "Hilo",
+"region": "Hawaii, United States",
+"city_fr": "Hilo",
+"lat": 19.693225,
+"lng": -155.090423
+},
+{
+"id": "landing",
+"key": "pôle nord|arctique",
+"city": "North Pole",
+"region": "Arctic",
+"city_fr": "Pôle Nord",
+"lat": 84.6,
+"lng": 168
+}
+]
