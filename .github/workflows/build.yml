@@ -13,6 +13,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      provisoire: ${{ steps.cle.outputs.provisoire }}
     steps:
       - uses: actions/checkout@v4
 
@@ -26,21 +28,30 @@ jobs:
           gradle-version: '8.11.1'
 
       - name: Poser la clé de signature (secret)
+        id: cle
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::Secret KEYSTORE_BASE64 manquant"; exit 1; fi
-          echo "$KEYSTORE_BASE64" | base64 -d > santa-tracker/santatrackexplor.keystore
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > santa-tracker/santatrackexplor.keystore
+            echo "provisoire=non" >> "$GITHUB_OUTPUT"
+          else
+            # Pas de secret : clé provisoire. L'APK sera re-signé avec la vraie clé hors de GitHub.
+            echo "::warning::Secret KEYSTORE_BASE64 absent : APK signé avec une clé provisoire"
+            keytool -genkeypair -keystore santa-tracker/santatrackexplor.keystore -storepass provisoire -keypass provisoire \
+              -alias santatrackexplor -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Provisoire"
+            echo "provisoire=oui" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Compiler le bundle
         env:
-          ORG_GRADLE_PROJECT_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'provisoire' }}
           ORG_GRADLE_PROJECT_ADMIN_PIN: ${{ secrets.ADMIN_PIN }}
         run: gradle --no-daemon --continue :santa-tracker:bundleRelease
 
       - name: Fabriquer un APK unique (tous les jeux inclus)
         env:
-          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD || 'provisoire' }}
         run: |
           curl -sSL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
           java -jar bundletool.jar build-apks \
@@ -58,6 +69,17 @@ jobs:
           name: SantaTrackExplor-apk
           path: SantaTrackExplor.apk
           retention-days: 30
+
+      - name: APK provisoire à re-signer (branche apk-a-signer)
+        if: steps.cle.outputs.provisoire == 'oui'
+        run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir sortie && cp SantaTrackExplor.apk sortie/ && cp "$bt/lib/apksigner.jar" sortie/
+          cd sortie
+          git init -q -b apk-a-signer
+          git config user.name "SantaTrackExplor CI"; git config user.email "noreply@github.com"
+          git add . && git commit -qm "APK provisoire run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk-a-signer
 
   essai:
     needs: apk
@@ -137,6 +159,7 @@ jobs:
 
   publier:
     needs: apk
+    if: needs.apk.outputs.provisoire != 'oui'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
