@@ -945,6 +945,10 @@ public class StartupActivity extends AppCompatActivity
             mFlexboxLayoutManager.scrollToPosition(mVillageViewModel.getScrollPosition());
         }
         registerCastListeners();
+        // SantaTrackExplor : suivi en direct, widget et mise à jour
+        com.google.android.apps.santatracker.direct.SuiviDirectService.demarrerSiTournee(this);
+        com.google.android.apps.santatracker.direct.WidgetTournee.majTous(this);
+        com.google.android.apps.santatracker.direct.MiseAJour.verifierAuDemarrage(this);
         SantaTravelState travelState = mVillageViewModel.getSantaTravelState().getValue();
         if (travelState != null) {
             onSantaTravelStateChanged(travelState);
@@ -1076,6 +1080,12 @@ public class StartupActivity extends AppCompatActivity
                 return true;
             case R.id.legal_notice:
                 launchWebUrl(getString(R.string.url_legal));
+                return true;
+            case R.id.menu_suivi_direct:
+                com.google.android.apps.santatracker.direct.SuiviDirectService.demarrer(this);
+                return true;
+            case R.id.menu_mise_a_jour:
+                com.google.android.apps.santatracker.direct.MiseAJour.verifierMaintenant(this);
                 return true;
             case R.id.menu_app_invite:
                 mInvitesFragment.sendGenericInvite();

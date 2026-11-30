@@ -47,6 +47,7 @@ jobs:
         env:
           ORG_GRADLE_PROJECT_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'provisoire' }}
           ORG_GRADLE_PROJECT_ADMIN_PIN: ${{ secrets.ADMIN_PIN }}
+          ORG_GRADLE_PROJECT_VERSION_NUMERO: ${{ github.run_number }}
         run: gradle --no-daemon --continue :santa-tracker:bundleRelease
 
       - name: Fabriquer un APK unique (tous les jeux inclus)
@@ -75,6 +76,7 @@ jobs:
         run: |
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           mkdir sortie && cp SantaTrackExplor.apk sortie/ && cp "$bt/lib/apksigner.jar" sortie/
+          echo "${{ github.run_number }}" > sortie/numero.txt
           cd sortie
           git init -q -b apk-a-signer
           git config user.name "SantaTrackExplor CI"; git config user.email "noreply@github.com"

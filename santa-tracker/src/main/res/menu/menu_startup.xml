@@ -29,6 +29,16 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/menu_suivi_direct"
+        android:title="@string/menu_suivi_direct"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_mise_a_jour"
+        android:title="@string/menu_mise_a_jour"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/menu_app_invite"
         android:title="@string/menu_share"
         app:showAsAction="never" />

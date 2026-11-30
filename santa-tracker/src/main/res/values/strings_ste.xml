@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_tournee_description">Compte à rebours avant le 24 décembre, puis position du père Noël en direct</string>
+    <string name="menu_suivi_direct">Suivi sur l\'écran de verrouillage</string>
+    <string name="menu_mise_a_jour">Rechercher une mise à jour</string>
+</resources>

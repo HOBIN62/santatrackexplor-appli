@@ -8,8 +8,11 @@ plugins {
 }
 
 ext {
-    versionName = "6.0.0"
-    versionCode = 60000001
+    // Numéro de version = numéro de la compilation GitHub (sert à la mise à jour intégrée).
+    def numero = (findProperty('VERSION_NUMERO') ?: '1').toString().trim()
+    numero = numero.isInteger() ? numero.toInteger() : 1
+    versionName = "6.1." + numero
+    versionCode = 60000000 + numero
 
     minSdkVersion = 23
     compileSdkVersion = 35
