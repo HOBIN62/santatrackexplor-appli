@@ -1,258 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/defilement"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ste_fond">
+    android:background="#FF00C6ED">
 
-    <LinearLayout
-        android:id="@+id/contenu"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/liste"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingBottom="32dp">
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never" />
 
-        <!-- En-tête : ciel et village de Google -->
-        <FrameLayout
-            android:id="@+id/entete"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/ste_ciel">
-
-            <ImageView
-                android:id="@+id/village"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                android:adjustViewBounds="true"
-                android:contentDescription="@null"
-                android:scaleType="fitXY"
-                android:src="@drawable/g_village" />
-
-            <LinearLayout
-                android:id="@+id/entete_texte"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="150dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="52dp"
-                        android:contentDescription="@null"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/g_pere_noel" />
-
-                    <TextView
-                        android:id="@+id/titre_appli"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/lobster"
-                        android:shadowColor="#40000000"
-                        android:shadowDy="3"
-                        android:shadowRadius="6"
-                        android:text="SantaTrackExplor"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="28sp" />
-
-                    <TextView
-                        android:id="@+id/bouton_menu"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:background="@drawable/ste_bouton_menu"
-                        android:contentDescription="Menu"
-                        android:elevation="3dp"
-                        android:gravity="center"
-                        android:text="⋮"
-                        android:textColor="@color/ste_encre"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/entete_phrase"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:shadowColor="#33000000"
-                    android:shadowDy="2"
-                    android:shadowRadius="4"
-                    android:text="Le père Noël décolle dans"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <!-- Compte à rebours façon Google -->
-                <LinearLayout
-                    android:id="@+id/compte"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal" />
-            </LinearLayout>
-        </FrameLayout>
-
-        <!-- Carte du tracker -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/carte_tracker"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginTop="-34dp"
-            android:visibility="gone"
-            app:cardBackgroundColor="#FFFFFFFF"
-            app:cardCornerRadius="26dp"
-            app:cardElevation="8dp"
-            app:strokeWidth="0dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <ImageView
-                    android:id="@+id/tracker_image"
-                    android:layout_width="match_parent"
-                    android:layout_height="170dp"
-                    android:contentDescription="@null"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/g_tracker" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="18dp">
-
-                    <TextView
-                        android:id="@+id/hero_pastille"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/ste_pastille_direct"
-                        android:paddingStart="11dp"
-                        android:paddingTop="4dp"
-                        android:paddingEnd="11dp"
-                        android:paddingBottom="4dp"
-                        android:textColor="@color/ste_rose"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/hero_titre"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:fontFamily="@font/lobster"
-                        android:textColor="@color/ste_encre"
-                        android:textSize="27sp" />
-
-                    <TextView
-                        android:id="@+id/hero_texte"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:lineSpacingExtra="2dp"
-                        android:textColor="@color/ste_doux"
-                        android:textSize="15sp" />
-
-                    <ProgressBar
-                        android:id="@+id/hero_progression"
-                        style="@android:style/Widget.ProgressBar.Horizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="7dp"
-                        android:layout_marginTop="12dp"
-                        android:max="1000"
-                        android:progressDrawable="@drawable/ste_progression_rose"
-                        android:visibility="gone" />
-
-                    <TextView
-                        android:id="@+id/hero_bouton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:background="@drawable/ste_bouton_rose"
-                        android:elevation="2dp"
-                        android:fontFamily="@font/lobster"
-                        android:gravity="center"
-                        android:paddingTop="12dp"
-                        android:paddingBottom="12dp"
-                        android:text="Suivre le père Noël"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="21sp" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <LinearLayout
-            android:id="@+id/sections"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp" />
-
-        <!-- Pied de page -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
-
-            <TextView
-                android:id="@+id/lien_suivi"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="30dp"
-                android:background="@drawable/ste_lien"
-                android:padding="16dp"
-                android:text="🔒  Suivi sur l'écran de verrouillage"
-                android:textColor="@color/ste_encre"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/lien_maj"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/ste_lien"
-                android:padding="16dp"
-                android:text="🔄  Rechercher une mise à jour"
-                android:textColor="@color/ste_encre"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/version"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:gravity="center"
-                android:textColor="@color/ste_doux"
-                android:textSize="12.5sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center"
-                android:text="Dessins et jeux : Google Santa Tracker (Apache 2.0)"
-                android:textColor="@color/ste_doux"
-                android:textSize="11sp" />
-        </LinearLayout>
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    <!-- Bouton rond rouge façon Santa Tracker -->
+    <TextView
+        android:id="@+id/bouton_menu"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/ste_rond_rouge"
+        android:contentDescription="Menu"
+        android:elevation="6dp"
+        android:gravity="center"
+        android:text="☰"
+        android:textColor="#FFFFFFFF"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+</FrameLayout>

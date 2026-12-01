@@ -5,7 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
-import android.graphics.Rect
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -15,6 +15,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupMenu
@@ -27,9 +28,13 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.widget.NestedScrollView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.LinearSmoothScroller
+import androidx.recyclerview.widget.RecyclerView
 import com.airbnb.lottie.LottieAnimationView
 import com.airbnb.lottie.LottieDrawable
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.DecodeFormat
 import com.google.android.apps.santatracker.R
 import com.google.android.apps.santatracker.admin.AdminActivity
 import com.google.android.apps.santatracker.direct.MiseAJour
@@ -41,31 +46,41 @@ import com.google.android.apps.santatracker.launch.StartupActivity
 import com.google.android.apps.santatracker.util.AdminClock
 
 /**
- * SantaTrackExplor : accueil de l'appli, version 2026.
- * Le village et les personnages de Google, en appli Android moderne :
- * compte à rebours, carte du tracker, jeux du village (copiés dans l'appli) et jeux Android.
+ * SantaTrackExplor : accueil 2026, façon Santa Tracker.
+ * En haut le village et le compte à rebours ; puis les étages illustrés du village des lutins,
+ * avec les cartes des jeux posées en zigzag. Le badge « Suivre le père Noël » n'apparaît
+ * que le 24 décembre, au départ.
  */
 class AccueilActivity : AppCompatActivity() {
+
+    private class Etage(val module: String, val guirlande: Int, val jeux: List<Catalogue.Jeu>)
+
+    private val modules = listOf(
+            "toymaking" to 0xFFA0E1F7.toInt(), "disco" to 0xFFC1E8ED.toInt(), "kitchen" to 0xFFFBEFF3.toInt(),
+            "greenhouse" to 0xFFA8E9A2.toInt(), "wrapping" to 0xFF9FCEFF.toInt(), "sciencelab" to 0xFFCDE7F6.toInt(),
+            "gym" to 0xFFA8E9A2.toInt(), "nursery" to 0xFF9FCEFF.toInt(), "movies" to 0xFFCDC2FA.toInt(),
+            "transithub" to 0xFF80DEEA.toInt(), "android" to 0xFFFADCBC.toInt()
+    )
+
+    private val etages: List<Etage> by lazy {
+        val tous = Catalogue.jouer + Catalogue.android + Catalogue.apprendre
+        tous.chunked(3).mapIndexed { i, jeux ->
+            val (m, c) = modules[i % modules.size]
+            Etage(m, c, jeux)
+        }
+    }
 
     private val horloge = Handler(Looper.getMainLooper())
     private val tic = object : Runnable {
         override fun run() {
-            majEtat()
+            hero?.let { majHero(it) }
             horloge.postDelayed(this, 1000L)
         }
     }
 
-    private lateinit var heroPastille: TextView
-    private lateinit var heroTitre: TextView
-    private lateinit var heroTexte: TextView
-    private lateinit var heroBouton: TextView
-    private lateinit var heroProgression: ProgressBar
-    private lateinit var phrase: TextView
-    private lateinit var compte: LinearLayout
-    private lateinit var carteTracker: View
-    private val chiffres = ArrayList<TextView>()
-    private val animations = ArrayList<LottieAnimationView>()
-    private var dernierEtat = ""
+    private var hero: HeroVue? = null
+    private var hautBarre = 0
+    private lateinit var liste: RecyclerView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,49 +88,26 @@ class AccueilActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_accueil)
 
-        heroPastille = findViewById(R.id.hero_pastille)
-        heroTitre = findViewById(R.id.hero_titre)
-        heroTexte = findViewById(R.id.hero_texte)
-        heroBouton = findViewById(R.id.hero_bouton)
-        heroProgression = findViewById(R.id.hero_progression)
-        phrase = findViewById(R.id.entete_phrase)
-        compte = findViewById(R.id.compte)
-        carteTracker = findViewById(R.id.carte_tracker)
+        liste = findViewById(R.id.liste)
+        liste.layoutManager = LinearLayoutManager(this)
+        liste.adapter = Adaptateur()
+        liste.setItemViewCacheSize(4)
 
-        // Le ciel passe sous la barre d'état ; le texte se décale d'autant
-        val enteteTexte = findViewById<View>(R.id.entete_texte)
-        val haut = enteteTexte.paddingTop
-        val contenu = findViewById<View>(R.id.contenu)
-        val bas = contenu.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.defilement)) { _, insets ->
+        val menu = findViewById<View>(R.id.bouton_menu)
+        menu.setOnClickListener { menu(it) }
+        menu.setOnLongClickListener { AdminActivity.open(this); true }
+        appui(menu)
+
+        val margeMenu = (menu.layoutParams as FrameLayout.LayoutParams).topMargin
+        ViewCompat.setOnApplyWindowInsetsListener(liste) { _, insets ->
             val barres = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            enteteTexte.setPadding(enteteTexte.paddingLeft, haut + barres.top, enteteTexte.paddingRight, enteteTexte.paddingBottom)
-            contenu.setPadding(contenu.paddingLeft, 0, contenu.paddingRight, bas + barres.bottom)
+            hautBarre = barres.top
+            (menu.layoutParams as FrameLayout.LayoutParams).topMargin = margeMenu + barres.top
+            menu.requestLayout()
+            liste.setPadding(0, 0, 0, barres.bottom)
+            hero?.let { it.ciel.setPadding(it.ciel.paddingLeft, dp(70) + hautBarre, it.ciel.paddingRight, it.ciel.paddingBottom) }
             insets
         }
-
-        construireCompte()
-        heroBouton.setOnClickListener { ouvrirTracker() }
-        findViewById<View>(R.id.carte_tracker).setOnClickListener { ouvrirTracker() }
-        appui(heroBouton)
-
-        val sections = findViewById<LinearLayout>(R.id.sections)
-        section(sections, "Jeux du village", "Les jeux des lutins de Google, à jouer sans Internet", Catalogue.jouer)
-        section(sections, "Jeux Android", "Les classiques de l'appli Santa Tracker", Catalogue.android)
-        section(sections, "Apprendre et créer", "Coder, dessiner, voyager avec les lutins", Catalogue.apprendre)
-
-        findViewById<View>(R.id.bouton_menu).setOnClickListener { menu(it) }
-        findViewById<View>(R.id.titre_appli).setOnLongClickListener { AdminActivity.open(this); true }
-        findViewById<View>(R.id.lien_suivi).setOnClickListener { SuiviDirectService.demarrer(this) }
-        findViewById<View>(R.id.lien_maj).setOnClickListener { MiseAJour.verifierMaintenant(this) }
-        findViewById<TextView>(R.id.version).text = "SantaTrackExplor · version " + versionNom()
-
-        // Les cartes s'animent quand on les voit
-        val defilement = findViewById<NestedScrollView>(R.id.defilement)
-        defilement.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, _, _, _ ->
-            horloge.removeCallbacks(animerVisibles)
-            horloge.postDelayed(animerVisibles, 150)
-        })
 
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
                         Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -132,16 +124,14 @@ class AccueilActivity : AppCompatActivity() {
     private fun traiterIntent(i: Intent?) {
         if (i?.getBooleanExtra(EXTRA_TRACKER, false) == true) {
             i.removeExtra(EXTRA_TRACKER)
-            heroBouton.post { ouvrirTracker() }
+            liste.post { ouvrirTracker() }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        dernierEtat = ""
         horloge.removeCallbacks(tic)
         horloge.post(tic)
-        horloge.postDelayed(animerVisibles, 500)
         SuiviDirectService.demarrerSiTournee(this)
         WidgetTournee.majTous(this)
         MiseAJour.verifierAuDemarrage(this)
@@ -149,98 +139,102 @@ class AccueilActivity : AppCompatActivity() {
 
     override fun onPause() {
         horloge.removeCallbacks(tic)
-        horloge.removeCallbacks(animerVisibles)
         super.onPause()
     }
 
-    /* ---------- Compte à rebours (cases rouges façon Google) ---------- */
+    /* ---------- En-tête : titre, compte à rebours, badge du 24 ---------- */
 
-    private fun construireCompte() {
-        val d = resources.displayMetrics.density
-        listOf("JOURS", "H", "MIN", "S").forEachIndexed { i, etiquette ->
-            val case = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setBackgroundResource(R.drawable.ste_chip_compte)
-                minimumWidth = (58 * d).toInt()
-                setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (5 * d).toInt())
-                elevation = 3 * d
+    private inner class HeroVue(v: View) : RecyclerView.ViewHolder(v) {
+        val ciel: View = v.findViewById(R.id.hero_ciel)
+        val phrase: TextView = v.findViewById(R.id.hero_phrase)
+        val compte: LinearLayout = v.findViewById(R.id.compte)
+        val direct: View = v.findViewById(R.id.direct)
+        val pastille: TextView = v.findViewById(R.id.direct_pastille)
+        val titre: TextView = v.findViewById(R.id.direct_titre)
+        val texte: TextView = v.findViewById(R.id.direct_texte)
+        val progression: ProgressBar = v.findViewById(R.id.direct_progression)
+        val chiffres = ArrayList<TextView>()
+
+        init {
+            val d = resources.displayMetrics.density
+            listOf("JOURS", "H", "MIN", "S").forEachIndexed { i, etiquette ->
+                val case = LinearLayout(this@AccueilActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setBackgroundResource(R.drawable.ste_chip_compte)
+                    minimumWidth = (62 * d).toInt()
+                    setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (5 * d).toInt())
+                    elevation = 4 * d
+                }
+                val n = TextView(this@AccueilActivity).apply {
+                    setTextColor(0xFFFFFFFF.toInt()); textSize = 28f
+                    typeface = ResourcesCompat.getFont(this@AccueilActivity, R.font.lobster)
+                    gravity = Gravity.CENTER; includeFontPadding = false
+                }
+                val e = TextView(this@AccueilActivity).apply {
+                    text = etiquette; setTextColor(0xE6FFFFFF.toInt()); textSize = 9.5f
+                    gravity = Gravity.CENTER; letterSpacing = .08f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                }
+                case.addView(n); case.addView(e)
+                chiffres.add(n)
+                compte.addView(case, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) marginStart = (8 * d).toInt() })
             }
-            val n = TextView(this).apply {
-                setTextColor(0xFFFFFFFF.toInt()); textSize = 24f
-                typeface = ResourcesCompat.getFont(this@AccueilActivity, R.font.lobster)
-                gravity = Gravity.CENTER; includeFontPadding = false
+            val badge = v.findViewById<ImageView>(R.id.badge_suivre)
+            try {
+                assets.open("noel/st/v2026/scenes/modvil/img/suivre-pere-noel.webp").use { badge.setImageBitmap(BitmapFactory.decodeStream(it)) }
+            } catch (e: Exception) {
             }
-            val e = TextView(this).apply {
-                text = etiquette; setTextColor(0xE6FFFFFF.toInt()); textSize = 9.5f
-                gravity = Gravity.CENTER; letterSpacing = .08f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            badge.setOnClickListener { ouvrirTracker() }
+            appui(badge)
+            v.findViewById<View>(R.id.direct).setOnClickListener { ouvrirTracker() }
+            Glide.with(v).load(Uri.parse("file:///android_asset/noel/st/v2026/scenes/modvil/img/top.png"))
+                    .format(DecodeFormat.PREFER_RGB_565).into(v.findViewById(R.id.hero_village))
+            val jouer = v.findViewById<View>(R.id.bouton_jouer)
+            jouer.setOnClickListener {
+                val s = object : LinearSmoothScroller(this@AccueilActivity) {
+                    override fun getVerticalSnapPreference() = SNAP_TO_START
+                }
+                s.targetPosition = 1
+                liste.layoutManager?.startSmoothScroll(s)
             }
-            case.addView(n); case.addView(e)
-            chiffres.add(n)
-            compte.addView(case, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    .apply { if (i > 0) marginStart = (8 * d).toInt() })
+            appui(jouer)
+            ciel.setPadding(ciel.paddingLeft, dp(70) + hautBarre, ciel.paddingRight, ciel.paddingBottom)
         }
     }
 
-    private fun majCompte(ms: Long) {
-        val s = (ms / 1000).coerceAtLeast(0)
-        val v = longArrayOf(s / 86400, (s % 86400) / 3600, (s % 3600) / 60, s % 60)
-        for (i in 0 until 4) chiffres[i].text = String.format("%02d", v[i])
-    }
-
-    /* ---------- État de la tournée ---------- */
-
-    private fun majEtat() {
+    private fun majHero(h: HeroVue) {
         val maintenant = AdminClock.now()
-        val etatActuel = Tournee.etat(this, maintenant)
-        // La carte et le bouton du tracker n'apparaissent que pendant la tournée (le 24 au départ)
-        carteTracker.visibility = if (etatActuel is Tournee.Etat.EnCours) View.VISIBLE else View.GONE
-        when (val etat = etatActuel) {
+        when (val etat = Tournee.etat(this, maintenant)) {
             is Tournee.Etat.Avant -> {
-                compte.visibility = View.VISIBLE
-                phrase.text = "Le père Noël décolle dans"
-                majCompte(etat.depart - maintenant)
-                if (dernierEtat != "avant") {
-                    dernierEtat = "avant"
-                    heroPastille.text = "Le 24 décembre à 11 h"
-                    heroTitre.text = "Suivez le père Noël en direct"
-                    heroTexte.text = "Le soir de Noël, suivez son traîneau ville après ville sur la carte, " +
-                            "avec le nombre de cadeaux distribués."
-                    heroProgression.visibility = View.GONE
-                    heroBouton.text = "Voir le pôle Nord"
-                }
+                h.direct.visibility = View.GONE
+                h.compte.visibility = View.VISIBLE
+                h.phrase.text = "Le père Noël décolle dans"
+                val s = ((etat.depart - maintenant) / 1000).coerceAtLeast(0)
+                val v = longArrayOf(s / 86400, (s % 86400) / 3600, (s % 3600) / 60, s % 60)
+                for (i in 0 until 4) h.chiffres[i].text = String.format("%02d", v[i])
             }
             is Tournee.Etat.EnCours -> {
-                compte.visibility = View.GONE
-                phrase.text = "Le père Noël est en route !"
-                dernierEtat = "direct"
-                heroPastille.text = "●  EN DIRECT · étape ${etat.numero} sur ${etat.total}"
+                h.compte.visibility = View.GONE
+                h.direct.visibility = View.VISIBLE
+                h.phrase.text = "Le père Noël est parti ! Touche le traîneau pour le suivre"
+                h.pastille.text = "●  EN DIRECT · étape ${etat.numero} sur ${etat.total}"
                 val suivante = etat.prochaine
                 if (etat.enVol && suivante != null) {
-                    heroTitre.text = "En route vers ${suivante.ville}"
-                    heroTexte.text = "Arrivée dans " + chrono((suivante.arrivee - maintenant).coerceAtLeast(0)) +
-                            "\n🎁 " + Tournee.formatCadeaux(etat.cadeaux) + " cadeaux distribués"
+                    h.titre.text = "En route vers ${suivante.ville}"
+                    h.texte.text = "Arrivée dans " + chrono((suivante.arrivee - maintenant).coerceAtLeast(0)) +
+                            " · 🎁 " + Tournee.formatCadeaux(etat.cadeaux)
                 } else {
-                    heroTitre.text = "Le père Noël est à ${etat.actuelle.ville}"
-                    heroTexte.text = (if (suivante != null) "Prochaine étape : ${suivante.ville}" else "Dernière étape !") +
-                            "\n🎁 " + Tournee.formatCadeaux(etat.cadeaux) + " cadeaux distribués"
+                    h.titre.text = "Le père Noël est à ${etat.actuelle.ville}"
+                    h.texte.text = "🎁 " + Tournee.formatCadeaux(etat.cadeaux) + " cadeaux distribués"
                 }
-                heroProgression.visibility = View.VISIBLE
-                heroProgression.progress = etat.progression
-                heroBouton.text = "Suivre le père Noël"
+                h.progression.progress = etat.progression
             }
             Tournee.Etat.Apres -> {
-                compte.visibility = View.GONE
-                phrase.text = "Joyeux Noël !"
-                if (dernierEtat != "apres") {
-                    dernierEtat = "apres"
-                    heroPastille.text = "Tournée terminée"
-                    heroTitre.text = "Le père Noël est rentré"
-                    heroTexte.text = "Tous les cadeaux sont livrés. Rendez-vous le 24 décembre prochain !"
-                    heroProgression.visibility = View.GONE
-                    heroBouton.text = "Revoir la carte"
-                }
+                h.compte.visibility = View.GONE
+                h.direct.visibility = View.GONE
+                h.phrase.text = "Joyeux Noël ! Le père Noël est rentré au pôle Nord."
             }
         }
     }
@@ -250,71 +244,111 @@ class AccueilActivity : AppCompatActivity() {
         val h = s / 3600
         val m = (s % 3600) / 60
         val sec = s % 60
-        return if (h > 0) String.format("%d h %02d min", h, m) else String.format("%d min %02d s", m, sec)
+        return if (h > 0) String.format("%d h %02d", h, m) else String.format("%d min %02d s", m, sec)
     }
 
     private fun ouvrirTracker() {
+        if (Tournee.etat(this) !is Tournee.Etat.EnCours) {
+            Toast.makeText(this, "Le suivi commence le 24 décembre au départ du père Noël.", Toast.LENGTH_LONG).show()
+            return
+        }
         try {
-            startActivity(Intent().setClassName(this,
-                    "com.google.android.apps.santatracker.tracker.ui.TrackerActivity"))
+            startActivity(Intent().setClassName(this, "com.google.android.apps.santatracker.tracker.ui.TrackerActivity"))
         } catch (e: Exception) {
             Toast.makeText(this, "Impossible d'ouvrir la carte", Toast.LENGTH_SHORT).show()
         }
     }
 
-    /* ---------- Sections de jeux ---------- */
+    /* ---------- Étages du village ---------- */
 
-    private fun section(parent: LinearLayout, titre: String, sousTitre: String, jeux: List<Catalogue.Jeu>) {
-        parent.addView(TextView(this, null, 0, R.style.STE_Section).apply { text = titre },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                        .apply { topMargin = dp(30) })
-        parent.addView(TextView(this, null, 0, R.style.STE_SousSection).apply { text = sousTitre })
-        val inflater = LayoutInflater.from(this)
-        var ligne: LinearLayout? = null
-        jeux.forEachIndexed { i, jeu ->
-            if (i % 2 == 0) {
-                ligne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false; clipToPadding = false }
-                parent.addView(ligne, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+    private inner class EtageVue(v: View) : RecyclerView.ViewHolder(v) {
+        val fond: ImageView = v.findViewById(R.id.etage_fond)
+        val cartes: LinearLayout = v.findViewById(R.id.etage_cartes)
+        val guirlande: GuirlandeView = v.findViewById(R.id.etage_guirlande)
+        val anims = ArrayList<LottieAnimationView>()
+    }
+
+    private fun remplirEtage(h: EtageVue, position: Int) {
+        val e = etages[position]
+        h.guirlande.couleur = e.guirlande
+        Glide.with(h.fond).load(Uri.parse("file:///android_asset/noel/st/v2026/scenes/modvil/img/modules/${e.module}/mobile.png"))
+                .format(DecodeFormat.PREFER_RGB_565).into(h.fond)
+        h.cartes.removeAllViews()
+        h.anims.clear()
+        val largeur = (resources.displayMetrics.widthPixels * 0.66f).toInt()
+        e.jeux.forEachIndexed { i, jeu ->
+            val c = LayoutInflater.from(this).inflate(R.layout.ste_item_carte, h.cartes, false)
+            (c as com.google.android.material.card.MaterialCardView).setCardBackgroundColor(jeu.couleur)
+            c.findViewById<TextView>(R.id.carte_titre).text = jeu.titre
+            c.findViewById<View>(R.id.carte_dessin).layoutParams.height = (largeur * 0.62f).toInt()
+            val badge = c.findViewById<TextView>(R.id.carte_badge)
+            when {
+                jeu.nouveau -> { badge.visibility = View.VISIBLE; badge.text = "NOUVEAU" }
+                jeu is Catalogue.Natif -> { badge.visibility = View.VISIBLE; badge.text = "ANDROID" }
             }
-            val v = inflater.inflate(R.layout.ste_item_carte, ligne, false)
-            (v.layoutParams as LinearLayout.LayoutParams).apply {
-                if (i % 2 == 0) marginEnd = dp(6) else marginStart = dp(6)
-            }
-            v.findViewById<View>(R.id.carte_fond).setBackgroundColor(jeu.couleur)
-            v.findViewById<TextView>(R.id.carte_titre).text = jeu.titre
-            v.findViewById<View>(R.id.carte_badge).visibility = if (jeu.nouveau) View.VISIBLE else View.GONE
-            val anim = v.findViewById<LottieAnimationView>(R.id.carte_anim)
+            val anim = c.findViewById<LottieAnimationView>(R.id.carte_anim)
             if (jeu is Catalogue.Web && jeu.scene == "elfexpress") {
                 anim.visibility = View.GONE
-                val im = v.findViewById<ImageView>(R.id.carte_image)
+                val im = c.findViewById<ImageView>(R.id.carte_image)
                 im.visibility = View.VISIBLE
-                try {
-                    assets.open("noel/st/v2026/img/scenes/elfexpress_2x.png").use { im.setImageBitmap(BitmapFactory.decodeStream(it)) }
-                } catch (e: Exception) {
-                }
+                Glide.with(im).load(Uri.parse("file:///android_asset/noel/st/v2026/img/scenes/elfexpress_2x.png")).into(im)
             } else {
                 anim.setAnimation(Catalogue.cheminCarte(jeu))
                 anim.repeatMode = LottieDrawable.REVERSE
                 anim.repeatCount = 1
-                animations.add(anim)
+                h.anims.add(anim)
             }
-            v.contentDescription = jeu.titre
-            v.setOnClickListener {
+            c.contentDescription = jeu.titre
+            c.setOnClickListener {
                 if (anim.visibility == View.VISIBLE) anim.playAnimation()
                 lancer(jeu)
             }
-            appui(v)
-            ligne?.addView(v)
+            appui(c)
+            h.cartes.addView(c, LinearLayout.LayoutParams(largeur, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                gravity = if (i % 2 == 0) Gravity.START else Gravity.END
+                val bord = (resources.displayMetrics.widthPixels * 0.07f).toInt()
+                if (i % 2 == 0) marginStart = bord else marginEnd = bord
+                if (i > 0) topMargin = dp(28)
+            })
         }
-        // la dernière ligne garde deux colonnes
-        if (jeux.size % 2 == 1) ligne?.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = dp(6) })
     }
 
-    private val animerVisibles = Runnable {
-        val ecran = Rect()
-        for (a in animations) {
-            if (a.getGlobalVisibleRect(ecran) && ecran.height() > a.height / 2 && !a.isAnimating) a.playAnimation()
+    /* ---------- Bas de page ---------- */
+
+    private inner class PiedVue(v: View) : RecyclerView.ViewHolder(v) {
+        init {
+            Glide.with(v).load(Uri.parse("file:///android_asset/noel/st/v2026/scenes/modvil/img/modules/footer/mobile.png"))
+                    .format(DecodeFormat.PREFER_RGB_565).into(v.findViewById<ImageView>(R.id.pied_fond))
+            v.findViewById<View>(R.id.lien_suivi).setOnClickListener { SuiviDirectService.demarrer(this@AccueilActivity) }
+            v.findViewById<View>(R.id.lien_maj).setOnClickListener { MiseAJour.verifierMaintenant(this@AccueilActivity) }
+            v.findViewById<TextView>(R.id.version).text = "SantaTrackExplor · version " + versionNom()
+        }
+    }
+
+    private inner class Adaptateur : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        override fun getItemCount() = etages.size + 2
+        override fun getItemViewType(position: Int) = when (position) {
+            0 -> 0
+            itemCount - 1 -> 2
+            else -> 1
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, type: Int): RecyclerView.ViewHolder {
+            val inf = LayoutInflater.from(parent.context)
+            return when (type) {
+                0 -> HeroVue(inf.inflate(R.layout.ste_item_hero, parent, false)).also { hero = it; majHero(it) }
+                2 -> PiedVue(inf.inflate(R.layout.ste_item_pied, parent, false))
+                else -> EtageVue(inf.inflate(R.layout.ste_item_etage, parent, false))
+            }
+        }
+
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            if (holder is EtageVue) remplirEtage(holder, position - 1)
+            if (holder is HeroVue) majHero(holder)
+        }
+
+        override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
+            if (holder is EtageVue) holder.anims.forEachIndexed { i, a -> a.postDelayed({ a.playAnimation() }, 250L + i * 180L) }
         }
     }
 
@@ -361,7 +395,7 @@ class AccueilActivity : AppCompatActivity() {
     private fun appui(v: View) {
         v.setOnTouchListener { vue, e ->
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> vue.animate().scaleX(.96f).scaleY(.96f).setDuration(90).start()
+                MotionEvent.ACTION_DOWN -> vue.animate().scaleX(.95f).scaleY(.95f).setDuration(90).start()
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
                     vue.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
             }
