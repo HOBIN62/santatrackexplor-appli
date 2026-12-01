@@ -62,6 +62,7 @@ class AccueilActivity : AppCompatActivity() {
     private lateinit var heroProgression: ProgressBar
     private lateinit var phrase: TextView
     private lateinit var compte: LinearLayout
+    private lateinit var carteTracker: View
     private val chiffres = ArrayList<TextView>()
     private val animations = ArrayList<LottieAnimationView>()
     private var dernierEtat = ""
@@ -79,6 +80,7 @@ class AccueilActivity : AppCompatActivity() {
         heroProgression = findViewById(R.id.hero_progression)
         phrase = findViewById(R.id.entete_phrase)
         compte = findViewById(R.id.compte)
+        carteTracker = findViewById(R.id.carte_tracker)
 
         // Le ciel passe sous la barre d'état ; le texte se décale d'autant
         val enteteTexte = findViewById<View>(R.id.entete_texte)
@@ -191,7 +193,10 @@ class AccueilActivity : AppCompatActivity() {
 
     private fun majEtat() {
         val maintenant = AdminClock.now()
-        when (val etat = Tournee.etat(this, maintenant)) {
+        val etatActuel = Tournee.etat(this, maintenant)
+        // La carte et le bouton du tracker n'apparaissent que pendant la tournée (le 24 au départ)
+        carteTracker.visibility = if (etatActuel is Tournee.Etat.EnCours) View.VISIBLE else View.GONE
+        when (val etat = etatActuel) {
             is Tournee.Etat.Avant -> {
                 compte.visibility = View.VISIBLE
                 phrase.text = "Le père Noël décolle dans"
