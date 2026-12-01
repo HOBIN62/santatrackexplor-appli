@@ -146,9 +146,10 @@ class VillageView(context: Context, private val surJeu: (Catalogue.Jeu) -> Unit)
             if (c is LottieAnimationView) continue
             val lp = c.layoutParams as LayoutParams
             val x = lp.leftMargin
-            val yy = if ((lp.gravity and android.view.Gravity.BOTTOM) == android.view.Gravity.BOTTOM)
+            val g = if (lp.gravity == -1) 0 else lp.gravity
+            val yy = if ((g and android.view.Gravity.VERTICAL_GRAVITY_MASK) == android.view.Gravity.BOTTOM)
                 (bottom - top) - lp.bottomMargin - c.measuredHeight else lp.topMargin
-            val xx = if ((lp.gravity and android.view.Gravity.CENTER_HORIZONTAL) == android.view.Gravity.CENTER_HORIZONTAL)
+            val xx = if ((g and android.view.Gravity.HORIZONTAL_GRAVITY_MASK) == android.view.Gravity.CENTER_HORIZONTAL)
                 ((right - left) - c.measuredWidth) / 2 else x
             c.layout(xx, yy, xx + c.measuredWidth, yy + c.measuredHeight)
         }
