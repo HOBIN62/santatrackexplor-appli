@@ -79,12 +79,32 @@ class JeuNoelActivity : Activity() {
                 // Le site change de page sans recharger : on surveille l'adresse
                 view.evaluateJavascript(
                         "(function(){if(window.__ste)return;window.__ste=1;var p=location.pathname;" +
-                                "setInterval(function(){if(location.pathname!==p){p=location.pathname;STE.route(p);}},300);})()",
+                                "setInterval(function(){if(location.pathname!==p){p=location.pathname;STE.route(p);}},300);" +
+                                // on cache les boutons du site (maison, son, compte à rebours) : l'appli a les siens
+                                "function f(r){r.querySelectorAll('*').forEach(function(e){var s=e.shadowRoot;if(!s)return;" +
+                                "var pd=s.getElementById&&s.getElementById('padder');if(pd&&!s.__ste){var st=document.createElement('style');" +
+                                "st.textContent='#padder santa-button.menu-button,#padder santa-countdown{display:none!important}" +
+                                "#padder santa-button[color=purple]{visibility:hidden!important}';s.appendChild(st);s.__ste=1;}f(s);});}" +
+                                "setInterval(function(){try{f(document)}catch(e){}},400);})()",
                         null)
             }
         }
         web.addJavascriptInterface(Pont(), "STE")
-        setContentView(web)
+        val cadre = android.widget.FrameLayout(this)
+        cadre.addView(web)
+        val d = resources.displayMetrics.density
+        val retour = android.widget.TextView(this).apply {
+            text = "←"; textSize = 22f; setTextColor(0xFFE53950.toInt()); gravity = android.view.Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setBackgroundResource(com.google.android.apps.santatracker.R.drawable.ste_rond_blanc_ombre)
+            elevation = 6 * d
+            contentDescription = "Retour au village"
+            setOnClickListener { finish() }
+        }
+        cadre.addView(retour, android.widget.FrameLayout.LayoutParams((48 * d).toInt(), (48 * d).toInt()).apply {
+            leftMargin = (10 * d).toInt(); topMargin = (8 * d).toInt()
+        })
+        setContentView(cadre)
         plein()
         // On attend que l'écran soit dans le bon sens (paysage/portrait) avant de charger le jeu,
         // sinon il demande de tourner le téléphone alors que c'est déjà fait.

@@ -18,7 +18,9 @@ object Catalogue {
     const val JAUNE = 0xFFFFCD2E.toInt()
     const val NUIT = 0xFF253A8C.toInt()
 
-    sealed class Jeu(val titre: String, val carte: String, val couleur: Int, val nouveau: Boolean)
+    sealed class Jeu(val titre: String, val carte: String, val couleur: Int, val nouveau: Boolean) {
+        var desc: String = ""
+    }
 
     /** Jeu du site Google 2026, copié dans l'appli. */
     class Web(titre: String, val scene: String, couleur: Int, val paysage: Boolean, nouveau: Boolean = false,
@@ -87,6 +89,49 @@ object Catalogue {
             Web("Codez un flocon de neige", "snowflake", VIOLET, false),
             Web("Bac à neige", "snowbox", BLEU, false)
     )
+
+    private val descriptions = mapOf(
+            "elfexpress" to "Conduis le train des lutins et livre les cadeaux dans toutes les gares.",
+            "elfski" to "Dévale la pente enneigée, évite les sapins et saute le plus loin possible.",
+            "penguindash" to "Incline le téléphone pour guider le pingouin et ramasse les cadeaux.",
+            "presentbounce" to "Place les tremplins pour faire rebondir les cadeaux jusqu'au sac.",
+            "presentdrop" to "Lâche les cadeaux au bon moment pour qu'ils tombent dans les cheminées.",
+            "snowball" to "Une grande bataille de boules de neige contre les lutins !",
+            "snowdodgeball" to "Esquive les boules de neige et vise juste pour gagner.",
+            "wrapbattle" to "Emballe les cadeaux en rythme sur la musique des lutins.",
+            "buildandbolt" to "Assemble les jouets le plus vite possible à l'atelier.",
+            "racer" to "Pilote le traîneau de Rudolphe et attrape tous les cadeaux.",
+            "runner" to "Cours avec le renne, saute les obstacles et ne lâche rien.",
+            "glider" to "Le lutin descend en parachute : guide-le jusqu'aux cadeaux.",
+            "boatload" to "Lance les cadeaux depuis le bateau vers les bonnes maisons.",
+            "windtunnel" to "Le lutin vole dans la soufflerie : attrape les cadeaux en l'air.",
+            "jamband" to "Monte ton groupe de musique avec les lutins.",
+            "codeboogie" to "Programme une danse et apprends les bases du code.",
+            "codelab" to "Aide le lutin à avancer en assemblant des blocs de code.",
+            "santasearch" to "Retrouve le père Noël et ses amis cachés dans les décors.",
+            "speedsketch" to "Dessine vite : le robot des lutins doit deviner ce que c'est.",
+            "translations" to "Apprends à dire les mots de Noël dans d'autres langues.",
+            "seasonofgiving" to "Décore et colorie pour découvrir les fêtes du monde entier.",
+            "elfmaker" to "Crée ton propre lutin : vêtements, cheveux, accessoires…",
+            "santaselfie" to "Coupe, colore et décore la barbe du père Noël.",
+            "santascanvas" to "Dessine et peins librement sur la toile du père Noël.",
+            "snowflake" to "Code ton propre flocon de neige et regarde-le tomber.",
+            "snowbox" to "Construis ce que tu veux avec des blocs de neige.",
+            "@rocketsleigh" to "Pilote le traîneau-fusée et évite les obstacles dans le ciel.",
+            "@penguinswim" to "Nage avec le pingouin entre les glaçons.",
+            "@snowballrun" to "Fuis la boule de neige géante qui roule derrière toi !",
+            "@dasherdancer" to "Fais danser Dasher le renne en touchant l'écran.",
+            "@presenttoss" to "Lance les cadeaux dans les cheminées.",
+            "@cityquiz" to "Reconnais les villes du monde sur la photo.",
+            "jetpack" to "Le lutin vole avec son jetpack et attrape les cadeaux.",
+            "gumball" to "Incline le téléphone pour faire rouler les bonbons dans les tubes."
+    )
+
+    init {
+        (jouer + android + apprendre).forEach { j ->
+            j.desc = descriptions[if (j is Web) j.scene else j.carte] ?: ""
+        }
+    }
 
     fun cheminCarte(j: Jeu): String = "noel/st/v2026/img/card/${j.carte}.json"
 }
