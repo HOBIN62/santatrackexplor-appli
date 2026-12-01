@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Atelier des lutins</title>
+<link rel="stylesheet" href="../commun.css">
+<style>
+  .papiers {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    padding: 14px 14px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  }
+  .papier {
+    border: 0; border-radius: 22px; height: 92px;
+    font: inherit; font-weight: 800; font-size: 13px; color: #fff;
+    box-shadow: 0 7px 0 rgba(0,0,0,.16);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 8px, transparent 8px 18px);
+    transition: transform .07s;
+  }
+  .papier:active, .papier.appuye { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0,0,0,.16); }
+  .papier i { font-style: normal; font-size: 30px; }
+  .consigne-jeu {
+    position: absolute; left: 0; right: 0; z-index: 4; text-align: center;
+    font-weight: 800; color: var(--encre); font-size: 15px; opacity: .75;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="pastille" id="vies">❤️❤️❤️</div>
+  <div class="espace"></div>
+  <div class="pastille">🎁 <span id="score">0</span></div>
+  <button class="pastille" id="pause" aria-label="Pause">⏸️</button>
+</div>
+<div class="consigne-jeu" id="aide">Emballe le jouet entouré avec le bon papier</div>
+<div class="papiers" id="papiers"></div>
+<script src="../commun.js"></script>
+<script>
+(function () {
+  "use strict";
+  const J = window.JeuSTE;
+  const canvas = document.getElementById("c");
+  let L = 0, H = 0, tapisY = 0;
+  const { ctx } = J.toile(canvas, (l, h) => { L = l; H = h; tapisY = Math.round(h * .5); placerAide(); });
+
+  const PAPIERS = [
+    { nom: "Rouge", c: "#E53950", f: "#B81F37", i: "❄️" },
+    { nom: "Vert",  c: "#12B8A6", f: "#0A8778", i: "🌲" },
+    { nom: "Bleu",  c: "#2F7BFF", f: "#1A55C4", i: "⭐" },
+    { nom: "Jaune", c: "#FFB627", f: "#D88E00", i: "🔔" }
+  ];
+  const JOUETS = ["🧸", "🚂", "🪀", "🎸", "⚽", "🪁", "🤖", "🚗", "🎨", "🦖", "🏀", "🎮", "🚀", "🪆", "🥁"];
+
+  function placerAide() {
+    const el = document.getElementById("aide");
+    if (el) el.style.top = (tapisY - 118) + "px";
+  }
+
+  /* Boutons de papier cadeau */
+  const zone = document.getElementById("papiers");
+  PAPIERS.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.className = "papier";
+    b.style.backgroundColor = p.c;
+    b.innerHTML = "<i>" + p.i + "</i>" + p.nom;
+    b.addEventListener("touchstart", e => { e.preventDefault(); b.classList.add("appuye"); emballer(i); }, { passive: false });
+    b.addEventListener("touchend", () => b.classList.remove("appuye"));
+    b.addEventListener("mousedown", () => emballer(i));
+    zone.appendChild(b);
+  });
+  window.addEventListener("keydown", e => { const n = parseInt(e.key, 10); if (n >= 1 && n <= 4) emballer(n - 1); });
+
+  /* Emoji en cache */
+  const cache = {};
+  function emoji(e, t) {
+    const k = e + t;
+    if (!cache[k]) {
+      const r = Math.min(window.devicePixelRatio || 1, 2.5), c = document.createElement("canvas");
+      c.width = c.height = Math.ceil(t * 1.3 * r);
+      const x = c.getContext("2d"); x.scale(r, r);
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.font = t + "px 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif";
+      x.fillText(e, t * .65, t * .7);
+      cache[k] = { c, t: t * 1.3 };
+    }
+    return cache[k];
+  }
+  function dessinerEmoji(e, x, y, t) { const im = emoji(e, t); ctx.drawImage(im.c, x - im.t / 2, y - im.t / 2, im.t, im.t); }
+
+  let jeu = null, enPause = false, dernier = 0;
+  const elScore = document.getElementById("score"), elVies = document.getElementById("vies");
+
+  function nouvellePartie() {
+    jeu = {
+      vitesse: 80, temps: 0, score: 0, vies: 3, combo: 0, emballes: 0,
+      objets: [], prochain: 0, decalage: 0, fini: false, secousse: 0, eclats: []
+    };
+    majHud();
+    dernier = performance.now();
+    requestAnimationFrame(boucle);
+  }
+  function majHud() {
+    elScore.textContent = jeu.score;
+    elVies.textContent = "❤️".repeat(Math.max(jeu.vies, 0)) + "🤍".repeat(Math.max(3 - jeu.vies, 0));
+  }
+
+  function nombreCouleurs() { return 4; }
+
+  function creerJouet() {
+    jeu.objets.push({
+      x: -40, jouet: JOUETS[Math.floor(Math.random() * JOUETS.length)],
+      voulu: Math.floor(Math.random() * nombreCouleurs()),
+      emballe: -1, sortie: 0, rate: false
+    });
+  }
+
+  /* Le jouet à emballer : le plus avancé pas encore emballé */
+  function enTete() {
+    let m = null;
+    for (const o of jeu.objets) if (o.emballe < 0 && !o.rate && (!m || o.x > m.x)) m = o;
+    return m;
+  }
+
+  function emballer(i) {
+    if (!jeu || jeu.fini || enPause) return;
+    const o = enTete();
+    if (!o || o.x < 10) return;
+    if (o.voulu === i) {
+      o.emballe = i;
+      jeu.combo = Math.min(jeu.combo + 1, 99);
+      const mult = Math.min(1 + Math.floor(jeu.combo / 4), 5);
+      const pts = 10 * mult;
+      jeu.score += pts; jeu.emballes++;
+      jeu.vitesse += 2.6;
+      J.son("bon");
+      J.flottant(o.x, tapisY - 70, "+" + pts, PAPIERS[i].c);
+      if (jeu.combo % 4 === 0) J.flottant(L / 2, tapisY - 150, "Combo x" + mult + " !", "#FFB627");
+      for (let k = 0; k < 14; k++) jeu.eclats.push({ x: o.x, y: tapisY - 30, vx: (Math.random() - .5) * 260, vy: -Math.random() * 260 - 60, v: 1, c: PAPIERS[i].c });
+    } else {
+      erreur(o);
+    }
+    majHud();
+  }
+
+  function erreur(o) {
+    o.rate = true;
+    jeu.combo = 0; jeu.vies--; jeu.secousse = .3;
+    J.son("mauvais"); J.vibrer(120);
+    J.flottant(o.x, tapisY - 70, "Raté !", "#E53950");
+    majHud();
+    if (jeu.vies <= 0) finir();
+  }
+
+  document.getElementById("pause").onclick = () => {
+    if (!jeu || jeu.fini) return;
+    enPause = !enPause;
+    document.getElementById("pause").textContent = enPause ? "▶️" : "⏸️";
+    if (!enPause) { dernier = performance.now(); requestAnimationFrame(boucle); }
+  };
+
+  function boucle(t) {
+    if (!jeu || jeu.fini || enPause) return;
+    const dt = Math.min((t - dernier) / 1000, .05); dernier = t;
+    maj(dt); dessiner();
+    requestAnimationFrame(boucle);
+  }
+
+  function maj(dt) {
+    const g = jeu;
+    g.temps += dt;
+    g.decalage = (g.decalage + g.vitesse * dt) % 28;
+    g.secousse = Math.max(0, g.secousse - dt);
+    g.prochain -= dt;
+    if (g.prochain <= 0) {
+      creerJouet();
+      const ecart = Math.max(78, 120 - g.emballes * .6);
+      g.prochain = ecart / g.vitesse * (0.9 + Math.random() * .5);
+    }
+    for (const o of g.objets) {
+      if (o.emballe >= 0) { o.sortie += dt; o.x += g.vitesse * dt * 1.6; }
+      else if (o.rate) { o.sortie += dt; o.x += g.vitesse * dt; }
+      else o.x += g.vitesse * dt;
+      if (o.emballe < 0 && !o.rate && o.x > L - 22) erreur(o);
+      if (g.fini) return;
+    }
+    g.objets = g.objets.filter(o => o.x < L + 80 && o.sortie < 1.2);
+    for (const p of g.eclats) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.v -= dt * 1.4; }
+    g.eclats = g.eclats.filter(p => p.v > 0);
+  }
+
+  function finir() {
+    jeu.fini = true; dessiner();
+    fin.fin(jeu.score, jeu.emballes + " cadeaux emballés en " + Math.round(jeu.temps) + " secondes");
+  }
+
+  function cadeau(x, y, t, p) {
+    J.arrondi(ctx, x - t / 2, y - t / 2, t, t, 8);
+    ctx.fillStyle = p.c; ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    ctx.fillRect(x - 4, y - t / 2, 8, t);
+    ctx.fillRect(x - t / 2, y - 4, t, 8);
+    ctx.beginPath();
+    ctx.ellipse(x - 8, y - t / 2 - 5, 9, 6, -.5, 0, 7);
+    ctx.ellipse(x + 8, y - t / 2 - 5, 9, 6, .5, 0, 7);
+    ctx.fill();
+  }
+
+  function dessiner() {
+    ctx.save();
+    if (jeu && jeu.secousse > 0) ctx.translate((Math.random() - .5) * 8, 0);
+
+    // Mur de l'atelier
+    const mur = ctx.createLinearGradient(0, 0, 0, H);
+    mur.addColorStop(0, "#FFE3B8"); mur.addColorStop(1, "#FFC98F");
+    ctx.fillStyle = mur; ctx.fillRect(-10, 0, L + 20, H);
+    // Guirlande
+    ctx.strokeStyle = "rgba(27,31,59,.25)"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = -10; x <= L + 10; x += 8) ctx.lineTo(x, 118 + Math.sin(x / 60) * 16);
+    ctx.stroke();
+    const ampoules = ["#E53950", "#12B8A6", "#2F7BFF", "#FFB627"];
+    for (let i = 0, x = 20; x < L; x += 44, i++) {
+      ctx.fillStyle = ampoules[i % 4];
+      ctx.beginPath(); ctx.ellipse(x, 128 + Math.sin(x / 60) * 16, 6, 9, 0, 0, 7); ctx.fill();
+    }
+    // Étagères décoratives
+    ctx.fillStyle = "rgba(160,90,40,.22)";
+    ctx.fillRect(20, 210, L * .35, 8);
+    ctx.fillRect(L * .6, 250, L * .35, 8);
+    dessinerEmoji("🧶", 50, 192, 26); dessinerEmoji("✂️", 90, 192, 26);
+    dessinerEmoji("📦", L * .68, 232, 28); dessinerEmoji("🎀", L * .8, 232, 26);
+
+    // Tapis roulant
+    const h = 46, y0 = tapisY - h / 2 + 22;
+    J.arrondi(ctx, -20, y0, L + 40, h, 18);
+    ctx.fillStyle = "#2C3150"; ctx.fill();
+    ctx.save();
+    J.arrondi(ctx, -20, y0 + 6, L + 40, h - 12, 12); ctx.clip();
+    ctx.fillStyle = "#3D4366"; ctx.fillRect(-20, y0 + 6, L + 40, h - 12);
+    ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 6;
+    const d = jeu ? jeu.decalage : 0;
+    for (let x = -40 + d; x < L + 40; x += 28) { ctx.beginPath(); ctx.moveTo(x, y0 + 6); ctx.lineTo(x - 12, y0 + h - 6); ctx.stroke(); }
+    ctx.restore();
+    // Sac du père Noël à la sortie
+    dessinerEmoji("🛷", L - 26, tapisY + 72, 46);
+
+    if (jeu) {
+      const tete = enTete();
+      for (const o of jeu.objets) {
+        const y = tapisY - 8;
+        ctx.globalAlpha = o.sortie > 0 ? Math.max(0, 1 - o.sortie) : 1;
+        if (o.emballe >= 0) {
+          cadeau(o.x, y + 4, 44, PAPIERS[o.emballe]);
+        } else {
+          if (o === tete) {
+            ctx.strokeStyle = "#1B1F3B"; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+            ctx.beginPath(); ctx.arc(o.x, y, 34, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+          }
+          dessinerEmoji(o.jouet, o.x, y - (o.rate ? -10 : 0), 40);
+          // Étiquette de couleur demandée
+          const p = PAPIERS[o.voulu];
+          J.arrondi(ctx, o.x - 20, y - 66, 40, 24, 12);
+          ctx.fillStyle = p.c; ctx.fill();
+          ctx.beginPath(); ctx.moveTo(o.x - 6, y - 43); ctx.lineTo(o.x + 6, y - 43); ctx.lineTo(o.x, y - 36); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "800 12px Roboto, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(p.nom, o.x, y - 54);
+          if (o.rate) { dessinerEmoji("❌", o.x, y, 30); }
+        }
+        ctx.globalAlpha = 1;
+      }
+      for (const p of jeu.eclats) {
+        ctx.globalAlpha = Math.max(p.v, 0); ctx.fillStyle = p.c;
+        ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+      }
+      ctx.globalAlpha = 1;
+      if (jeu.combo >= 4) {
+        ctx.fillStyle = "#1B1F3B"; ctx.font = "900 18px Roboto, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("Combo x" + Math.min(1 + Math.floor(jeu.combo / 4), 5), L / 2, tapisY + 110);
+      }
+    }
+    ctx.restore();
+  }
+
+  const fin = J.ecrans({
+    id: "atelier-lutins",
+    titre: "Atelier des lutins",
+    embleme: "🎁",
+    couleur: "#12B8A6",
+    consignes: [
+      ["🧸", "Les jouets arrivent sur le tapis roulant."],
+      ["🏷️", "L'étiquette indique la couleur du papier."],
+      ["👇", "Touche le bon papier pour emballer le jouet entouré."],
+      ["⚡", "Enchaîne sans erreur pour faire des combos !"]
+    ],
+    demarrer: nouvellePartie
+  });
+  window.__tete = () => jeu && enTete();
+  dessiner();
+})();
+</script>
+</body>
+</html>

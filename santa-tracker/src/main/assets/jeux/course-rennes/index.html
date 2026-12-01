@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Course de rennes</title>
+<link rel="stylesheet" href="../commun.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="pastille" id="vies">❤️❤️❤️</div>
+  <div class="espace"></div>
+  <div class="pastille">⭐ <span id="score">0</span></div>
+  <button class="pastille" id="pause" aria-label="Pause">⏸️</button>
+</div>
+<script src="../commun.js"></script>
+<script>
+(function () {
+  "use strict";
+  const J = window.JeuSTE;
+  const canvas = document.getElementById("c");
+  let L = 0, H = 0;
+  let etoiles = [], nuages = [];
+  const { ctx } = J.toile(canvas, (l, h) => { L = l; H = h; initDecor(); });
+
+  /* --- Emoji mis en cache (rapide à dessiner) --- */
+  const cache = {};
+  function emoji(e, taille) {
+    const k = e + taille;
+    if (cache[k]) return cache[k];
+    const r = Math.min(window.devicePixelRatio || 1, 2.5);
+    const c = document.createElement("canvas");
+    c.width = c.height = Math.ceil(taille * 1.3 * r);
+    const x = c.getContext("2d");
+    x.scale(r, r);
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = taille + "px 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+    x.fillText(e, taille * .65, taille * .7);
+    cache[k] = { c, t: taille * 1.3 };
+    return cache[k];
+  }
+  function dessinerEmoji(e, x, y, taille, rot) {
+    const im = emoji(e, taille);
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    ctx.drawImage(im.c, -im.t / 2, -im.t / 2, im.t, im.t);
+    ctx.restore();
+  }
+
+  /* --- Types d'objets --- */
+  const OBSTACLES = [
+    { e: "⛈️", t: 64, r: 26, nom: "orage" },
+    { e: "✈️", t: 54, r: 22, nom: "avion", vx: true },
+    { e: "🎈", t: 50, r: 18, nom: "ballon" },
+    { e: "🦉", t: 46, r: 18, nom: "hibou", vx: true }
+  ];
+  const BONUS = [
+    { e: "⭐", t: 38, r: 20, points: 10, poids: 70 },
+    { e: "🎁", t: 40, r: 20, points: 25, poids: 25 },
+    { e: "❤️", t: 36, r: 18, vie: true, poids: 5 }
+  ];
+
+  function initDecor() {
+    etoiles = Array.from({ length: 70 }, () => ({
+      x: Math.random() * L, y: Math.random() * H,
+      r: Math.random() * 1.6 + .4, v: Math.random() * .5 + .3
+    }));
+    nuages = Array.from({ length: 4 }, (_, i) => ({
+      x: Math.random() * L, y: (i / 4) * H, l: 120 + Math.random() * 120, v: .45 + Math.random() * .2
+    }));
+  }
+
+  /* --- État de la partie --- */
+  let jeu = null, enPause = false, dernier = 0;
+  const elScore = document.getElementById("score");
+  const elVies = document.getElementById("vies");
+
+  function nouvellePartie() {
+    jeu = {
+      x: L / 2, cible: L / 2, y: H * .74,
+      vitesse: 260, temps: 0, score: 0, distance: 0,
+      vies: 3, invincible: 0, objets: [], traces: [],
+      prochainObstacle: 1.1, prochainBonus: .6, fini: false, secousse: 0
+    };
+    majHud();
+    dernier = performance.now();
+    requestAnimationFrame(boucle);
+  }
+
+  function majHud() {
+    elScore.textContent = jeu.score;
+    elVies.textContent = "❤️".repeat(Math.max(jeu.vies, 0)) + "🤍".repeat(Math.max(3 - jeu.vies, 0));
+  }
+
+  function tirer(liste) {
+    const total = liste.reduce((s, o) => s + (o.poids || 1), 0);
+    let r = Math.random() * total;
+    for (const o of liste) { r -= (o.poids || 1); if (r <= 0) return o; }
+    return liste[0];
+  }
+
+  function creer(type, estBonus) {
+    const marge = 30;
+    const o = {
+      type, bonus: estBonus,
+      x: marge + Math.random() * (L - marge * 2),
+      y: -40, vx: 0, rot: 0, phase: Math.random() * 6
+    };
+    if (type.vx) o.vx = (Math.random() < .5 ? -1 : 1) * (40 + Math.random() * 50);
+    jeu.objets.push(o);
+  }
+
+  /* --- Commandes : le traîneau suit le doigt --- */
+  function suivre(ev) {
+    if (!jeu || jeu.fini) return;
+    const t = ev.touches ? ev.touches[0] : ev;
+    jeu.cible = Math.max(24, Math.min(L - 24, t.clientX));
+  }
+  canvas.addEventListener("touchstart", suivre, { passive: true });
+  canvas.addEventListener("touchmove", suivre, { passive: true });
+  canvas.addEventListener("mousemove", e => { if (e.buttons) suivre(e); });
+  canvas.addEventListener("mousedown", suivre);
+  window.addEventListener("keydown", e => {
+    if (!jeu) return;
+    if (e.key === "ArrowLeft") jeu.cible = Math.max(24, jeu.cible - 60);
+    if (e.key === "ArrowRight") jeu.cible = Math.min(L - 24, jeu.cible + 60);
+  });
+  document.getElementById("pause").onclick = () => {
+    if (!jeu || jeu.fini) return;
+    enPause = !enPause;
+    document.getElementById("pause").textContent = enPause ? "▶️" : "⏸️";
+    if (!enPause) { dernier = performance.now(); requestAnimationFrame(boucle); }
+  };
+
+  /* --- Boucle --- */
+  function boucle(t) {
+    if (!jeu || jeu.fini || enPause) return;
+    const dt = Math.min((t - dernier) / 1000, .05);
+    dernier = t;
+    mettreAJour(dt);
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+
+  function mettreAJour(dt) {
+    const g = jeu;
+    g.temps += dt;
+    g.vitesse = 260 + g.temps * 9;              // ça accélère
+    g.distance += g.vitesse * dt;
+    const pointsDistance = Math.floor(g.distance / 120);
+    if (pointsDistance > (g._pd || 0)) { g.score += pointsDistance - (g._pd || 0); g._pd = pointsDistance; majHud(); }
+
+    g.x += (g.cible - g.x) * Math.min(1, dt * 12);
+    g.invincible = Math.max(0, g.invincible - dt);
+    g.secousse = Math.max(0, g.secousse - dt);
+
+    // Apparition
+    g.prochainObstacle -= dt;
+    if (g.prochainObstacle <= 0) {
+      creer(OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)], false);
+      g.prochainObstacle = Math.max(.38, 1.15 - g.temps * .012) * (.7 + Math.random() * .6);
+    }
+    g.prochainBonus -= dt;
+    if (g.prochainBonus <= 0) {
+      creer(tirer(BONUS), true);
+      g.prochainBonus = .55 + Math.random() * .7;
+    }
+
+    // Traînée d'étincelles
+    if (Math.random() < .8) g.traces.push({ x: g.x + (Math.random() - .5) * 18, y: g.y + 30, v: 1 });
+    for (const p of g.traces) { p.y += g.vitesse * dt * .9; p.v -= dt * 1.6; }
+    g.traces = g.traces.filter(p => p.v > 0);
+
+    // Objets + collisions
+    for (const o of g.objets) {
+      o.y += g.vitesse * dt * (o.bonus ? 1 : 1.08);
+      o.x += o.vx * dt;
+      if (o.x < 20 || o.x > L - 20) o.vx = -o.vx;
+      o.phase += dt * 3;
+      const dx = o.x - g.x, dy = o.y - g.y;
+      const rayon = o.type.r + 20;
+      if (!o.pris && dx * dx + dy * dy < rayon * rayon) {
+        if (o.bonus) {
+          o.pris = true;
+          if (o.type.vie) {
+            if (g.vies < 3) g.vies++;
+            J.flottant(o.x, o.y, "+1 ❤️");
+          } else {
+            g.score += o.type.points;
+            J.flottant(o.x, o.y, "+" + o.type.points, o.type.points > 10 ? "#FFC83D" : "#fff");
+          }
+          J.son("etoile");
+          majHud();
+        } else if (g.invincible <= 0) {
+          o.pris = true;
+          g.vies--; g.invincible = 1.4; g.secousse = .35;
+          J.son("mauvais"); J.vibrer(120);
+          majHud();
+          if (g.vies <= 0) { finir(); return; }
+        }
+      }
+    }
+    g.objets = g.objets.filter(o => o.y < H + 60 && !(o.pris && o.bonus));
+
+    for (const e of etoiles) { e.y += g.vitesse * dt * e.v * .25; if (e.y > H) { e.y = -2; e.x = Math.random() * L; } }
+    for (const n of nuages) { n.y += g.vitesse * dt * n.v * .5; if (n.y > H + 80) { n.y = -80; n.x = Math.random() * L; } }
+  }
+
+  function finir() {
+    jeu.fini = true;
+    dessiner();
+    const sec = Math.round(jeu.temps);
+    fin.fin(jeu.score, "Tu as volé " + sec + " secondes et parcouru " + Math.round(jeu.distance / 100) + " km");
+  }
+
+  /* --- Dessin --- */
+  function dessiner() {
+    const g = jeu;
+    ctx.save();
+    if (g && g.secousse > 0) ctx.translate((Math.random() - .5) * 10, (Math.random() - .5) * 10);
+
+    const ciel = ctx.createLinearGradient(0, 0, 0, H);
+    ciel.addColorStop(0, "#241A6B");
+    ciel.addColorStop(.55, "#5B3BE0");
+    ciel.addColorStop(1, "#E25C9A");
+    ctx.fillStyle = ciel;
+    ctx.fillRect(-10, -10, L + 20, H + 20);
+
+    ctx.fillStyle = "#fff";
+    for (const e of etoiles) { ctx.globalAlpha = .4 + e.v * .6; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+
+    // Nuages décoratifs
+    for (const n of nuages) {
+      ctx.fillStyle = "rgba(255,255,255,.10)";
+      ctx.beginPath();
+      ctx.ellipse(n.x, n.y, n.l / 2, 26, 0, 0, 7);
+      ctx.ellipse(n.x - n.l / 4, n.y - 14, n.l / 4, 22, 0, 0, 7);
+      ctx.ellipse(n.x + n.l / 5, n.y - 18, n.l / 4.5, 24, 0, 0, 7);
+      ctx.fill();
+    }
+
+    if (!g) { ctx.restore(); return; }
+
+    // Étincelles
+    for (const p of g.traces) {
+      ctx.globalAlpha = Math.max(p.v, 0);
+      ctx.fillStyle = Math.random() < .5 ? "#FFE58A" : "#FFFFFF";
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.6 * p.v + .6, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Objets
+    for (const o of g.objets) {
+      if (o.pris) ctx.globalAlpha = .35;
+      const flotte = o.bonus ? Math.sin(o.phase) * 4 : 0;
+      if (o.bonus && !o.type.vie) {
+        ctx.fillStyle = "rgba(255,230,120,.22)";
+        ctx.beginPath(); ctx.arc(o.x, o.y + flotte, o.type.r + 10, 0, 7); ctx.fill();
+      }
+      dessinerEmoji(o.type.e, o.x, o.y + flotte, o.type.t, o.type.nom === "avion" ? (o.vx > 0 ? .8 : -.8) : 0);
+      ctx.globalAlpha = 1;
+    }
+
+    // Traîneau : rennes devant, traîneau derrière
+    const clignote = g.invincible > 0 && Math.floor(g.invincible * 10) % 2 === 0;
+    if (!clignote) {
+      const incl = (g.cible - g.x) * .004;
+      ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(g.x - 8, g.y - 26); ctx.lineTo(g.x - 6, g.y - 4);
+      ctx.moveTo(g.x + 8, g.y - 26); ctx.lineTo(g.x + 6, g.y - 4); ctx.stroke();
+      dessinerEmoji("🦌", g.x + incl * 30, g.y - 44, 46, incl);
+      dessinerEmoji("🛷", g.x, g.y + 6, 50, incl);
+      dessinerEmoji("🎅", g.x + 2, g.y - 6, 30, incl);
+    }
+    ctx.restore();
+  }
+
+  const fin = J.ecrans({
+    id: "course-rennes",
+    titre: "Course de rennes",
+    embleme: "🦌",
+    couleur: "#7B5CFF",
+    consignes: [
+      ["👆", "Glisse ton doigt pour diriger le traîneau."],
+      ["⭐", "Attrape les étoiles et les cadeaux."],
+      ["⛈️", "Évite les orages, les avions et les ballons."],
+      ["❤️", "Tu as 3 vies. Ça accélère avec le temps !"]
+    ],
+    demarrer: nouvellePartie
+  });
+
+  // Décor animé derrière l'écran d'accueil
+  dessiner();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Où est le père Noël ?</title>
+<link rel="stylesheet" href="../commun.css">
+<style>
+  .question {
+    position: absolute; z-index: 4; left: 14px; right: 14px;
+    top: calc(env(safe-area-inset-top, 0px) + 66px);
+    background: #fff; border-radius: 24px; padding: 14px 18px;
+    box-shadow: 0 8px 24px rgba(27,31,59,.16);
+  }
+  .question .sur { font-size: 13px; font-weight: 800; color: var(--bleu); }
+  .question .ville { font-size: 25px; font-weight: 900; margin: 2px 0; letter-spacing: -.3px; line-height: 1.15; }
+  .question .pays { font-size: 15px; color: var(--doux); }
+  .question .heure { font-size: 13px; color: var(--doux); margin-top: 6px; }
+  .bas {
+    position: absolute; z-index: 4; left: 14px; right: 14px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+  .resultat {
+    background: #fff; border-radius: 22px; padding: 12px 16px; margin-bottom: 10px;
+    box-shadow: 0 8px 24px rgba(27,31,59,.16); display: flex; align-items: center; gap: 12px;
+  }
+  .resultat .pts { font-size: 30px; font-weight: 900; color: var(--bleu); min-width: 74px; text-align: center; }
+  .resultat .txt { font-size: 14.5px; color: var(--doux); line-height: 1.35; }
+  .resultat .txt b { color: var(--encre); }
+  .astuce { text-align: center; font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.4); margin-bottom: 8px; }
+  #valider:disabled { opacity: .45; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="pastille">📍 <span id="manche">1</span>/10</div>
+  <div class="espace"></div>
+  <div class="pastille">🏆 <span id="score">0</span></div>
+</div>
+<div class="question" id="question" hidden>
+  <div class="sur">Le père Noël arrive à…</div>
+  <div class="ville" id="ville">—</div>
+  <div class="pays" id="pays"></div>
+  <div class="heure" id="heure"></div>
+</div>
+<div class="bas" id="bas" hidden>
+  <div class="astuce" id="astuce">Glisse pour déplacer la carte, pince pour zoomer, touche pour placer ton repère</div>
+  <div class="resultat" id="resultat" hidden><div class="pts" id="pts">0</div><div class="txt" id="txt"></div></div>
+  <button class="bouton" id="valider" style="width:100%" disabled>Valider ma réponse</button>
+</div>
+<script src="../commun.js"></script>
+<script src="terres.js"></script>
+<script src="villes.js"></script>
+<script>
+(function () {
+  "use strict";
+  const J = window.JeuSTE;
+  const canvas = document.getElementById("c");
+  let L = 0, H = 0;
+  // Vue : échelle (px par degré) et décalage
+  const vue = { s: 2, ox: 0, oy: 0 };
+  let pret = false, jeu = null;
+  const { ctx } = J.toile(canvas, (l, h) => { L = l; H = h; if (pret) { cadrer(); dessiner(); } });
+
+  /* --- Carte (projection simple : x = longitude, y = −latitude) --- */
+  // Chaque terre avec sa boîte englobante (on ne dessine que ce qui est visible)
+  const terres = window.TERRES.map(p => {
+    const pts = p.map(pt => [pt[0] + 180, 90 - pt[1]]);
+    let x0 = 999, x1 = -999, y0 = 999, y1 = -999;
+    for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { pts, x0, x1, y0, y1 };
+  });
+  const HAUT = 90 - 80, BAS = 90 + 58; // de 80° N à 58° S
+
+  function sMin() { return Math.max(L / 360 * .9, (H * .62) / (BAS - HAUT)); }
+  function cadrer() {
+    vue.s = sMin() * 1.15;
+    vue.ox = L / 2 - 200 * vue.s;          // centré sur l'Europe/Afrique
+    vue.oy = H * .58 - 75 * vue.s;
+    borner();
+  }
+  function borner() {
+    vue.s = Math.max(sMin(), Math.min(vue.s, 40));
+    // haut et bas de la carte bornés à l'écran, gauche-droite en boucle
+    const haut = HAUT * vue.s + vue.oy, bas = BAS * vue.s + vue.oy;
+    const zoneH = H;
+    if (bas - haut < zoneH) vue.oy = (zoneH - (BAS + HAUT) * vue.s) / 2;
+    else { if (haut > 0) vue.oy -= haut; if (bas < zoneH) vue.oy += zoneH - bas; }
+    const tour = 360 * vue.s;
+    vue.ox = ((vue.ox % tour) + tour) % tour - tour;
+  }
+  const versEcran = (lng, lat) => [(lng + 180) * vue.s + vue.ox, (90 - lat) * vue.s + vue.oy];
+  function versCarte(x, y) {
+    let lng = (x - vue.ox) / vue.s - 180;
+    lng = ((lng + 180) % 360 + 360) % 360 - 180;
+    return [lng, 90 - (y - vue.oy) / vue.s];
+  }
+
+  /* --- Partie --- */
+  const el = id => document.getElementById(id);
+
+  function heureFr(ms) {
+    // ms = temps depuis le décollage (24 déc. 11 h, heure de Paris)
+    const d = new Date(Date.UTC(2026, 11, 24, 10, 0) + ms);
+    return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }) +
+      (ms > 13 * 3600e3 ? " (le 25)" : "");
+  }
+
+  function nouvellePartie() {
+    const villes = window.VILLES.slice();
+    for (let i = villes.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [villes[i], villes[j]] = [villes[j], villes[i]]; }
+    jeu = { villes: villes.slice(0, 10), n: 0, score: 0, repere: null, revele: false, total: [] };
+    el("question").hidden = false; el("bas").hidden = false;
+    manche();
+  }
+  function manche() {
+    const v = jeu.villes[jeu.n];
+    jeu.repere = null; jeu.revele = false;
+    el("manche").textContent = jeu.n + 1;
+    el("score").textContent = jeu.score;
+    el("ville").textContent = v[0];
+    el("pays").textContent = v[1];
+    el("heure").textContent = "🕒 Il y passe le 24 décembre à " + heureFr(v[4]);
+    el("resultat").hidden = true;
+    el("astuce").hidden = false;
+    el("valider").textContent = "Valider ma réponse";
+    el("valider").disabled = true;
+    cadrer(); dessiner();
+  }
+
+  function distanceKm(a, b) {
+    const R = 6371, r = Math.PI / 180;
+    const dLat = (b[1] - a[1]) * r, dLng = (b[0] - a[0]) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  el("valider").onclick = () => {
+    if (!jeu) return;
+    if (!jeu.revele) {
+      if (!jeu.repere) return;
+      const v = jeu.villes[jeu.n];
+      const d = distanceKm(jeu.repere, [v[3], v[2]]);
+      const pts = d < 50 ? 1000 : Math.max(0, Math.round(1000 * Math.exp(-(d - 50) / 1600)));
+      jeu.score += pts; jeu.revele = true; jeu.total.push(d);
+      el("score").textContent = jeu.score;
+      el("pts").textContent = "+" + pts;
+      const bravo = pts >= 900 ? "En plein dans le mille ! " : pts >= 600 ? "Bravo, tout près ! " : pts >= 250 ? "Pas mal ! " : "Raté… ";
+      el("txt").innerHTML = bravo + "Tu étais à <b>" + Math.round(d).toLocaleString("fr-FR") + " km</b> de " + v[0] + ".";
+      el("resultat").hidden = false; el("astuce").hidden = true;
+      el("valider").textContent = jeu.n < 9 ? "Ville suivante" : "Voir mon score";
+      J.son(pts >= 600 ? "etoile" : pts >= 250 ? "bon" : "mauvais");
+      // Recadrer pour voir le repère et la vraie ville
+      const a = versEcran(jeu.repere[0], jeu.repere[1]), b = versEcran(v[3], v[2]);
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      vue.ox += L / 2 - mx; vue.oy += H * .5 - my; borner();
+      dessiner();
+    } else {
+      jeu.n++;
+      if (jeu.n >= 10) {
+        const moy = Math.round(jeu.total.reduce((s, x) => s + x, 0) / jeu.total.length);
+        el("question").hidden = true; el("bas").hidden = true;
+        fin.fin(jeu.score, "Distance moyenne : " + moy.toLocaleString("fr-FR") + " km (10 villes)");
+        jeu = null; dessiner();
+      } else manche();
+    }
+  };
+
+  /* --- Gestes : glisser, pincer, toucher --- */
+  const doigts = new Map();
+  let geste = null;
+  canvas.addEventListener("pointerdown", e => {
+    canvas.setPointerCapture(e.pointerId);
+    doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (doigts.size === 1) geste = { x0: e.clientX, y0: e.clientY, bouge: false };
+    else geste = { pince: true, d0: ecart(), s0: vue.s, bouge: true };
+  });
+  canvas.addEventListener("pointermove", e => {
+    const p = doigts.get(e.pointerId);
+    if (!p || !geste) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (doigts.size >= 2 && geste.pince) {
+      const c = centre(), avant = vue.s;
+      vue.s = Math.max(sMin(), Math.min(geste.s0 * ecart() / geste.d0, 40));
+      const k = vue.s / avant;
+      vue.ox = c.x - (c.x - vue.ox) * k; vue.oy = c.y - (c.y - vue.oy) * k;
+      borner(); dessiner();
+    } else if (doigts.size === 1) {
+      if (Math.hypot(e.clientX - geste.x0, e.clientY - geste.y0) > 8) geste.bouge = true;
+      if (geste.bouge) { vue.ox += dx; vue.oy += dy; borner(); dessiner(); }
+    }
+  });
+  function relacher(e) {
+    if (doigts.size === 1 && geste && !geste.bouge && jeu && !jeu.revele) {
+      jeu.repere = versCarte(e.clientX, e.clientY);
+      el("valider").disabled = false;
+      J.son("clic"); J.vibrer(15);
+      dessiner();
+    }
+    doigts.delete(e.pointerId);
+    if (doigts.size === 0) geste = null;
+    else if (doigts.size === 1) geste = { x0: 0, y0: 0, bouge: true };
+  }
+  canvas.addEventListener("pointerup", relacher);
+  canvas.addEventListener("pointercancel", e => { doigts.delete(e.pointerId); geste = null; });
+  canvas.addEventListener("wheel", e => {
+    const avant = vue.s;
+    vue.s = Math.max(sMin(), Math.min(vue.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 40));
+    const k = vue.s / avant;
+    vue.ox = e.clientX - (e.clientX - vue.ox) * k; vue.oy = e.clientY - (e.clientY - vue.oy) * k;
+    borner(); dessiner();
+  }, { passive: true });
+  function ecart() { const [a, b] = [...doigts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
+  function centre() { const [a, b] = [...doigts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+
+  /* --- Dessin --- */
+  function epingle(x, y, couleur, texte) {
+    ctx.fillStyle = "rgba(0,0,0,.2)";
+    ctx.beginPath(); ctx.ellipse(x, y + 2, 8, 3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = couleur;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x - 6, y - 12, x - 15, y - 18, x - 15, y - 28);
+    ctx.arc(x, y - 28, 15, Math.PI, 0);
+    ctx.bezierCurveTo(x + 15, y - 18, x + 6, y - 12, x, y);
+    ctx.fill();
+    ctx.font = "16px 'Noto Color Emoji','Apple Color Emoji',sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(texte, x, y - 28);
+  }
+
+  function dessiner() {
+    const mer = ctx.createLinearGradient(0, 0, 0, H);
+    mer.addColorStop(0, "#3A7BFF"); mer.addColorStop(1, "#43B5FF");
+    ctx.fillStyle = mer; ctx.fillRect(0, 0, L, H);
+
+    const tour = 360 * vue.s;
+    // quadrillage
+    ctx.strokeStyle = "rgba(255,255,255,.13)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= 360 * 3; x += 30) { const sx = vue.ox + x * vue.s; if (sx >= -2 && sx <= L + 2) { ctx.moveTo(sx, 0); ctx.lineTo(sx, H); } }
+    for (let y = 0; y <= 180; y += 30) { const sy = vue.oy + y * vue.s; ctx.moveTo(0, sy); ctx.lineTo(L, sy); }
+    ctx.stroke();
+    ctx.fillStyle = "#FFE7A8"; ctx.strokeStyle = "#E7B95E"; ctx.lineWidth = 1.2; ctx.lineJoin = "round";
+    for (let k = 0; k < 3; k++) {
+      const ox = vue.ox + k * tour;
+      if (ox > L || ox + tour < 0) continue;
+      for (const z of terres) {
+        if (ox + z.x1 * vue.s < 0 || ox + z.x0 * vue.s > L || vue.oy + z.y1 * vue.s < 0 || vue.oy + z.y0 * vue.s > H) continue;
+        ctx.beginPath();
+        const p = z.pts;
+        ctx.moveTo(ox + p[0][0] * vue.s, vue.oy + p[0][1] * vue.s);
+        for (let i = 1; i < p.length; i++) ctx.lineTo(ox + p[i][0] * vue.s, vue.oy + p[i][1] * vue.s);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    if (!jeu) return;
+    const v = jeu.villes[jeu.n];
+    if (jeu.revele && jeu.repere) {
+      const a = versEcranProche(jeu.repere[0], jeu.repere[1]), b = versEcranProche(v[3], v[2], a[0]);
+      ctx.strokeStyle = "#1B1F3B"; ctx.lineWidth = 2.5; ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
+      epingle(b[0], b[1], "#E53950", "🎅");
+      epingle(a[0], a[1], "#1B1F3B", "📍");
+      ctx.font = "800 14px Roboto, sans-serif"; ctx.textAlign = "center";
+      ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.strokeText(v[0], b[0], b[1] + 18);
+      ctx.fillStyle = "#1B1F3B"; ctx.fillText(v[0], b[0], b[1] + 18);
+    } else if (jeu.repere) {
+      const a = versEcranProche(jeu.repere[0], jeu.repere[1]);
+      epingle(a[0], a[1], "#1B1F3B", "📍");
+    }
+  }
+  // Position à l'écran, en choisissant la copie de la carte la plus proche de refX (ou du centre)
+  function versEcranProche(lng, lat, refX) {
+    const p = versEcran(lng, lat), tour = 360 * vue.s, ref = refX === undefined ? L / 2 : refX;
+    while (p[0] - ref > tour / 2) p[0] -= tour;
+    while (ref - p[0] > tour / 2) p[0] += tour;
+    return p;
+  }
+
+  const fin = J.ecrans({
+    id: "ou-est-pere-noel",
+    titre: "Où est le père Noël ?",
+    embleme: "🌍",
+    couleur: "#2F7BFF",
+    consignes: [
+      ["🎅", "On te donne une ville de la vraie tournée du père Noël."],
+      ["📍", "Touche la carte là où tu penses qu'elle se trouve."],
+      ["🎯", "Plus tu es près, plus tu gagnes de points (1000 max)."],
+      ["🌍", "10 villes par partie. Bonne chance !"]
+    ],
+    demarrer: nouvellePartie
+  });
+  pret = true; cadrer(); dessiner();
+})();
+</script>
+</body>
+</html>

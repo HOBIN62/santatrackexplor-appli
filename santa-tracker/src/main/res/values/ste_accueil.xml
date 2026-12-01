@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ste_fond">#FFF4F6FB</color>
+    <color name="ste_encre">#FF1B1F3B</color>
+    <color name="ste_doux">#FF5B6185</color>
+    <color name="ste_rouge">#FFE53950</color>
+    <color name="ste_orange">#FFFF8A3D</color>
+    <color name="ste_violet">#FF7B5CFF</color>
+    <color name="ste_turquoise">#FF12B8A6</color>
+    <color name="ste_bleu">#FF2F7BFF</color>
+    <color name="ste_jaune">#FFFFC83D</color>
+
+    <style name="Theme.STE.Accueil" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/ste_rouge</item>
+        <item name="colorSecondary">@color/ste_violet</item>
+        <item name="android:windowBackground">@color/ste_fond</item>
+        <item name="android:statusBarColor">@color/ste_fond</item>
+        <item name="android:navigationBarColor">@color/ste_fond</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.STE.Jeu" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ste_fond</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/ste_encre</item>
+    </style>
+
+    <style name="STE.Section" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ste_encre</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:layout_marginTop">30dp</item>
+    </style>
+    <style name="STE.SousSection" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ste_doux</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:layout_marginTop">2dp</item>
+    </style>
+</resources>

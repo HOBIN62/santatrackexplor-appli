@@ -19,7 +19,7 @@
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:contentDescription="@null"
-            android:src="@mipmap/ic_launcher_santa" />
+            android:src="@mipmap/ic_launcher_ste" />
 
         <LinearLayout
             android:layout_width="0dp"

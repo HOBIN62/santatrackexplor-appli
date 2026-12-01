@@ -155,8 +155,8 @@ class SuiviDirectService : Service() {
         }
 
         fun ouvrirAppli(context: Context): PendingIntent {
-            val i = Intent("com.google.android.apps.santatracker.SHOW_SANTA")
-                    .setPackage(context.packageName)
+            val i = Intent(context, com.google.android.apps.santatracker.accueil.AccueilActivity::class.java)
+                    .putExtra(com.google.android.apps.santatracker.accueil.AccueilActivity.EXTRA_TRACKER, true)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             return PendingIntent.getActivity(context, 24, i,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

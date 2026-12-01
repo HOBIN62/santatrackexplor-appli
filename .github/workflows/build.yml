@@ -110,38 +110,48 @@ jobs:
           script: |
             adb install -r SantaTrackExplor.apk
             adb shell pm grant fr.generationcineado.santatrackexplor android.permission.POST_NOTIFICATIONS || true
-            adb logcat -c
-            adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.launch.StartupActivity
-            sleep 25
-            adb shell screencap -p /sdcard/1-accueil.png
-            adb shell am start -W -a com.google.android.apps.santatracker.ACTION_JETPACK -p fr.generationcineado.santatrackexplor || true
-            sleep 15
-            adb shell screencap -p /sdcard/2-jeu.png
-            echo "===== Passage au 24 décembre 15 h (Paris) ====="
-            adb shell am force-stop fr.generationcineado.santatrackexplor
             adb root || true
             sleep 5
+            adb logcat -c
+            P=fr.generationcineado.santatrackexplor
+            A=com.google.android.apps.santatracker
+            adb shell am start -W -n $P/$A.accueil.AccueilActivity
+            sleep 15
+            adb shell screencap -p /sdcard/1-accueil.png
+            sh -c 'S=$(adb shell wm size | grep -o "[0-9]*x[0-9]*" | tail -1); W=${S%x*}; H=${S#*x}; adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*25/100)) 500; sleep 3; adb shell screencap -p /sdcard/2-accueil-jeux.png; adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*20/100)) 500; sleep 3; adb shell screencap -p /sdcard/3-accueil-bas.png'
+            adb shell am start -W -n $P/$A.accueil.JeuWebActivity --es jeu course-rennes || true
+            sleep 8
+            adb shell screencap -p /sdcard/4-course.png
+            adb shell am start -W -n $P/$A.accueil.JeuWebActivity --es jeu atelier-lutins || true
+            sleep 8
+            adb shell screencap -p /sdcard/5-atelier.png
+            adb shell am start -W -n $P/$A.accueil.JeuWebActivity --es jeu ou-est-pere-noel || true
+            sleep 8
+            adb shell screencap -p /sdcard/6-quiz.png
+            echo "===== Passage au 24 décembre 14 h ====="
+            adb shell am force-stop $P
             adb shell settings put global auto_time 0 || true
             adb shell date 122414002026.00 || true
-            sleep 25
-            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
-            adb shell input keyevent KEYCODE_HOME || true
-            sleep 5
-            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
-            adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.launch.StartupActivity
             sleep 20
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+            adb shell am start -W -n $P/$A.accueil.AccueilActivity
+            sleep 15
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             sleep 2
-            adb shell screencap -p /sdcard/3-accueil-tournee.png
-            sh -c 'S=$(adb shell wm size | grep -o "[0-9]*x[0-9]*" | tail -1); W=${S%x*}; H=${S#*x}; for n in 1 2 3 4; do adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell input tap $((W/2)) $((H*(15+n*2)/100)); sleep 8; if adb shell dumpsys activity activities | grep -q "topResumedActivity.*TrackerActivity"; then echo "carte ouverte (essai $n)"; break; fi; done; sleep 4; adb shell screencap -p /sdcard/4a-carte-tot.png; sleep 30; adb shell screencap -p /sdcard/4-carte.png; adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*45/100)) 400; sleep 8'
-            adb shell screencap -p /sdcard/5-carte-fiches.png
-            # retour à l'accueil, puis un défilement pour voir les jeux (comparaison avec l'iPhone)
-            sh -c 'S=$(adb shell wm size | grep -o "[0-9]*x[0-9]*" | tail -1); W=${S%x*}; H=${S#*x}; adb shell input keyevent KEYCODE_BACK; sleep 6; adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*30/100)) 600; sleep 4; adb shell screencap -p /sdcard/6-accueil-jeux.png'
+            adb shell screencap -p /sdcard/7-accueil-direct.png
+            adb shell cmd statusbar expand-notifications || true
+            sleep 4
+            adb shell screencap -p /sdcard/8-notification.png
+            adb shell cmd statusbar collapse || true
+            sleep 2
+            adb shell am start -W -n $P/$A.tracker.ui.TrackerActivity || true
+            sleep 35
+            adb shell screencap -p /sdcard/9-carte.png
             echo "===== PLANTAGES ====="
             adb logcat -d -b crash || true
             echo "===== JOURNAL APPLI ====="
-            adb logcat -d | grep -iE "santatracker|santatrackexplor|AndroidRuntime|STE-|RemoteSantaApi|Tracker" | grep -v "WindowManager\|nativeloader\|GraphicsEnv\|AiAiEcho\|SafetyLabel\|NetworkFactory\|ConnectivityService" | tail -120 || true
-            mkdir -p captures && for f in 1-accueil 2-jeu 3-accueil-tournee 4a-carte-tot 4-carte 5-carte-fiches 6-accueil-jeux; do adb pull /sdcard/$f.png captures/$f.png || true; done
+            adb logcat -d | grep -iE "santatracker|santatrackexplor|AndroidRuntime|STE-|chromium|Console" | grep -v "WindowManager\|nativeloader\|GraphicsEnv\|AiAiEcho\|SafetyLabel\|NetworkFactory\|ConnectivityService" | tail -150 || true
+            mkdir -p captures && for f in 1-accueil 2-accueil-jeux 3-accueil-bas 4-course 5-atelier 6-quiz 7-accueil-direct 8-notification 9-carte; do adb pull /sdcard/$f.png captures/$f.png || true; done
 
       - name: Envoyer les captures dans la branche « captures »
         if: always()
