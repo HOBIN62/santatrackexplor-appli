@@ -93,12 +93,12 @@
             </intent-filter>
         </activity>
 
-        <!-- SantaTrackExplor : jeux maison (HTML) -->
+        <!-- SantaTrackExplor : jeux du village Google 2026 (copiés dans l'appli) -->
         <activity
-            android:name=".accueil.JeuWebActivity"
+            android:name=".accueil.JeuNoelActivity"
             android:exported="false"
-            android:screenOrientation="portrait"
-            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:hardwareAccelerated="true"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode"
             android:theme="@style/Theme.STE.Jeu" />
 
         <activity

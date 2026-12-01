@@ -1,0 +1,1 @@
+import{s as sceneApi}from"../../_7455659d.js";import"../../_c71393b5.js";sceneApi.preload.sounds("island_load_sounds"),sceneApi.preload.images("img/island-base.png","img/lights.png","img/objects.png","img/z.png"),sceneApi.config({sound:["music_start_scene","island_start"]});

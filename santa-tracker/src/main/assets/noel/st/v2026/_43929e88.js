@@ -1,0 +1,1 @@
+let ls;try{ls=window.localStorage}catch(l){ls=null}ls=ls||{};const localStorage=ls;export{localStorage as l};

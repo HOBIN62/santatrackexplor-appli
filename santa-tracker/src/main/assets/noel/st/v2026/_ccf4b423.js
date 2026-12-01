@@ -1,0 +1,1 @@
+Element.prototype.toggleAttribute||(Element.prototype.toggleAttribute=function(t,e){return e=Boolean(e),this.hasAttribute(t)?!!e||(this.removeAttribute(t),!1):!1!==e&&(this.setAttribute(t,""),!0)});

@@ -1,0 +1,26 @@
+# Publie la version signée (déposée en morceaux sur la branche « maj-morceaux »)
+# comme publication GitHub « derniere-version » : c'est là que l'appli télécharge ses mises à jour.
+name: Publier la mise à jour
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assembler l'APK signé
+        run: |
+          git clone -q --depth 1 -b maj-morceaux "https://github.com/${{ github.repository }}.git" m
+          cat m/SantaTrackExplor.apk.part-* > SantaTrackExplor.apk
+          cp m/version.json .
+          ls -la SantaTrackExplor.apk
+          echo "$(jq -r .sha256 version.json)  SantaTrackExplor.apk" | sha256sum -c -
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          R="${{ github.repository }}"
+          gh release delete derniere-version -y --cleanup-tag -R "$R" || true
+          gh release create derniere-version SantaTrackExplor.apk version.json -R "$R" \
+            --title "SantaTrackExplor $(jq -r .versionName version.json)" \
+            --notes "$(jq -r .notes version.json)" --latest

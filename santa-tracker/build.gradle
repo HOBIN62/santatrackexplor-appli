@@ -73,6 +73,11 @@ android {
         buildConfig true
         resValues true
     }
+    androidResources {
+        // Garder les dossiers qui commencent par « _ » (ex. scenes/_shared du site 2026)
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~'
+        noCompress 'mp3', 'ogg', 'mp4', 'png', 'jpg', 'gif', 'webp', 'glb'
+    }
     lint {
         abortOnError false
         checkReleaseBuilds false
@@ -81,6 +86,10 @@ android {
 
 dependencies {
     implementation project(':tracker')
+
+    // SantaTrackExplor : jeux 2026 en local et cartes animées
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'com.airbnb.android:lottie:6.6.2'
 
     api project(':common')
     api project(':playgames')

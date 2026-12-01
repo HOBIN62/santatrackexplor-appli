@@ -1,0 +1,37 @@
+{
+  "version": 8,
+  "name": "SantaTrackExplor",
+  "sources": {
+    "omt": { "type": "vector", "url": "https://tiles.openfreemap.org/planet" }
+  },
+  "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+  "layers": [
+    { "id": "terre", "type": "background", "paint": { "background-color": "#f1ece3" } },
+    { "id": "parcs", "type": "fill", "source": "omt", "source-layer": "park",
+      "paint": { "fill-color": "#b8f3be", "fill-opacity": 0.6 } },
+    { "id": "glace", "type": "fill", "source": "omt", "source-layer": "landcover",
+      "filter": ["==", ["get", "class"], "ice"], "paint": { "fill-color": "#ffffff", "fill-opacity": 0.8 } },
+    { "id": "eau", "type": "fill", "source": "omt", "source-layer": "water",
+      "paint": { "fill-color": "#95e2de" } },
+    { "id": "routes", "type": "line", "source": "omt", "source-layer": "transportation", "minzoom": 6,
+      "filter": ["match", ["get", "class"], ["motorway", "trunk", "primary", "secondary"], true, false],
+      "paint": { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.6, 12, 3] } },
+    { "id": "regions", "type": "line", "source": "omt", "source-layer": "boundary",
+      "filter": ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]], "minzoom": 4,
+      "paint": { "line-color": "#d9d7d2", "line-width": 0.8, "line-dasharray": [2, 2] } },
+    { "id": "frontieres", "type": "line", "source": "omt", "source-layer": "boundary",
+      "filter": ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]],
+      "paint": { "line-color": "#cecdc9", "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.6, 6, 1.6] } },
+    { "id": "villes", "type": "symbol", "source": "omt", "source-layer": "place",
+      "filter": ["match", ["get", "class"], ["city", "town"], true, false], "minzoom": 4,
+      "layout": { "text-field": ["coalesce", ["get", "name:fr"], ["get", "name_int"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 4, 10, 10, 14] },
+      "paint": { "text-color": "#777777", "text-halo-color": "#f1ece3", "text-halo-width": 1.2 } },
+    { "id": "pays", "type": "symbol", "source": "omt", "source-layer": "place",
+      "filter": ["==", ["get", "class"], "country"], "maxzoom": 7,
+      "layout": { "text-field": ["coalesce", ["get", "name:fr"], ["get", "name_int"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 1, 9, 5, 14],
+        "text-transform": "uppercase", "text-letter-spacing": 0.08 },
+      "paint": { "text-color": "#666666", "text-halo-color": "#f1ece3", "text-halo-width": 1.2 } }
+  ]
+}

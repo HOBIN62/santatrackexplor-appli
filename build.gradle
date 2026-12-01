@@ -11,7 +11,7 @@ ext {
     // Numéro de version = numéro de la compilation GitHub (sert à la mise à jour intégrée).
     def numero = (findProperty('VERSION_NUMERO') ?: '1').toString().trim()
     numero = numero.isInteger() ? numero.toInteger() : 1
-    versionName = "6.1." + numero
+    versionName = "6.2." + numero
     versionCode = 60000000 + numero
 
     minSdkVersion = 23

@@ -1,0 +1,1 @@
+function isTouchDevice(){var o=" -webkit- -moz- -o- -ms- ".split(" ");return!!("ontouchstart"in window||window.DocumentTouch&&document instanceof DocumentTouch)||function(o){return window.matchMedia(o).matches}(["(",o.join("touch-enabled),("),"heartz",")"].join(""))}export{isTouchDevice as i};
