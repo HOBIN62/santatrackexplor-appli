@@ -62,7 +62,7 @@ class AccueilActivity : AppCompatActivity() {
     )
 
     private val classiques = listOf(
-            Classique(R.string.rocket, "Le traîneau-fusée", R.drawable.classique_rocket,
+            Classique(R.string.rocket, "Évite les obstacles en fusée", R.drawable.classique_rocket,
                     R.drawable.android_game_cards_rocket_sleigh, R.string.feature_rocket_sleigh,
                     R.color.rocket_sleigh_splash_screen_background, true,
                     "com.google.android.apps.santatracker.rocketsleigh.RocketSleighActivity"),

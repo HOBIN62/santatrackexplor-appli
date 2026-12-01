@@ -91,6 +91,7 @@
                 android:alpha="0.95"
                 android:rotation="-8"
                 android:text="🎅"
+                android:textColor="#FF000000"
                 android:textSize="112sp" />
 
             <LinearLayout

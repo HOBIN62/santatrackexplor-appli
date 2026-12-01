@@ -49,7 +49,15 @@ class JeuWebActivity : Activity() {
         web.addJavascriptInterface(Pont(), "STE")
         setContentView(web)
         plein()
-        web.loadUrl("file:///android_asset/jeux/$id/index.html")
+        // On charge le jeu une fois l'écran mis en place (sinon la page croit que l'écran est minuscule)
+        val url = "file:///android_asset/jeux/$id/index.html"
+        web.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                if (web.height <= 0) return
+                web.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                web.postDelayed({ web.loadUrl(url) }, 120)
+            }
+        })
     }
 
     private fun plein() {

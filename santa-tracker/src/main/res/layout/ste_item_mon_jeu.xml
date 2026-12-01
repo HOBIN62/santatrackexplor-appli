@@ -18,6 +18,7 @@
         android:layout_height="76dp"
         android:background="@drawable/ste_rond_clair"
         android:gravity="center"
+        android:textColor="#FF000000"
         android:textSize="40sp" />
 
     <LinearLayout

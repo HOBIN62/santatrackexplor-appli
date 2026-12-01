@@ -43,8 +43,8 @@
   "use strict";
   const J = window.JeuSTE;
   const canvas = document.getElementById("c");
-  let L = 0, H = 0, tapisY = 0;
-  const { ctx } = J.toile(canvas, (l, h) => { L = l; H = h; tapisY = Math.round(h * .5); placerAide(); });
+  let L = 0, H = 0, tapisY = 0, pret = false;
+  const { ctx } = J.toile(canvas, (l, h) => { L = l; H = h; tapisY = Math.round(h * .5); placerAide(); if (pret && (!jeu || jeu.fini || enPause)) dessiner(); });
 
   const PAPIERS = [
     { nom: "Rouge", c: "#E53950", f: "#B81F37", i: "❄️" },
@@ -298,6 +298,7 @@
     demarrer: nouvellePartie
   });
   window.__tete = () => jeu && enTete();
+  pret = true;
   dessiner();
 })();
 </script>

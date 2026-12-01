@@ -21,8 +21,8 @@
   const J = window.JeuSTE;
   const canvas = document.getElementById("c");
   let L = 0, H = 0;
-  let etoiles = [], nuages = [];
-  const { ctx } = J.toile(canvas, (l, h) => { L = l; H = h; initDecor(); });
+  let etoiles = [], nuages = [], pret = false;
+  const { ctx } = J.toile(canvas, (l, h) => { L = l; H = h; initDecor(); if (pret && (!jeu || jeu.fini || enPause)) dessiner(); });
 
   /* --- Emoji mis en cache (rapide à dessiner) --- */
   const cache = {};
@@ -292,7 +292,8 @@
     demarrer: nouvellePartie
   });
 
-  // Décor animé derrière l'écran d'accueil
+  // Décor derrière l'écran d'accueil
+  pret = true;
   dessiner();
 })();
 </script>
