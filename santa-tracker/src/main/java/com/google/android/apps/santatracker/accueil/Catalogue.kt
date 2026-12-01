@@ -32,7 +32,7 @@ object Catalogue {
     val jouer: List<Jeu> = listOf(
             Web("Elf Express", "elfexpress", NUIT, true, nouveau = true, carte = "_generic"),
             Web("La descente en skis du lutin", "elfski", CIEL, false),
-            Web("La promenade du pingouin", "penguindash", BLEU, true),
+            Web("La promenade du pingouin", "penguindash", BLEU, false),
             Web("Le cadeau rebondissant", "presentbounce", TURQUOISE, true),
             Web("Le lâcher de cadeaux", "presentdrop", VIOLET, true),
             Web("Tempête de boules de neige", "snowball", CIEL, false),
