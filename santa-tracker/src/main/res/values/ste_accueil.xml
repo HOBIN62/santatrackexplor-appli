@@ -23,7 +23,7 @@
     </style>
 
     <style name="Theme.STE.Jeu" parent="Theme.MaterialComponents.Light.NoActionBar">
-        <item name="android:windowBackground">@color/ste_fond</item>
+        <item name="android:windowBackground">@color/ste_ciel</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/ste_encre</item>

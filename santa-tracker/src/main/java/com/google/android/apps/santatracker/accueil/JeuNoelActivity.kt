@@ -86,7 +86,22 @@ class JeuNoelActivity : Activity() {
         web.addJavascriptInterface(Pont(), "STE")
         setContentView(web)
         plein()
-        web.loadUrl("https://$DOMAINE/$scene.html")
+        // On attend que l'écran soit dans le bon sens (paysage/portrait) avant de charger le jeu,
+        // sinon il demande de tourner le téléphone alors que c'est déjà fait.
+        val paysage = intent.getBooleanExtra(EXTRA_PAYSAGE, false)
+        val url = "https://$DOMAINE/$scene.html"
+        var charge = false
+        fun charger() { if (!charge) { charge = true; web.loadUrl(url) } }
+        web.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                if (web.width <= 0 || web.height <= 0) return
+                if ((web.width > web.height) == paysage) {
+                    web.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    web.postDelayed({ charger() }, 150)
+                }
+            }
+        })
+        web.postDelayed({ charger() }, 2500)
     }
 
     /** Retour au village (bouton maison du jeu) = on revient à l'accueil de l'appli. */
@@ -107,6 +122,8 @@ class JeuNoelActivity : Activity() {
     private fun plein() {
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_FULLSCREEN
                 or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
