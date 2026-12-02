@@ -3,11 +3,13 @@ package com.google.android.apps.santatracker.accueil
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.Window
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -17,7 +19,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -31,9 +32,13 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.widget.NestedScrollView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.LinearSmoothScroller
+import androidx.recyclerview.widget.RecyclerView
 import com.airbnb.lottie.LottieAnimationView
 import com.airbnb.lottie.LottieDrawable
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.DecodeFormat
 import com.google.android.apps.santatracker.R
 import com.google.android.apps.santatracker.admin.AdminActivity
 import com.google.android.apps.santatracker.direct.MiseAJour
@@ -45,34 +50,41 @@ import com.google.android.apps.santatracker.launch.StartupActivity
 import com.google.android.apps.santatracker.util.AdminClock
 
 /**
- * SantaTrackExplor : l'accueil, c'est le village de l'appli.
- * Un chemin enneigé descend de l'atelier du père Noël ; chaque maison est un jeu, avec son
- * personnage Google devant la porte. Le bouton pour suivre le père Noël n'apparaît que
- * le 24 décembre, au départ.
+ * SantaTrackExplor : accueil 2026, façon Santa Tracker.
+ * En haut le village et le compte à rebours ; puis les étages illustrés du village des lutins,
+ * avec les cartes des jeux posées en zigzag. Le badge « Suivre le père Noël » n'apparaît
+ * que le 24 décembre, au départ.
  */
 class AccueilActivity : AppCompatActivity() {
+
+    private class Etage(val module: String, val guirlande: Int, val jeux: List<Catalogue.Jeu>)
+
+    private val modules = listOf(
+            "toymaking" to 0xFFA0E1F7.toInt(), "disco" to 0xFFC1E8ED.toInt(), "kitchen" to 0xFFFBEFF3.toInt(),
+            "greenhouse" to 0xFFA8E9A2.toInt(), "wrapping" to 0xFF9FCEFF.toInt(), "sciencelab" to 0xFFCDE7F6.toInt(),
+            "gym" to 0xFFA8E9A2.toInt(), "nursery" to 0xFF9FCEFF.toInt(), "movies" to 0xFFCDC2FA.toInt(),
+            "transithub" to 0xFF80DEEA.toInt(), "android" to 0xFFFADCBC.toInt()
+    )
+
+    private val etages: List<Etage> by lazy {
+        val tous = Catalogue.jouer + Catalogue.android + Catalogue.apprendre
+        tous.chunked(6).mapIndexed { i, jeux ->
+            val (m, c) = modules[i % modules.size]
+            Etage(m, c, jeux)
+        }
+    }
 
     private val horloge = Handler(Looper.getMainLooper())
     private val tic = object : Runnable {
         override fun run() {
-            majEtat()
+            hero?.let { majHero(it) }
             horloge.postDelayed(this, 1000L)
         }
     }
 
-    private lateinit var village: VillageView
-    private lateinit var defilement: NestedScrollView
-    private lateinit var neige: NeigeView
-    private lateinit var entete: View
-    private lateinit var phrase: TextView
-    private lateinit var compte: LinearLayout
-    private lateinit var direct: View
-    private lateinit var directPastille: TextView
-    private lateinit var directTitre: TextView
-    private lateinit var directTexte: TextView
-    private lateinit var directProgression: ProgressBar
-    private val chiffres = ArrayList<TextView>()
+    private var hero: HeroVue? = null
     private var hautBarre = 0
+    private lateinit var liste: RecyclerView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,60 +92,26 @@ class AccueilActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_accueil)
 
-        defilement = findViewById(R.id.defilement)
-        neige = findViewById(R.id.neige)
-        village = VillageView(this) { jeu -> presenter(jeu) }
-        village.remplir(listOf(
-                "Jouer" to Catalogue.jouer,
-                "Jeux Android" to Catalogue.android,
-                "Apprendre et créer" to Catalogue.apprendre))
-        findViewById<FrameLayout>(R.id.support).addView(village,
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-
-        // En-tête (dans le ciel) et liens (sur le lac gelé), posés sur le village
-        entete = LayoutInflater.from(this).inflate(R.layout.ste_entete, village, false)
-        village.addView(entete, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(70) })
-        val pied = LayoutInflater.from(this).inflate(R.layout.ste_pied, village, false)
-        village.addView(pied, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply { bottomMargin = dp(40) })
-
-        phrase = entete.findViewById(R.id.entete_phrase)
-        compte = entete.findViewById(R.id.compte)
-        direct = entete.findViewById(R.id.direct)
-        directPastille = entete.findViewById(R.id.direct_pastille)
-        directTitre = entete.findViewById(R.id.direct_titre)
-        directTexte = entete.findViewById(R.id.direct_texte)
-        directProgression = entete.findViewById(R.id.direct_progression)
-        construireCompte()
-        entete.findViewById<View>(R.id.bouton_suivre).setOnClickListener { ouvrirTracker() }
-        direct.setOnClickListener { ouvrirTracker() }
-        appui(entete.findViewById(R.id.bouton_suivre))
-        entete.findViewById<View>(R.id.titre_village).setOnLongClickListener { AdminActivity.open(this); true }
-
-        pied.findViewById<View>(R.id.lien_suivi).setOnClickListener { SuiviDirectService.demarrer(this) }
-        pied.findViewById<View>(R.id.lien_maj).setOnClickListener { MiseAJour.verifierMaintenant(this) }
-        pied.findViewById<TextView>(R.id.version).text = "SantaTrackExplor · version " + versionNom()
+        liste = findViewById(R.id.liste)
+        liste.layoutManager = LinearLayoutManager(this)
+        liste.adapter = Adaptateur()
+        liste.setItemViewCacheSize(4)
 
         val menu = findViewById<View>(R.id.bouton_menu)
         menu.setOnClickListener { menu(it) }
+        menu.setOnLongClickListener { AdminActivity.open(this); true }
         appui(menu)
+
         val margeMenu = (menu.layoutParams as FrameLayout.LayoutParams).topMargin
-        ViewCompat.setOnApplyWindowInsetsListener(defilement) { _, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(liste) { _, insets ->
             val barres = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             hautBarre = barres.top
             (menu.layoutParams as FrameLayout.LayoutParams).topMargin = margeMenu + barres.top
             menu.requestLayout()
-            (entete.layoutParams as FrameLayout.LayoutParams).topMargin = dp(70) + barres.top
-            entete.requestLayout()
-            defilement.setPadding(0, 0, 0, barres.bottom)
+            liste.setPadding(0, 0, 0, barres.bottom)
+            hero?.let { it.ciel.setPadding(it.ciel.paddingLeft, dp(70) + hautBarre, it.ciel.paddingRight, it.ciel.paddingBottom) }
             insets
         }
-
-        defilement.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, y, _, _ ->
-            horloge.removeCallbacks(animer)
-            horloge.postDelayed(animer, 120)
-        })
 
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
                         Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -141,8 +119,6 @@ class AccueilActivity : AppCompatActivity() {
         }
         traiterIntent(intent)
     }
-
-    private val animer = Runnable { village.animerVisibles(defilement.scrollY, defilement.scrollY + defilement.height) }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -152,92 +128,117 @@ class AccueilActivity : AppCompatActivity() {
     private fun traiterIntent(i: Intent?) {
         if (i?.getBooleanExtra(EXTRA_TRACKER, false) == true) {
             i.removeExtra(EXTRA_TRACKER)
-            defilement.post { ouvrirTracker() }
+            liste.post { ouvrirTracker() }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        neige.actif = true; neige.invalidate()
         horloge.removeCallbacks(tic)
         horloge.post(tic)
-        horloge.postDelayed(animer, 600)
         SuiviDirectService.demarrerSiTournee(this)
         WidgetTournee.majTous(this)
         MiseAJour.verifierAuDemarrage(this)
     }
 
     override fun onPause() {
-        neige.actif = false
         horloge.removeCallbacks(tic)
-        horloge.removeCallbacks(animer)
         super.onPause()
     }
 
-    /* ---------- Compte à rebours et départ ---------- */
+    /* ---------- En-tête : titre, compte à rebours, badge du 24 ---------- */
 
-    private fun construireCompte() {
-        val d = resources.displayMetrics.density
-        listOf("JOURS", "H", "MIN", "S").forEachIndexed { i, etiquette ->
-            val case = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setBackgroundResource(R.drawable.ste_chip_compte)
-                minimumWidth = (62 * d).toInt()
-                setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (5 * d).toInt())
-                elevation = 4 * d
+    private inner class HeroVue(v: View) : RecyclerView.ViewHolder(v) {
+        val ciel: View = v.findViewById(R.id.hero_ciel)
+        val phrase: TextView = v.findViewById(R.id.hero_phrase)
+        val compte: LinearLayout = v.findViewById(R.id.compte)
+        val direct: View = v.findViewById(R.id.direct)
+        val pastille: TextView = v.findViewById(R.id.direct_pastille)
+        val titre: TextView = v.findViewById(R.id.direct_titre)
+        val texte: TextView = v.findViewById(R.id.direct_texte)
+        val progression: ProgressBar = v.findViewById(R.id.direct_progression)
+        val chiffres = ArrayList<TextView>()
+
+        init {
+            val d = resources.displayMetrics.density
+            listOf("JOURS", "H", "MIN", "S").forEachIndexed { i, etiquette ->
+                val case = LinearLayout(this@AccueilActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setBackgroundResource(R.drawable.ste_chip_compte)
+                    minimumWidth = (62 * d).toInt()
+                    setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (5 * d).toInt())
+                    elevation = 4 * d
+                }
+                val n = TextView(this@AccueilActivity).apply {
+                    setTextColor(0xFFFFFFFF.toInt()); textSize = 28f
+                    typeface = ResourcesCompat.getFont(this@AccueilActivity, R.font.lobster)
+                    gravity = Gravity.CENTER; includeFontPadding = false
+                }
+                val e = TextView(this@AccueilActivity).apply {
+                    text = etiquette; setTextColor(0xE6FFFFFF.toInt()); textSize = 9.5f
+                    gravity = Gravity.CENTER; letterSpacing = .08f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                }
+                case.addView(n); case.addView(e)
+                chiffres.add(n)
+                compte.addView(case, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) marginStart = (8 * d).toInt() })
             }
-            val n = TextView(this).apply {
-                setTextColor(Color.WHITE); textSize = 28f
-                typeface = ResourcesCompat.getFont(this@AccueilActivity, R.font.lobster)
-                gravity = Gravity.CENTER; includeFontPadding = false
+            val badge = v.findViewById<ImageView>(R.id.badge_suivre)
+            try {
+                assets.open("noel/st/v2026/scenes/modvil/img/suivre-pere-noel.webp").use { badge.setImageBitmap(BitmapFactory.decodeStream(it)) }
+            } catch (e: Exception) {
             }
-            val e = TextView(this).apply {
-                text = etiquette; setTextColor(0xE6FFFFFF.toInt()); textSize = 9.5f
-                gravity = Gravity.CENTER; letterSpacing = .08f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            badge.setOnClickListener { ouvrirTracker() }
+            appui(badge)
+            v.findViewById<View>(R.id.direct).setOnClickListener { ouvrirTracker() }
+            Glide.with(v).load(Uri.parse("file:///android_asset/noel/st/v2026/scenes/modvil/img/top.png"))
+                    .format(DecodeFormat.PREFER_RGB_565).into(v.findViewById(R.id.hero_village))
+            val jouer = v.findViewById<View>(R.id.bouton_jouer)
+            jouer.setOnClickListener {
+                val s = object : LinearSmoothScroller(this@AccueilActivity) {
+                    override fun getVerticalSnapPreference() = SNAP_TO_START
+                }
+                s.targetPosition = 1
+                liste.layoutManager?.startSmoothScroll(s)
             }
-            case.addView(n); case.addView(e)
-            chiffres.add(n)
-            compte.addView(case, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) marginStart = (8 * d).toInt() })
+            appui(jouer)
+            ciel.setPadding(ciel.paddingLeft, dp(70) + hautBarre, ciel.paddingRight, ciel.paddingBottom)
         }
     }
 
-    private fun majEtat() {
+    private fun majHero(h: HeroVue) {
         val maintenant = AdminClock.now()
         when (val etat = Tournee.etat(this, maintenant)) {
             is Tournee.Etat.Avant -> {
-                village.traineauParti = false
-                direct.visibility = View.GONE
-                compte.visibility = View.VISIBLE
-                phrase.text = "Le père Noël décolle dans"
+                h.direct.visibility = View.GONE
+                h.compte.visibility = View.VISIBLE
+                h.phrase.text = "Le père Noël décolle dans"
                 val s = ((etat.depart - maintenant) / 1000).coerceAtLeast(0)
                 val v = longArrayOf(s / 86400, (s % 86400) / 3600, (s % 3600) / 60, s % 60)
-                for (i in 0 until 4) chiffres[i].text = String.format("%02d", v[i])
+                for (i in 0 until 4) h.chiffres[i].text = String.format("%02d", v[i])
             }
             is Tournee.Etat.EnCours -> {
-                village.traineauParti = true
-                compte.visibility = View.GONE
-                direct.visibility = View.VISIBLE
-                phrase.text = "Le traîneau a décollé !"
-                directPastille.text = "●  EN DIRECT · étape ${etat.numero} sur ${etat.total}"
+                h.compte.visibility = View.GONE
+                h.direct.visibility = View.VISIBLE
+                h.phrase.text = "Le père Noël est parti ! Touche le traîneau pour le suivre"
+                h.pastille.text = "●  EN DIRECT · étape ${etat.numero} sur ${etat.total}"
                 val suivante = etat.prochaine
                 if (etat.enVol && suivante != null) {
-                    directTitre.text = "En route vers ${suivante.ville}"
-                    directTexte.text = "Arrivée dans " + chrono((suivante.arrivee - maintenant).coerceAtLeast(0)) +
-                            "\n🎁 " + Tournee.formatCadeaux(etat.cadeaux) + " cadeaux distribués"
+                    h.titre.text = "En route vers ${suivante.ville}"
+                    h.texte.text = "Arrivée dans " + chrono((suivante.arrivee - maintenant).coerceAtLeast(0)) +
+                            " · 🎁 " + Tournee.formatCadeaux(etat.cadeaux)
                 } else {
-                    directTitre.text = "Le père Noël est à ${etat.actuelle.ville}"
-                    directTexte.text = "🎁 " + Tournee.formatCadeaux(etat.cadeaux) + " cadeaux distribués"
+                    h.titre.text = "Le père Noël est à ${etat.actuelle.ville}"
+                    h.texte.text = "🎁 " + Tournee.formatCadeaux(etat.cadeaux) + " cadeaux distribués"
                 }
-                directProgression.progress = etat.progression
+                h.progression.progress = etat.progression
             }
             Tournee.Etat.Apres -> {
-                village.traineauParti = false
-                compte.visibility = View.GONE
-                direct.visibility = View.GONE
-                phrase.text = "Joyeux Noël ! Le père Noël est rentré au pôle Nord."
+                h.compte.visibility = View.GONE
+                h.direct.visibility = View.GONE
+                h.phrase.text = "Joyeux Noël ! Le père Noël est rentré au pôle Nord."
             }
         }
     }
@@ -251,11 +252,114 @@ class AccueilActivity : AppCompatActivity() {
     }
 
     private fun ouvrirTracker() {
-        if (Tournee.etat(this) !is Tournee.Etat.EnCours) return
+        if (Tournee.etat(this) !is Tournee.Etat.EnCours) {
+            Toast.makeText(this, "Le suivi commence le 24 décembre au départ du père Noël.", Toast.LENGTH_LONG).show()
+            return
+        }
         try {
             startActivity(Intent().setClassName(this, "com.google.android.apps.santatracker.tracker.ui.TrackerActivity"))
         } catch (e: Exception) {
             Toast.makeText(this, "Impossible d'ouvrir la carte", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /* ---------- Étages du village ---------- */
+
+    private inner class EtageVue(v: View) : RecyclerView.ViewHolder(v) {
+        val fond: ImageView = v.findViewById(R.id.etage_fond)
+        val cartes: LinearLayout = v.findViewById(R.id.etage_cartes)
+        val guirlande: GuirlandeView = v.findViewById(R.id.etage_guirlande)
+        val anims = ArrayList<LottieAnimationView>()
+    }
+
+    private fun remplirEtage(h: EtageVue, position: Int) {
+        val e = etages[position]
+        h.guirlande.couleur = e.guirlande
+        Glide.with(h.fond).load(Uri.parse("file:///android_asset/noel/st/v2026/scenes/modvil/img/modules/${e.module}/mobile.png"))
+                .format(DecodeFormat.PREFER_RGB_565).into(h.fond)
+        h.cartes.removeAllViews()
+        h.anims.clear()
+        val ecran = resources.displayMetrics.widthPixels
+        val marge = dp(14)
+        val ecart = dp(12)
+        val largeur = (ecran - marge * 2 - ecart) / 2
+        var ligne: LinearLayout? = null
+        e.jeux.forEachIndexed { i, jeu ->
+            if (i % 2 == 0) {
+                ligne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false; clipToPadding = false }
+                h.cartes.addView(ligne, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) topMargin = dp(18) })
+            }
+            val c = LayoutInflater.from(this).inflate(R.layout.ste_item_carte, ligne, false)
+            (c as com.google.android.material.card.MaterialCardView).setCardBackgroundColor(jeu.couleur)
+            c.findViewById<TextView>(R.id.carte_titre).text = jeu.titre
+            c.findViewById<View>(R.id.carte_dessin).layoutParams.height = (largeur * 0.70f).toInt()
+            val badge = c.findViewById<TextView>(R.id.carte_badge)
+            when {
+                jeu.nouveau -> { badge.visibility = View.VISIBLE; badge.text = "NOUVEAU" }
+                jeu is Catalogue.Natif -> { badge.visibility = View.VISIBLE; badge.text = "ANDROID" }
+            }
+            val anim = c.findViewById<LottieAnimationView>(R.id.carte_anim)
+            if (jeu is Catalogue.Web && jeu.scene == "elfexpress") {
+                anim.visibility = View.GONE
+                val im = c.findViewById<ImageView>(R.id.carte_image)
+                im.visibility = View.VISIBLE
+                Glide.with(im).load(Uri.parse("file:///android_asset/noel/st/v2026/img/scenes/elfexpress_2x.png")).into(im)
+            } else {
+                anim.setAnimation(Catalogue.cheminCarte(jeu))
+                anim.repeatMode = LottieDrawable.REVERSE
+                anim.repeatCount = 1
+                h.anims.add(anim)
+            }
+            c.contentDescription = jeu.titre
+            c.setOnClickListener {
+                if (anim.visibility == View.VISIBLE) anim.playAnimation()
+                presenter(jeu)
+            }
+            appui(c)
+            // colonne de droite un peu plus bas : effet de zigzag
+            ligne?.addView(c, LinearLayout.LayoutParams(largeur, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                if (i % 2 == 0) marginStart = marge else { marginStart = ecart; topMargin = dp(34) }
+            })
+        }
+    }
+
+    /* ---------- Bas de page ---------- */
+
+    private inner class PiedVue(v: View) : RecyclerView.ViewHolder(v) {
+        init {
+            Glide.with(v).load(Uri.parse("file:///android_asset/noel/st/v2026/scenes/modvil/img/modules/footer/mobile.png"))
+                    .format(DecodeFormat.PREFER_RGB_565).into(v.findViewById<ImageView>(R.id.pied_fond))
+            v.findViewById<View>(R.id.lien_suivi).setOnClickListener { SuiviDirectService.demarrer(this@AccueilActivity) }
+            v.findViewById<View>(R.id.lien_maj).setOnClickListener { MiseAJour.verifierMaintenant(this@AccueilActivity) }
+            v.findViewById<TextView>(R.id.version).text = "SantaTrackExplor · version " + versionNom()
+        }
+    }
+
+    private inner class Adaptateur : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        override fun getItemCount() = etages.size + 2
+        override fun getItemViewType(position: Int) = when (position) {
+            0 -> 0
+            itemCount - 1 -> 2
+            else -> 1
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, type: Int): RecyclerView.ViewHolder {
+            val inf = LayoutInflater.from(parent.context)
+            return when (type) {
+                0 -> HeroVue(inf.inflate(R.layout.ste_item_hero, parent, false)).also { hero = it; majHero(it) }
+                2 -> PiedVue(inf.inflate(R.layout.ste_item_pied, parent, false))
+                else -> EtageVue(inf.inflate(R.layout.ste_item_etage, parent, false))
+            }
+        }
+
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            if (holder is EtageVue) remplirEtage(holder, position - 1)
+            if (holder is HeroVue) majHero(holder)
+        }
+
+        override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
+            if (holder is EtageVue) holder.anims.forEachIndexed { i, a -> a.postDelayed({ a.playAnimation() }, 250L + i * 180L) }
         }
     }
 

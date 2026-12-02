@@ -2,37 +2,28 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF16307A">
+    android:background="#FF00C6ED">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/defilement"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/liste"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:overScrollMode="never">
+        android:clipToPadding="false"
+        android:overScrollMode="never" />
 
-        <FrameLayout
-            android:id="@+id/support"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-    </androidx.core.widget.NestedScrollView>
-
-    <com.google.android.apps.santatracker.accueil.NeigeView
-        android:id="@+id/neige"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
+    <!-- Bouton rond rouge façon Santa Tracker -->
     <TextView
         android:id="@+id/bouton_menu"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
         android:layout_marginStart="14dp"
         android:layout_marginTop="10dp"
-        android:background="@drawable/ste_rond_blanc_ombre"
+        android:background="@drawable/ste_rond_rouge"
         android:contentDescription="Menu"
         android:elevation="6dp"
         android:gravity="center"
         android:text="☰"
-        android:textColor="#FFE53950"
-        android:textSize="21sp"
+        android:textColor="#FFFFFFFF"
+        android:textSize="22sp"
         android:textStyle="bold" />
 </FrameLayout>
