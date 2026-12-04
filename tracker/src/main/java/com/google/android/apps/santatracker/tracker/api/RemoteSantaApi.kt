@@ -33,7 +33,7 @@ class RemoteSantaApi @Inject constructor(private val context: Context) : SantaAp
         private const val TAG = "RemoteSantaApi"
 
         /** À augmenter à chaque changement de res/raw/santa_route.json (force le rechargement). */
-        private const val VERSION_ITINERAIRE = 5
+        private const val VERSION_ITINERAIRE = 6
 
         /** Clé de cache : langue + année de la tournée + version des données. */
         @JvmStatic
