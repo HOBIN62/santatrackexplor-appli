@@ -238,32 +238,74 @@ for z in (-0.40, 0.40):
     for x in (-0.45, 0.45):
         part(cyl((x, -0.02, z), (x, 0.16, z), 0.03, n=8), GRIS)
 
-# ---------- le père Noël (sleigh-*-santa.svg) ----------
-part(ellipsoid((-0.28, 0.98, 0), (0.30, 0.38, 0.33)), ROUGE)                         # manteau
-part(rbox((-0.15, 1.43, 0), (0.30, 0.30, 0.34)), PEAU)                               # visage
-for zz in (-1, 1):
-    part(ellipsoid((-0.16, 1.40, zz * 0.175), (0.05, 0.06, 0.03), 8, 5), ROSE)        # oreilles
-    part(ellipsoid((-0.25, 1.39, zz * 0.15), (0.07, 0.08, 0.05), 8, 5), GRIS_CHEVEUX) # cheveux
-    part(ellipsoid((0.003, 1.475, zz * 0.075), (0.012, 0.022, 0.018), 6, 4), NOIR)    # yeux
-    part(ellipsoid((-0.01, 1.41, zz * 0.13), (0.02, 0.035, 0.04), 6, 4), "#F4B0A8")  # joues
-part(demi_ellipsoide((-0.06, 1.37, 0), (0.18, 0.31, 0.25)), BLANC)                   # la grande barbe en demi-lune
-part(ellipsoid((0.12, 1.36, 0), (0.012, 0.03, 0.045), 6, 4), NOIR)                  # bouche
-part(ellipsoid((0.025, 1.42, 0), (0.05, 0.04, 0.065), 8, 5), ROSE)                  # nez
-part(rbox((-0.15, 1.615, 0), (0.36, 0.11, 0.40)), BLANC)                             # bande du bonnet
-part(demi_ellipsoide((-0.17, 1.655, 0), (0.17, 0.15, 0.195), haut=True), ROUGE)       # bonnet
-part(cyl((-0.20, 1.74, 0), (-0.38, 1.80, 0), 0.10, 0.04, n=10), ROUGE)               # pointe qui retombe
-part(ellipsoid((-0.42, 1.82, 0), (0.07, 0.07, 0.07), 8, 6), BLANC)                   # pompon
-# bras gauche : tient les rênes
-part(cyl((-0.22, 1.14, -0.27), (0.08, 0.98, -0.25), 0.075, n=8), ROUGE_F)
-part(cyl((0.07, 0.985, -0.25), (0.11, 0.97, -0.245), 0.085, n=10), BLANC)
-part(ellipsoid((0.16, 0.965, -0.24), (0.07, 0.065, 0.065), 8, 5), JAUNE)
-# bras droit : fait coucou (pivot à l'épaule)
-SW = [-0.20, 1.15, 0.27, 100.0]
-part(cyl((-0.20, 1.15, 0.27), (-0.08, 1.44, 0.34), 0.075, n=8), ROUGE_F, swing=SW)
-part(cyl((-0.085, 1.43, 0.34), (-0.07, 1.48, 0.345), 0.085, n=10), BLANC, swing=SW)
-part(ellipsoid((-0.06, 1.56, 0.35), (0.06, 0.09, 0.055), 8, 5), JAUNE, swing=SW)
-part(ellipsoid((-0.01, 1.52, 0.33), (0.03, 0.04, 0.03), 6, 4), JAUNE, swing=SW)
+# ---------- le père Noël (d'après le père Noël 3D officiel de Google) ----------
+BARBE = "#ECECEC"; BOUCHE = "#2A2020"; CEINTURE = "#1E1E1E"
 
+def plaque(profil_zy, x0, x1, bord=0.03, couches=6):
+    """Plaque épaisse aux bords arrondis (comme la barbe du père Noël de Google).
+    profil_zy : contour (z, y) ; épaisseur selon x de x0 à x1."""
+    P = np.array(profil_zy, float); cz, cy = P.mean(0)
+    def anneau(k):
+        t = k / couches                       # 0 -> 1 d'une face à l'autre
+        ang = math.pi * (t - 0.5)
+        x = (x0 + x1) / 2 + (x1 - x0) / 2 * math.sin(ang)
+        ins = bord * (1 - math.cos(ang))      # rentré sur les bords : arrondi
+        out = []
+        for z, y in P:
+            dz, dy = z - cz, y - cy; d = math.hypot(dz, dy) or 1
+            out.append(V(x, y - dy / d * ins, z - dz / d * ins))
+        return out
+    A = [anneau(k) for k in range(couches + 1)]
+    n = len(P); res = []
+    centre_g = V((x0 + x1) / 2, cy, cz)
+    for k in range(couches):
+        for i in range(n):
+            j = (i + 1) % n
+            res += [(A[k][i], A[k][j], A[k + 1][j], centre_g), (A[k][i], A[k + 1][j], A[k + 1][i], centre_g)]
+    for k, sgn in ((0, -1), (couches, 1)):
+        c = V(A[k][0][0], cy, cz)
+        for i in range(n):
+            res.append((c, A[k][i], A[k][(i + 1) % n], c - V(sgn, 0, 0)))
+    return res
+
+# corps en poire, gros ventre
+part(ellipsoid((-0.28, 0.96, 0), (0.34, 0.40, 0.36)), ROUGE)
+part(ellipsoid((-0.24, 1.18, 0), (0.24, 0.20, 0.27)), ROUGE)
+# ceinture noire et boucle jaune
+part(cyl((-0.28, 0.80, 0), (-0.28, 0.90, 0), 0.352, n=20, caps=False), CEINTURE)
+part(rbox((0.06, 0.85, 0), (0.05, 0.13, 0.14)), JAUNE)
+part(rbox((0.075, 0.85, 0), (0.02, 0.06, 0.06)), CEINTURE)
+# tête
+part(rbox((-0.16, 1.45, 0), (0.30, 0.30, 0.38)), PEAU)
+for zz in (-1, 1):
+    part(ellipsoid((-0.15, 1.44, zz * 0.20), (0.06, 0.075, 0.04), 8, 5), ROSE)          # oreilles
+    part(ellipsoid((-0.03, 1.44, zz * 0.15), (0.025, 0.045, 0.05), 8, 5), "#F3AFA6")     # grosses joues roses
+    part(ellipsoid((0.0, 1.505, zz * 0.085), (0.012, 0.02, 0.018), 6, 4), NOIR)          # petits yeux écartés
+    part(ellipsoid((-0.23, 1.38, zz * 0.17), (0.07, 0.08, 0.05), 8, 5), GRIS_CHEVEUX)    # cheveux
+# la barbe : une grosse plaque en demi-lune, bords arrondis, légèrement penchée
+demi = [(0.30 * math.cos(a), 1.42 - 0.40 * math.sin(a)) for a in np.linspace(0, math.pi, 28)]
+barbe = plaque(demi, -0.05, 0.11, 0.05, 8)
+penche = lambda p: p + V(0.16 * (1.42 - p[1]), 0, 0)      # le bas de la barbe avance un peu
+part([tuple(penche(p) for p in t[:3]) + ((penche(t[3]),) if len(t) > 3 else ()) for t in barbe], BARBE)
+part(rbox((0.125, 1.35, 0), (0.014, 0.026, 0.12)), BOUCHE)                              # la bouche en fente
+part(ellipsoid((0.085, 1.435, 0), (0.08, 0.072, 0.085), 12, 8), ROSE)                      # gros nez rond
+# bonnet
+part(rbox((-0.16, 1.635, 0), (0.38, 0.12, 0.42)), BLANC)
+part(demi_ellipsoide((-0.18, 1.675, 0), (0.18, 0.17, 0.205), haut=True), ROUGE)
+part(cyl((-0.22, 1.77, 0), (-0.40, 1.82, 0), 0.10, 0.045, n=10), ROUGE)
+part(ellipsoid((-0.44, 1.84, 0), (0.07, 0.07, 0.07), 8, 6), BLANC)
+# bras gauche : tient les rênes devant le ventre
+part(cyl((-0.24, 1.16, -0.30), (0.02, 1.00, -0.28), 0.085, n=10), ROUGE)
+part(cyl((0.01, 1.005, -0.28), (0.06, 0.985, -0.275), 0.095, n=12), BLANC)
+part(ellipsoid((0.12, 0.97, -0.26), (0.08, 0.075, 0.075), 10, 6), JAUNE)
+# bras droit : coude plié, main levée à côté de la tête, qui se balance de gauche à droite
+part(cyl((-0.24, 1.16, 0.30), (-0.20, 1.24, 0.52), 0.085, n=10), ROUGE)                  # bras, vers le côté
+part(ellipsoid((-0.20, 1.24, 0.52), (0.085, 0.085, 0.085), 8, 6), ROUGE)                 # coude
+SW = [-0.20, 1.24, 0.52, 100.0]
+part(cyl((-0.20, 1.24, 0.52), (-0.17, 1.50, 0.55), 0.08, n=10), ROUGE, swing=SW)        # avant-bras levé
+part(cyl((-0.17, 1.49, 0.55), (-0.165, 1.54, 0.552), 0.09, n=12), BLANC, swing=SW)      # revers blanc
+part(ellipsoid((-0.16, 1.63, 0.555), (0.055, 0.095, 0.08), 10, 6), JAUNE, swing=SW)     # moufle, paume vers l'avant
+part(ellipsoid((-0.15, 1.59, 0.48), (0.035, 0.045, 0.03), 6, 4), JAUNE, swing=SW)       # pouce
 
 # ---------- les rennes de Google (beiges, couverture de couleur, bois gris) ----------
 def renne(x0, phase, couverture, nez):

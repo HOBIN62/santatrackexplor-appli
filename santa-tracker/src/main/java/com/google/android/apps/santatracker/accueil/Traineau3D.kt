@@ -156,10 +156,11 @@ class Traineau3D private constructor(
                 val wy = f[1] * nx + u[1] * ny + sy * nz
                 val wz = f[2] * nx + u[2] * ny + sz * nz
                 // lumière douce, enveloppante, et un léger reflet face à nous
-                // ombrage « à la Google » : deux tons doux (clair / ombre), comme les dessins du tracker
-                val d = wx * lx + wy * ly + wz * lz
-                var e = ((d + 0.05f) / 0.3f).coerceIn(0f, 1f); e = e * e * (3f - 2f * e)
-                val k = 0.84f + 0.16f * e + 0.05f * d.coerceAtLeast(0f)
+                // lumière douce et enveloppante, comme le père Noël 3D de Google
+                val d = (wx * lx + wy * ly + wz * lz).coerceAtLeast(0f)
+                val w = (d + 0.45f) / 1.45f
+                var r = wz.coerceAtLeast(0f); r *= r; r *= r
+                val k = 0.60f + 0.40f * w + 0.06f * r
                 couleurs[i * 3 + v] = Color.rgb((cr * k).toInt().coerceAtMost(255),
                         (cg * k).toInt().coerceAtMost(255), (cb * k).toInt().coerceAtMost(255))
                 val pzv = monde[o + v * 3 + 2]
