@@ -18,14 +18,45 @@ def part(tris, couleur, bob=None, swing=None):
         if np.linalg.norm(n) < 1e-12: continue
         if np.dot(n, (a + b + c) / 3 - ref) < 0: b, c = c, b
         ok.append((a, b, c))
+    # normales lissées (les arêtes vives au-delà de 55° restent nettes)
+    fn = [np.cross(b - a, c - a) for a, b, c in ok]
+    unit = [f / np.linalg.norm(f) for f in fn]
+    voisins = {}
+    for i, t in enumerate(ok):
+        for p in t:
+            voisins.setdefault(tuple(np.round(p, 4)), []).append(i)
+    norms = []
+    for i, t in enumerate(ok):
+        for p in t:
+            acc = np.zeros(3)
+            for j in voisins[tuple(np.round(p, 4))]:
+                if np.dot(unit[i], unit[j]) > 0.57: acc += fn[j]
+            norms += list(np.round(acc / np.linalg.norm(acc), 4))
     for t in ok:
         for p in t:
             flat += [round(float(v), 4) for v in p]
-    parts.append({"c": couleur, "t": flat, "bob": bob, "swing": swing})
+    parts.append({"c": couleur, "t": flat, "n": [float(v) for v in norms], "bob": bob, "swing": swing})
 
 
 def V(*a):
     return np.array(a, dtype=float)
+
+
+def rbox(c, s, r=0.25, nu=16, nv=10):
+    """Boîte aux coins arrondis (superellipsoïde)."""
+    c = V(*c); h = V(*s) / 2
+    e = 0.22
+    sg = lambda x, p: math.copysign(abs(x) ** p, x)
+    def P(i, j):
+        th = 2 * math.pi * i / nu; ph = math.pi * j / nv - math.pi / 2
+        return c + h * V(sg(math.cos(ph), e) * sg(math.cos(th), e), sg(math.sin(ph), e), sg(math.cos(ph), e) * sg(math.sin(th), e))
+    out = []
+    for i in range(nu):
+        for j in range(nv):
+            a, b, cc, d = P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)
+            if j > 0: out.append((a, b, cc))
+            if j < nv - 1: out.append((a, cc, d))
+    return out
 
 
 def box(c, s):
@@ -38,7 +69,10 @@ def box(c, s):
     return out
 
 
+Q = 1.8
+
 def ellipsoid(c, r, nu=12, nv=8):
+    nu = int(nu * Q); nv = int(nv * Q)
     c = V(*c); r = V(*r)
     def P(i, j):
         th = 2 * math.pi * i / nu; ph = math.pi * j / nv - math.pi / 2
@@ -61,6 +95,7 @@ def frame(d):
 
 
 def cyl(p0, p1, r0, r1=None, n=10, caps=True):
+    n = int(n * Q)
     p0 = V(*p0); p1 = V(*p1); r1 = r0 if r1 is None else r1
     u, w = frame(p1 - p0)
     ring = lambda p, r: [p + r * (math.cos(2 * math.pi * k / n) * u + math.sin(2 * math.pi * k / n) * w) for k in range(n)]
@@ -77,6 +112,7 @@ def cyl(p0, p1, r0, r1=None, n=10, caps=True):
 
 
 def tube(path, r, n=8):
+    n = int(n * Q)
     path = [V(*p) for p in path]
     out = []
     rings = []
@@ -149,10 +185,10 @@ profil = arrondi([(-0.80, 0.30), (0.55, 0.30), (0.62, 0.62), (0.40, 0.62), (0.32
                   (-0.48, 0.80), (-0.56, 1.02), (-0.82, 1.02)], 0.09)
 for z in (-0.44, 0.38):
     part(extrude(profil, z, z + 0.06), ROUGE)
-part(box((-0.13, 0.33, 0), (1.30, 0.06, 0.82)), ROUGE_F)          # plancher
-part(box((-0.79, 0.64, 0), (0.06, 0.70, 0.82)), ROUGE_F)          # dossier
-part(box((0.56, 0.46, 0), (0.08, 0.30, 0.82)), ROUGE_F)           # avant
-part(box((-0.56, 0.56, 0), (0.42, 0.22, 0.80)), "#E04B44")         # banquette
+part(rbox((-0.13, 0.33, 0), (1.30, 0.06, 0.82)), ROUGE_F)          # plancher
+part(rbox((-0.79, 0.64, 0), (0.06, 0.70, 0.82)), ROUGE_F)          # dossier
+part(rbox((0.56, 0.46, 0), (0.08, 0.30, 0.82)), ROUGE_F)           # avant
+part(rbox((-0.56, 0.56, 0), (0.42, 0.22, 0.80)), "#E04B44")         # banquette
 # gros liseré doré tout le long du haut de la caisse
 bord = arrondi([(0.62, 0.62), (0.40, 0.62), (0.32, 0.68), (-0.36, 0.68), (-0.48, 0.80), (-0.56, 1.02), (-0.82, 1.02)], 0.09)
 bord = bord[3:-3]
@@ -177,7 +213,7 @@ part(ellipsoid((-0.58, 1.02, 0.0), (0.27, 0.34, 0.30)), SAC)
 part(cyl((-0.60, 1.30, 0), (-0.66, 1.44, 0.04), 0.07, 0.11, n=8), SAC)
 part(cyl((-0.59, 1.31, 0), (-0.60, 1.35, 0), 0.08, n=10), "#6E3F14")
 x, y, z, s_ = -0.36, 0.86, 0.24, 0.22
-part(box((x, y, z), (s_, s_, s_)), CYAN)
+part(rbox((x, y, z), (s_, s_, s_)), CYAN)
 part(box((x, y, z), (s_ * 1.03, s_ * 1.03, s_ * 0.2)), OR)
 part(box((x, y, z), (s_ * 0.2, s_ * 1.03, s_ * 1.03)), OR)
 
@@ -252,4 +288,13 @@ for P in parts:
         P["swing"][:3] = [round(float(v), 4) for v in (np.array(P["swing"][:3]) - centre)]
 ntri = sum(len(P["t"]) // 9 for P in parts)
 print("parties", len(parts), "triangles", ntri, "taille", (mx - mn).round(2))
+import struct
+with open("/home/claude/traineau3d/traineau3d.bin", "wb") as f:
+    f.write(struct.pack("<4sf i", b"TR3D", float(mx[0] - mn[0]), len(parts)))
+    for P in parts:
+        c = int(P["c"][1:], 16) | 0xFF000000
+        sw = P["swing"] or [float("nan")] * 4
+        f.write(struct.pack("<I5f i", c, float("nan") if P["bob"] is None else P["bob"], *sw, len(P["t"]) // 9))
+        f.write(struct.pack("<%df" % len(P["t"]), *P["t"]))
+        f.write(struct.pack("<%df" % len(P["n"]), *P["n"]))
 json.dump({"taille": [round(float(v), 3) for v in (mx - mn)], "parts": parts}, open("/home/claude/traineau3d/traineau3d.json", "w"), separators=(",", ":"))
