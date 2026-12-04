@@ -16,7 +16,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -94,7 +93,7 @@ class AccueilActivity : AppCompatActivity() {
             entete.setPadding(entete.paddingLeft, hautEntete + b.top, entete.paddingRight, entete.paddingBottom)
             (menu.layoutParams as FrameLayout.LayoutParams).topMargin = marge + b.top; menu.requestLayout()
             (son.layoutParams as FrameLayout.LayoutParams).topMargin = marge + b.top; son.requestLayout()
-            findViewById<View>(R.id.pied).setPadding(dp(16), dp(22), dp(16), dp(28) + b.bottom)
+            findViewById<View>(R.id.pied).setPadding(dp(16), dp(26), dp(16), dp(22) + b.bottom)
             insets
         }
 
@@ -106,9 +105,7 @@ class AccueilActivity : AppCompatActivity() {
         }
         FicheJeu.appui(menu); FicheJeu.appui(son)
 
-        findViewById<View>(R.id.lien_suivi).setOnClickListener { SuiviDirectService.demarrer(this) }
-        findViewById<View>(R.id.lien_maj).setOnClickListener { MiseAJour.verifierMaintenant(this) }
-        findViewById<TextView>(R.id.version).text = "SantaTrackExplor · version " + versionNom()
+        findViewById<TextView>(R.id.version).text = "SantaTrackExplor " + versionNom()
 
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
                         Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -332,22 +329,17 @@ class AccueilActivity : AppCompatActivity() {
 
     /* ---------- Divers ---------- */
 
-    private fun menu(ancre: View) {
-        val p = PopupMenu(this, ancre)
-        p.menu.add(0, 1, 0, "Suivi sur l'écran de verrouillage")
-        p.menu.add(0, 2, 1, "Rechercher une mise à jour")
-        p.menu.add(0, 3, 2, "Espace admin")
-        p.menu.add(0, 4, 3, "Ancien village (2018)")
-        p.setOnMenuItemClickListener {
-            when (it.itemId) {
-                1 -> SuiviDirectService.demarrer(this)
-                2 -> MiseAJour.verifierMaintenant(this)
-                3 -> AdminActivity.open(this)
-                4 -> startActivity(Intent(this, StartupActivity::class.java))
-            }
-            true
-        }
-        p.show()
+    private fun menu(@Suppress("UNUSED_PARAMETER") ancre: View) {
+        MenuNuit.ouvrir(this, versionNom(), listOf(
+                MenuNuit.Choix("🔔", 0xFFE53950.toInt(), "Suivi sur l'écran de verrouillage",
+                        "Voir le père Noël sans ouvrir l'appli") { SuiviDirectService.demarrer(this) },
+                MenuNuit.Choix("✨", 0xFF2E9E5A.toInt(), "Rechercher une mise à jour",
+                        "Avoir la toute dernière version") { MiseAJour.verifierMaintenant(this) },
+                MenuNuit.Choix("🏡", 0xFF2F7BFF.toInt(), "Ancien village (2018)",
+                        "Le Santa Tracker d'avant") { startActivity(Intent(this, StartupActivity::class.java)) },
+                MenuNuit.Choix("🔐", 0xFF8C3DD6.toInt(), "Espace admin",
+                        "Réservé aux grands") { AdminActivity.open(this) }
+        ))
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
