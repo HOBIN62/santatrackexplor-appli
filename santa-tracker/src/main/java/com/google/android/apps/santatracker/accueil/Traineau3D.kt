@@ -89,20 +89,27 @@ class Traineau3D private constructor(
             var visible = true
             val o = i * 9
             val ph = swing[i * 4 + 3]
-            val ang = if (ph.isNaN()) 0f else 0.55f * sin(t * 9f + ph)
+            val coucou = !ph.isNaN() && ph >= 100f        // le bras qui fait coucou
+            val ang = if (ph.isNaN()) 0f else if (coucou) 0.35f * sin(t * 6f) else 0.55f * sin(t * 9f + ph)
             val ca = cos(ang); val sa = sin(ang)
             val bo = if (bob[i].isNaN()) 0f else 0.03f * sin(t * 9f + bob[i])
             for (v in 0 until 3) {
                 var mx = base[o + v * 3]; var my = base[o + v * 3 + 1]; val mz = base[o + v * 3 + 2]
+                var mz2 = mz
                 if (ang != 0f) {
-                    val px = swing[i * 4]; val py = swing[i * 4 + 1]
-                    val dx = mx - px; val dy = my - py
-                    mx = px + dx * ca - dy * sa; my = py + dx * sa + dy * ca
+                    val px = swing[i * 4]; val py = swing[i * 4 + 1]; val pz = swing[i * 4 + 2]
+                    if (coucou) {
+                        val dy = my - py; val dz = mz - pz
+                        my = py + dy * ca - dz * sa; mz2 = pz + dy * sa + dz * ca
+                    } else {
+                        val dx = mx - px; val dy = my - py
+                        mx = px + dx * ca - dy * sa; my = py + dx * sa + dy * ca
+                    }
                 }
                 my += bo
-                monde[o + v * 3] = f[0] * mx + u[0] * my + sx * mz
-                monde[o + v * 3 + 1] = f[1] * mx + u[1] * my + sy * mz
-                monde[o + v * 3 + 2] = f[2] * mx + u[2] * my + sz * mz
+                monde[o + v * 3] = f[0] * mx + u[0] * my + sx * mz2
+                monde[o + v * 3 + 1] = f[1] * mx + u[1] * my + sy * mz2
+                monde[o + v * 3 + 2] = f[2] * mx + u[2] * my + sz * mz2
             }
             // normale (repère écran), faces arrière éliminées
             val ax = monde[o + 3] - monde[o]; val ay = monde[o + 4] - monde[o + 1]; val az = monde[o + 5] - monde[o + 2]

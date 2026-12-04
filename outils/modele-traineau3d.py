@@ -129,57 +129,81 @@ def bezier(pts, n=16):
 
 
 ROUGE = "#D93A35"; ROUGE_F = "#B52C2A"; OR = "#F5B731"; BLANC = "#FFFFFF"; PEAU = "#F7C6A0"
-NOIR = "#2B2B33"; RENNE = "#B9814A"; RENNE_C = "#E8C79C"; BOIS = "#7A4E2A"; VERT = "#2E9E5A"; BLEU = "#2F7BFF"
+NOIR = "#2B2B33"; RENNE = "#C08A55"; RENNE_C = "#EED3A8"; BOIS = "#8A5A30"; VERT = "#2E9E5A"; BLEU = "#2F7BFF"
 
-# ---------- le traîneau ----------
-profil = [(-0.78, 0.30), (0.42, 0.30), (0.62, 0.40), (0.74, 0.58), (0.76, 0.78), (0.68, 0.90), (0.58, 0.86),
-          (0.62, 0.74), (0.55, 0.62), (0.40, 0.58), (-0.30, 0.60), (-0.50, 0.72), (-0.62, 0.98), (-0.74, 1.04), (-0.84, 0.96)]
+# ---------- le traîneau (style du tracker Google : caisse rouge arrondie, gros liseré doré, patins gris à volutes) ----------
+GRIS = "#3B3B42"; ROSE = "#F4A0A0"; SAC = "#9C5B1E"; CYAN = "#22B8E8"
+def arrondi(pts, r=0.07, n=4):
+    """Arrondit les coins d'un profil."""
+    P = [V(*p) for p in pts]; out = []
+    for i in range(len(P)):
+        a, b, c = P[i - 1], P[i], P[(i + 1) % len(P)]
+        u = (a - b) / np.linalg.norm(a - b); w = (c - b) / np.linalg.norm(c - b)
+        p0 = b + u * min(r, np.linalg.norm(a - b) / 2); p1 = b + w * min(r, np.linalg.norm(c - b) / 2)
+        for k in range(n + 1):
+            t = k / n
+            q = (1 - t) ** 2 * p0 + 2 * (1 - t) * t * b + t * t * p1
+            out.append((q[0], q[1]))
+    return out
+profil = arrondi([(-0.80, 0.30), (0.55, 0.30), (0.62, 0.62), (0.40, 0.62), (0.32, 0.68), (-0.36, 0.68),
+                  (-0.48, 0.80), (-0.56, 1.02), (-0.82, 1.02)], 0.09)
 for z in (-0.44, 0.38):
     part(extrude(profil, z, z + 0.06), ROUGE)
-part(box((-0.18, 0.33, 0), (1.18, 0.06, 0.82)), ROUGE_F)          # plancher
-part(box((-0.79, 0.62, 0), (0.08, 0.62, 0.82)), ROUGE_F)          # dossier
-part(box((0.55, 0.46, 0), (0.10, 0.30, 0.82)), ROUGE_F)           # avant
-part(box((-0.55, 0.55, 0), (0.42, 0.22, 0.80)), "#E04B44")         # banquette
-# liseré doré le long du haut des flancs
-bord = [(0.68, 0.90), (0.62, 0.74), (0.55, 0.62), (0.40, 0.58), (-0.30, 0.60), (-0.50, 0.72), (-0.62, 0.98), (-0.74, 1.04)]
-for z in (-0.47, 0.47):
-    part(tube([(x, y, z) for x, y in bord], 0.022, 6), OR)
-# volute dorée à l'avant
-for z in (-0.47, 0.47):
-    part(tube(bezier([(0.70, 0.62, z), (0.86, 0.80, z), (0.70, 0.98, z), (0.60, 0.88, z)], 10), 0.03, 6), OR)
-# patins
+part(box((-0.13, 0.33, 0), (1.30, 0.06, 0.82)), ROUGE_F)          # plancher
+part(box((-0.79, 0.64, 0), (0.06, 0.70, 0.82)), ROUGE_F)          # dossier
+part(box((0.56, 0.46, 0), (0.08, 0.30, 0.82)), ROUGE_F)           # avant
+part(box((-0.56, 0.56, 0), (0.42, 0.22, 0.80)), "#E04B44")         # banquette
+# gros liseré doré tout le long du haut de la caisse
+bord = arrondi([(0.62, 0.62), (0.40, 0.62), (0.32, 0.68), (-0.36, 0.68), (-0.48, 0.80), (-0.56, 1.02), (-0.82, 1.02)], 0.09)
+bord = bord[3:-3]
+for z in (-0.46, 0.46):
+    part(tube([(x, y, z) for x, y in bord], 0.045, 8), OR)
+part(tube([(-0.83, 1.02, -0.46), (-0.83, 1.02, 0.46)], 0.045, 8), OR)       # traverse du dossier
+part(tube([(0.62, 0.62, -0.46), (0.62, 0.62, 0.46)], 0.045, 8), OR)         # traverse avant
+# patins gris foncé, terminés par des volutes
+def volute(cx, cy, z, r0, sens, tours=1.1, n=30):
+    return [(cx + sens * r0 * (1 - 0.6 * k / n) * math.sin(2 * math.pi * tours * k / n),
+             cy + r0 * (1 - 0.6 * k / n) * math.cos(2 * math.pi * tours * k / n), z) for k in range(n + 1)]
 for z in (-0.40, 0.40):
-    chemin = bezier([(-0.95, 0.10, z), (-0.2, 0.0, z), (0.6, 0.0, z), (1.05, 0.02, z), (1.10, 0.30, z), (0.92, 0.36, z)], 22)
-    part(tube(chemin, 0.035, 7), OR)
-    for x in (-0.6, -0.05, 0.45):
-        part(cyl((x, 0.02, z), (x, 0.31, z), 0.025, n=6), OR)
+    chemin = [(x, 0.0, z) for x in np.linspace(-0.85, 0.85, 8)]
+    part(tube(chemin, 0.03, 7), GRIS)
+    part(tube([(0.85, 0.0, z)] + volute(0.85, 0.13, z, 0.13, 1)[1:], 0.026, 6), GRIS)
+    part(tube([(-0.85, 0.0, z)] + volute(-0.85, 0.13, z, 0.13, -1)[1:], 0.026, 6), GRIS)
+    for x in (-0.55, 0.0, 0.42):
+        part(cyl((x, 0.02, z), (x, 0.31, z), 0.022, n=6), GRIS)
 
-# ---------- le sac et les cadeaux ----------
-part(ellipsoid((-0.58, 1.02, 0.0), (0.26, 0.34, 0.30)), "#C0392B")
-part(cyl((-0.58, 1.30, 0), (-0.62, 1.42, 0), 0.06, 0.09, n=8), "#C0392B")
-part(cyl((-0.58, 1.31, 0), (-0.58, 1.35, 0), 0.075, n=10), OR)
-for (x, y, z, s, c) in [(-0.40, 0.78, 0.26, 0.20, VERT), (-0.40, 0.76, -0.24, 0.18, BLEU), (-0.30, 0.97, 0.22, 0.14, OR)]:
-    part(box((x, y, z), (s, s, s)), c)
-    part(box((x, y, z), (s * 1.02, s * 1.02, s * 0.22)), BLANC)
-    part(box((x, y, z), (s * 0.22, s * 1.02, s * 1.02)), BLANC)
+# ---------- le sac et le cadeau ----------
+part(ellipsoid((-0.58, 1.02, 0.0), (0.27, 0.34, 0.30)), SAC)
+part(cyl((-0.60, 1.30, 0), (-0.66, 1.44, 0.04), 0.07, 0.11, n=8), SAC)
+part(cyl((-0.59, 1.31, 0), (-0.60, 1.35, 0), 0.08, n=10), "#6E3F14")
+x, y, z, s_ = -0.36, 0.86, 0.24, 0.22
+part(box((x, y, z), (s_, s_, s_)), CYAN)
+part(box((x, y, z), (s_ * 1.03, s_ * 1.03, s_ * 0.2)), OR)
+part(box((x, y, z), (s_ * 0.2, s_ * 1.03, s_ * 1.03)), OR)
 
-# ---------- le père Noël ----------
-part(ellipsoid((-0.18, 0.86, 0), (0.25, 0.30, 0.27)), ROUGE)                       # corps
-part(cyl((-0.18, 0.74, 0), (-0.18, 0.80, 0), 0.265, n=14), NOIR)                    # ceinture
-part(box((-0.04, 0.77, 0), (0.06, 0.08, 0.10)), OR)                                 # boucle
-part(cyl((-0.18, 0.62, 0), (-0.18, 0.66, 0), 0.25, n=14), BLANC)                    # bas de manteau
-part(ellipsoid((-0.15, 1.24, 0), (0.14, 0.14, 0.14)), PEAU)                         # tête
-part(ellipsoid((-0.06, 1.15, 0), (0.12, 0.15, 0.15), 10, 6), BLANC)                 # barbe
-part(ellipsoid((-0.02, 1.22, 0.0), (0.035, 0.03, 0.035), 6, 4), "#F09A8A")         # nez
-part(cyl((-0.16, 1.32, 0), (-0.38, 1.58, 0), 0.15, 0.0, n=12), ROUGE)               # bonnet
-part(cyl((-0.16, 1.31, 0), (-0.17, 1.35, 0), 0.155, n=12), BLANC)
-part(ellipsoid((-0.39, 1.59, 0), (0.05, 0.05, 0.05), 6, 4), BLANC)
-for z in (-0.2, 0.2):
-    part(cyl((-0.16, 1.00, z), (0.12, 0.88, z * 0.9), 0.065, n=8), ROUGE)          # bras
-    part(ellipsoid((0.15, 0.87, z * 0.85), (0.06, 0.06, 0.06), 6, 4), NOIR)        # moufles
-    part(cyl((0.05, 0.46, z * 0.6), (0.30, 0.48, z * 0.6), 0.07, n=8), ROUGE_F)    # jambes
-    part(ellipsoid((0.33, 0.46, z * 0.6), (0.09, 0.06, 0.07), 6, 4), NOIR)         # bottes
-
+# ---------- le père Noël (comme sur le tracker) ----------
+part(ellipsoid((-0.20, 0.88, 0), (0.24, 0.30, 0.27)), ROUGE)                       # manteau
+part(cyl((-0.20, 0.64, 0), (-0.20, 0.68, 0), 0.25, n=14), BLANC)                    # bas du manteau
+part(ellipsoid((-0.16, 1.27, 0), (0.15, 0.15, 0.15)), PEAU)                         # tête
+part(ellipsoid((-0.08, 1.07, 0), (0.13, 0.18, 0.19), 12, 8), BLANC)                 # grosse barbe
+part(ellipsoid((0.0, 1.215, 0), (0.06, 0.045, 0.14), 10, 5), BLANC)                 # moustache
+part(ellipsoid((0.035, 1.265, 0.0), (0.045, 0.04, 0.045), 8, 5), ROSE)               # nez rose
+for zz in (-0.09, 0.09):
+    part(ellipsoid((-0.005, 1.275, zz), (0.03, 0.025, 0.03), 6, 4), "#F7B3B3")      # joues
+    part(ellipsoid((-0.01, 1.315, zz * 0.6), (0.016, 0.022, 0.016), 5, 3), NOIR)    # yeux
+    part(box((-0.02, 1.352, zz * 0.62), (0.03, 0.022, 0.06)), BLANC)               # sourcils
+part(cyl((-0.17, 1.36, 0), (-0.36, 1.62, 0.02), 0.155, 0.0, n=12), ROUGE)           # bonnet
+part(cyl((-0.17, 1.33, 0), (-0.17, 1.41, 0), 0.165, n=14), BLANC)                   # large bande blanche
+part(ellipsoid((-0.37, 1.63, 0.02), (0.06, 0.06, 0.06), 8, 5), BLANC)               # pompon
+# bras gauche : tient les rênes
+part(cyl((-0.17, 1.00, -0.21), (0.12, 0.88, -0.19), 0.07, n=8), ROUGE)
+part(ellipsoid((0.15, 0.87, -0.18), (0.065, 0.065, 0.065), 6, 4), BLANC)
+# bras droit : fait coucou (animé, pivot à l'épaule)
+part(cyl((-0.17, 1.02, 0.22), (-0.10, 1.30, 0.34), 0.07, n=8), ROUGE, swing=[-0.17, 1.02, 0.22, 100.0])
+part(ellipsoid((-0.08, 1.36, 0.36), (0.075, 0.075, 0.075), 6, 4), BLANC, swing=[-0.17, 1.02, 0.22, 100.0])
+for zz in (-0.12, 0.12):
+    part(cyl((0.05, 0.47, zz), (0.30, 0.49, zz), 0.075, n=8), ROUGE_F)            # jambes
+    part(ellipsoid((0.34, 0.47, zz), (0.09, 0.06, 0.07), 6, 4), NOIR)             # bottes
 
 # ---------- les rennes ----------
 def renne(x0, z0, phase, rudolph=False):
