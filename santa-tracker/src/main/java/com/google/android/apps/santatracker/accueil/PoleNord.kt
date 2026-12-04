@@ -127,14 +127,14 @@ class LettreActivity : AppCompatActivity() {
             hint = "Raconte-lui ton année, ce qui te ferait plaisir…"
             setText(p.getString("brouillon", ""))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            minLines = 7; gravity = Gravity.TOP; textSize = 17f; setTextColor(0xFF3E2723.toInt()); setHintTextColor(0x803E2723)
+            minLines = 7; gravity = Gravity.TOP; textSize = 17f; setTextColor(0xFF3E2723.toInt()); setHintTextColor(0x803E2723.toInt())
             background = null
         }
         feuille.addView(texte, LinearLayout.LayoutParams(-1, -2))
         feuille.addView(TextView(a).apply { text = "Signé :"; textSize = 15f; setTextColor(0xFF6D4C41.toInt()); setPadding(0, PN.dp(a, 8), 0, 0) })
         val prenom = EditText(a).apply {
             hint = "Ton prénom"; setText(p.getString("prenom", "")); textSize = 20f; typeface = PN.lobster(a)
-            setTextColor(0xFF3E2723.toInt()); setHintTextColor(0x803E2723); isSingleLine = true
+            setTextColor(0xFF3E2723.toInt()); setHintTextColor(0x803E2723.toInt()); isSingleLine = true
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         }
         feuille.addView(prenom)
@@ -246,7 +246,7 @@ class ListeActivity : AppCompatActivity() {
         }
         val champ = EditText(a).apply {
             hint = "Une idée de cadeau…"; textSize = 17f; background = null; isSingleLine = true
-            setTextColor(0xFF3E2723.toInt()); setHintTextColor(0x803E2723)
+            setTextColor(0xFF3E2723.toInt()); setHintTextColor(0x803E2723.toInt())
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
         }
         ajout.addView(champ, LinearLayout.LayoutParams(0, -2, 1f))
