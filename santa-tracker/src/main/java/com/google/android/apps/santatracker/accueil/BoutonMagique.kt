@@ -90,6 +90,7 @@ class BoutonMagique @JvmOverloads constructor(context: Context, attrs: Attribute
 
         // halo doré qui respire
         val halo = bw * (0.62f + 0.05f * sin(t * 2.6f))
+        p.color = Color.WHITE
         p.shader = RadialGradient(cx, cy, halo, intArrayOf(0x88FFD86B.toInt(), 0x33FF6FA0, 0x00FF6FA0), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(cx, cy, halo, p)
         p.shader = null
@@ -113,6 +114,7 @@ class BoutonMagique @JvmOverloads constructor(context: Context, attrs: Attribute
         val rr = bh / 2
         p.color = 0x55000000
         c.drawRoundRect(pilule.left, pilule.top + 4 * d, pilule.right, pilule.bottom + 5 * d, rr, rr, p)
+        p.color = Color.WHITE
         p.shader = LinearGradient(0f, pilule.top, 0f, pilule.bottom, intArrayOf(0xFFFF4F7B.toInt(), 0xFFE8173F.toInt(), 0xFFB80F3A.toInt()), null, Shader.TileMode.CLAMP)
         c.drawRoundRect(pilule, rr, rr, p)
         p.shader = null
@@ -121,6 +123,7 @@ class BoutonMagique @JvmOverloads constructor(context: Context, attrs: Attribute
         chemin.reset(); chemin.addRoundRect(pilule, rr, rr, Path.Direction.CW)
         c.save(); c.clipPath(chemin)
         val cycle = (t % 2.6f) / 2.6f
+        p.color = Color.WHITE
         val xr = pilule.left - bw * 0.3f + cycle * bw * 1.8f
         p.shader = LinearGradient(xr - 40 * d, 0f, xr + 40 * d, 0f, intArrayOf(0x00FFFFFF, 0x66FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
         c.save(); c.skew(-0.4f, 0f)
@@ -159,6 +162,7 @@ class BoutonMagique @JvmOverloads constructor(context: Context, attrs: Attribute
             if (tr < 2.2f) {
                 val flash = max(0f, 1f - tr / 0.5f)
                 if (flash > 0) {
+                    p.color = Color.WHITE
                     p.shader = RadialGradient(cx, cy, bw, intArrayOf(((flash * 200).toInt() shl 24) or 0xFFF6D0, 0x00FFF6D0), null, Shader.TileMode.CLAMP)
                     c.drawCircle(cx, cy, bw, p); p.shader = null
                 }
