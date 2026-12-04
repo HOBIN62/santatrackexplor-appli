@@ -1,0 +1,79 @@
+package com.google.android.apps.santatracker.accueil
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import com.google.android.apps.santatracker.R
+import com.google.android.apps.santatracker.direct.Tournee
+import com.google.android.apps.santatracker.util.AdminClock
+
+/** SantaTrackExplor : les deux notifications du 24 : décollage et fin de tournée. */
+class NotifTournee : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val decollage = intent.action == ACTION_DECOLLAGE
+        canal(context)
+        val ouvrir = PendingIntent.getActivity(context, if (decollage) 31 else 32,
+                Intent(context, AccueilActivity::class.java)
+                        .putExtra(AccueilActivity.EXTRA_TRACKER, decollage)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(context, CANAL)
+                .setSmallIcon(R.drawable.notification_small)
+                .setContentTitle(if (decollage) "🛷 Le père Noël a décollé !" else "🎄 Le père Noël est rentré au pôle Nord")
+                .setContentText(if (decollage) "Touche pour le suivre ville après ville." else "Tous les cadeaux sont livrés. Joyeux Noël !")
+                .setContentIntent(ouvrir)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .build()
+        try {
+            (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(if (decollage) 2431 else 2432, n)
+        } catch (e: SecurityException) {
+        }
+    }
+
+    companion object {
+        private const val CANAL = "tournee_24"
+        private const val ACTION_DECOLLAGE = "fr.generationcineado.santatrackexplor.DECOLLAGE"
+        private const val ACTION_FIN = "fr.generationcineado.santatrackexplor.FIN_TOURNEE"
+
+        private fun canal(c: Context) {
+            if (Build.VERSION.SDK_INT >= 26) {
+                c.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                        NotificationChannel(CANAL, "Le 24 décembre", NotificationManager.IMPORTANCE_HIGH).apply {
+                            description = "Décollage et retour du père Noël"
+                        })
+            }
+        }
+
+        /** Programme (ou reprogramme) les deux rappels selon l'horloge de l'appli (admin compris). */
+        @JvmStatic
+        fun programmer(c: Context) {
+            try {
+                AdminClock.init(c)
+                val e = Tournee.etapes(c)
+                if (e.size < 2) return
+                val decalage = AdminClock.routeShift()
+                val decollage = AdminClock.toReal(e.first().depart + decalage)
+                val fin = AdminClock.toReal(e.last().arrivee + decalage)
+                val am = c.getSystemService(AlarmManager::class.java) ?: return
+                val maintenant = System.currentTimeMillis()
+                fun alarme(action: String, quand: Long, code: Int) {
+                    val pi = PendingIntent.getBroadcast(c, code, Intent(c, NotifTournee::class.java).setAction(action),
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    am.cancel(pi)
+                    if (quand > maintenant) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quand, pi)
+                }
+                alarme(ACTION_DECOLLAGE, decollage, 41)
+                alarme(ACTION_FIN, fin, 42)
+            } catch (e: Exception) {
+            }
+        }
+    }
+}

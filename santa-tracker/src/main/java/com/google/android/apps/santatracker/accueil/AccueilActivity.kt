@@ -67,8 +67,7 @@ class AccueilActivity : AppCompatActivity() {
     )
 
     private val etages: List<Etage> by lazy {
-        val tous = Catalogue.jouer + Catalogue.android + Catalogue.apprendre
-        tous.chunked(6).mapIndexed { i, jeux ->
+        Catalogue.selection.chunked(6).mapIndexed { i, jeux ->
             val (m, c) = modules[i % modules.size]
             Etage(m, c, jeux)
         }
@@ -97,6 +96,14 @@ class AccueilActivity : AppCompatActivity() {
         liste.adapter = Adaptateur()
         liste.setItemViewCacheSize(4)
 
+        val musiqueBouton = findViewById<TextView>(R.id.bouton_musique)
+        musiqueBouton.setOnClickListener {
+            val p = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE)
+            val on = !p.getBoolean("musique", true)
+            p.edit().putBoolean("musique", on).apply()
+            majMusique()
+        }
+        appui(musiqueBouton)
         val menu = findViewById<View>(R.id.bouton_menu)
         menu.setOnClickListener { menu(it) }
         menu.setOnLongClickListener { AdminActivity.open(this); true }
@@ -108,6 +115,8 @@ class AccueilActivity : AppCompatActivity() {
             hautBarre = barres.top
             (menu.layoutParams as FrameLayout.LayoutParams).topMargin = margeMenu + barres.top
             menu.requestLayout()
+            (musiqueBouton.layoutParams as FrameLayout.LayoutParams).topMargin = margeMenu + barres.top
+            musiqueBouton.requestLayout()
             liste.setPadding(0, 0, 0, barres.bottom)
             hero?.let { it.ciel.setPadding(it.ciel.paddingLeft, dp(70) + hautBarre, it.ciel.paddingRight, it.ciel.paddingBottom) }
             insets
@@ -139,9 +148,46 @@ class AccueilActivity : AppCompatActivity() {
         SuiviDirectService.demarrerSiTournee(this)
         WidgetTournee.majTous(this)
         MiseAJour.verifierAuDemarrage(this)
+        NotifTournee.programmer(this)
+        majMusique()
+        liste.adapter?.notifyDataSetChanged()
+    }
+
+    /* ---------- Musique douce du village ---------- */
+
+    private var musique: android.media.MediaPlayer? = null
+
+    private fun majMusique() {
+        val on = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE).getBoolean("musique", true)
+        findViewById<TextView>(R.id.bouton_musique).apply {
+            alpha = if (on) 1f else 0.55f
+            contentDescription = if (on) "Couper la musique" else "Mettre la musique"
+        }
+        if (!on) { musique?.pause(); return }
+        try {
+            if (musique == null) {
+                musique = android.media.MediaPlayer().apply {
+                    assets.openFd("noel/st/v2026/audio/13662_e6c0afaf321aaabf55f4f835eddd1cb3_music_village_lounge_r5.ogg").use {
+                        setDataSource(it.fileDescriptor, it.startOffset, it.length)
+                    }
+                    isLooping = true
+                    setVolume(0.45f, 0.45f)
+                    prepare()
+                }
+            }
+            musique?.start()
+        } catch (e: Exception) {
+            musique = null
+        }
+    }
+
+    override fun onDestroy() {
+        musique?.release(); musique = null
+        super.onDestroy()
     }
 
     override fun onPause() {
+        musique?.pause()
         horloge.removeCallbacks(tic)
         super.onPause()
     }
@@ -185,6 +231,7 @@ class AccueilActivity : AppCompatActivity() {
                 compte.addView(case, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) marginStart = (8 * d).toInt() })
             }
+            PereNoelAnime.preparer(v.findViewById(R.id.hero_pere_noel), 0.78f)
             val badge = v.findViewById<ImageView>(R.id.badge_suivre)
             try {
                 assets.open("noel/st/v2026/scenes/modvil/img/suivre-pere-noel.webp").use { badge.setImageBitmap(BitmapFactory.decodeStream(it)) }
@@ -200,7 +247,7 @@ class AccueilActivity : AppCompatActivity() {
                 val s = object : LinearSmoothScroller(this@AccueilActivity) {
                     override fun getVerticalSnapPreference() = SNAP_TO_START
                 }
-                s.targetPosition = 1
+                s.targetPosition = 2
                 liste.layoutManager?.startSmoothScroll(s)
             }
             appui(jouer)
@@ -295,10 +342,17 @@ class AccueilActivity : AppCompatActivity() {
             c.findViewById<TextView>(R.id.carte_titre).text = jeu.titre
             c.findViewById<View>(R.id.carte_dessin).layoutParams.height = (largeur * 0.70f).toInt()
             val badge = c.findViewById<TextView>(R.id.carte_badge)
+            val maintenant = AdminClock.now()
+            val ouvert = Catalogue.estOuvert(jeu, maintenant)
             when {
-                jeu.nouveau -> { badge.visibility = View.VISIBLE; badge.text = "NOUVEAU" }
+                !ouvert -> {
+                    badge.visibility = View.VISIBLE; badge.text = "🔒  " + Catalogue.texteOuverture(jeu)
+                    badge.setBackgroundResource(R.drawable.ste_cadenas); badge.setTextColor(0xFFFFFFFF.toInt())
+                }
+                Catalogue.nouveauAujourdhui(jeu, maintenant) -> { badge.visibility = View.VISIBLE; badge.text = "NOUVEAU" }
                 jeu is Catalogue.Natif -> { badge.visibility = View.VISIBLE; badge.text = "ANDROID" }
             }
+            c.findViewById<View>(R.id.carte_dessin).alpha = if (ouvert) 1f else 0.35f
             val anim = c.findViewById<LottieAnimationView>(R.id.carte_anim)
             if (jeu is Catalogue.Web && jeu.scene == "elfexpress") {
                 anim.visibility = View.GONE
@@ -314,7 +368,8 @@ class AccueilActivity : AppCompatActivity() {
             c.contentDescription = jeu.titre
             c.setOnClickListener {
                 if (anim.visibility == View.VISIBLE) anim.playAnimation()
-                presenter(jeu)
+                if (Catalogue.estOuvert(jeu, AdminClock.now())) presenter(jeu)
+                else Toast.makeText(this, "Patience ! « ${jeu.titre} » s'ouvre le ${Catalogue.jour(jeu)} décembre.", Toast.LENGTH_LONG).show()
             }
             appui(c)
             // colonne de droite un peu plus bas : effet de zigzag
@@ -336,10 +391,48 @@ class AccueilActivity : AppCompatActivity() {
         }
     }
 
+    private inner class JourVue(v: View) : RecyclerView.ViewHolder(v) {
+        val carte: com.google.android.material.card.MaterialCardView = v.findViewById(R.id.jour_carte)
+        val anim: LottieAnimationView = v.findViewById(R.id.jour_anim)
+        val image: ImageView = v.findViewById(R.id.jour_image)
+        val pastille: TextView = v.findViewById(R.id.jour_pastille)
+        val titre: TextView = v.findViewById(R.id.jour_titre)
+        var cle = ""
+        init {
+            appui(carte)
+            appui(v.findViewById(R.id.jour_jouer))
+        }
+    }
+
+    private fun remplirJour(h: JourVue) {
+        val maintenant = AdminClock.now()
+        val jeu = Catalogue.jeuDuJour(maintenant)
+        h.carte.setCardBackgroundColor(jeu.couleur)
+        h.titre.text = jeu.titre
+        h.pastille.text = if (Catalogue.nouveauAujourdhui(jeu, maintenant)) "NOUVEAU AUJOURD'HUI" else "LE JEU DU JOUR"
+        if (h.cle != Catalogue.cle(jeu)) {
+            h.cle = Catalogue.cle(jeu)
+            if (jeu is Catalogue.Web && jeu.scene == "elfexpress") {
+                h.anim.visibility = View.GONE; h.image.visibility = View.VISIBLE
+                Glide.with(h.image).load(Uri.parse("file:///android_asset/noel/st/v2026/img/scenes/elfexpress_2x.png")).into(h.image)
+            } else {
+                h.image.visibility = View.GONE; h.anim.visibility = View.VISIBLE
+                h.anim.setAnimation(Catalogue.cheminCarte(jeu))
+                h.anim.repeatMode = LottieDrawable.REVERSE
+                h.anim.repeatCount = LottieDrawable.INFINITE
+                h.anim.playAnimation()
+            }
+        }
+        val ouvrir = View.OnClickListener { presenter(jeu) }
+        h.carte.setOnClickListener(ouvrir)
+        h.itemView.findViewById<View>(R.id.jour_jouer).setOnClickListener(ouvrir)
+    }
+
     private inner class Adaptateur : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        override fun getItemCount() = etages.size + 2
+        override fun getItemCount() = etages.size + 3
         override fun getItemViewType(position: Int) = when (position) {
             0 -> 0
+            1 -> 3
             itemCount - 1 -> 2
             else -> 1
         }
@@ -349,13 +442,15 @@ class AccueilActivity : AppCompatActivity() {
             return when (type) {
                 0 -> HeroVue(inf.inflate(R.layout.ste_item_hero, parent, false)).also { hero = it; majHero(it) }
                 2 -> PiedVue(inf.inflate(R.layout.ste_item_pied, parent, false))
+                3 -> JourVue(inf.inflate(R.layout.ste_item_jour, parent, false))
                 else -> EtageVue(inf.inflate(R.layout.ste_item_etage, parent, false))
             }
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            if (holder is EtageVue) remplirEtage(holder, position - 1)
+            if (holder is EtageVue) remplirEtage(holder, position - 2)
             if (holder is HeroVue) majHero(holder)
+            if (holder is JourVue) remplirJour(holder)
         }
 
         override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {

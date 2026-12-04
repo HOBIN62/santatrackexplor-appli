@@ -82,9 +82,8 @@
 
         <!-- SantaTrackExplor : nouvel accueil -->
         <activity
-            android:name=".accueil.AccueilActivity"
+            android:name=".accueil.OuvertureActivity"
             android:exported="true"
-            android:launchMode="singleTask"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.STE.Accueil">
             <intent-filter>
@@ -92,6 +91,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".accueil.AccueilActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <receiver
+            android:name=".accueil.NotifTournee"
+            android:exported="false" />
 
         <!-- SantaTrackExplor : jeux du village Google 2026 (copiés dans l'appli) -->
         <activity

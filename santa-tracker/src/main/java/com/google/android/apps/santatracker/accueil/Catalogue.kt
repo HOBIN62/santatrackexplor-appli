@@ -134,4 +134,63 @@ object Catalogue {
     }
 
     fun cheminCarte(j: Jeu): String = "noel/st/v2026/img/card/${j.carte}.json"
+
+    /* ---------- Un jeu débloqué par jour (comme Santa Tracker) ---------- */
+
+    fun cle(j: Jeu): String = if (j is Web) j.scene else j.carte
+
+    /** Ordre d'ouverture : 0 = ouvert dès novembre ; n = ouvert le n décembre. */
+    private val ouverture = listOf(
+            "elfski" to 0, "penguindash" to 0, "@rocketsleigh" to 0,
+            "elfexpress" to 1, "presentbounce" to 2, "elfmaker" to 3, "snowball" to 4,
+            "@penguinswim" to 5, "codeboogie" to 6, "presentdrop" to 7, "@dasherdancer" to 8,
+            "wrapbattle" to 9, "santaselfie" to 10, "runner" to 11, "@cityquiz" to 12,
+            "glider" to 13, "snowflake" to 14, "jamband" to 15
+    )
+
+    /** Les jeux gardés pour la nouvelle version, dans l'ordre où ils s'ouvrent. */
+    val selection: List<Jeu> by lazy {
+        val tous = (jouer + android + apprendre).associateBy { cle(it) }
+        ouverture.mapNotNull { (k, _) -> tous[k] }
+    }
+
+    fun jour(j: Jeu): Int = ouverture.firstOrNull { it.first == cle(j) }?.second ?: 0
+
+    private fun paris(ms: Long): java.util.Calendar =
+            java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Europe/Paris")).apply { timeInMillis = ms }
+
+    /**
+     * Fermé seulement du 1er novembre jusqu'à son jour de décembre ;
+     * le reste de l'année, tout ce qui a été débloqué reste jouable.
+     */
+    fun estOuvert(j: Jeu, maintenant: Long): Boolean {
+        val n = jour(j)
+        if (n == 0) return true
+        val c = paris(maintenant)
+        val mois = c.get(java.util.Calendar.MONTH)
+        return when (mois) {
+            java.util.Calendar.NOVEMBER -> false
+            java.util.Calendar.DECEMBER -> c.get(java.util.Calendar.DAY_OF_MONTH) >= n
+            else -> true
+        }
+    }
+
+    fun texteOuverture(j: Jeu): String = "Le ${jour(j)} déc."
+
+    /** Le jeu mis en avant aujourd'hui : le dernier débloqué en décembre. */
+    fun jeuDuJour(maintenant: Long): Jeu {
+        val c = paris(maintenant)
+        if (c.get(java.util.Calendar.MONTH) == java.util.Calendar.DECEMBER) {
+            val d = c.get(java.util.Calendar.DAY_OF_MONTH)
+            selection.lastOrNull { jour(it) in 1..d }?.let { return it }
+        }
+        return selection.first()
+    }
+
+    /** Vrai si le jeu s'ouvre aujourd'hui même. */
+    fun nouveauAujourdhui(j: Jeu, maintenant: Long): Boolean {
+        val c = paris(maintenant)
+        return c.get(java.util.Calendar.MONTH) == java.util.Calendar.DECEMBER &&
+                c.get(java.util.Calendar.DAY_OF_MONTH) == jour(j)
+    }
 }

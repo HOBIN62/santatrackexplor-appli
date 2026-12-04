@@ -16,6 +16,20 @@
         android:paddingTop="70dp"
         android:paddingBottom="6dp">
 
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:layout_marginTop="-34dp"
+            android:clipChildren="true">
+
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/hero_pere_noel"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Le père Noël et la mère Noël dansent"
+                android:scaleType="matrix" />
+        </FrameLayout>
+
         <TextView
             android:id="@+id/hero_titre"
             android:layout_width="wrap_content"
