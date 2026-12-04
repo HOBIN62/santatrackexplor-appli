@@ -69,6 +69,10 @@ class AccueilActivity : AppCompatActivity() {
         compte = findViewById(R.id.compte)
         direct = findViewById(R.id.direct)
         construireCompte()
+        // le bouton magique déborde avec son halo et ses étoiles
+        (direct as ViewGroup).clipChildren = false
+        findViewById<ViewGroup>(R.id.entete).clipChildren = false
+        findViewById<ViewGroup>(R.id.scene).clipChildren = false
         Thread {
             val v = try { Tournee.etapes(this).filter { it.lat != 0.0 || it.lng != 0.0 }.map { it.lat to it.lng } } catch (e: Exception) { emptyList() }
             nuit.post { nuit.villes = v }

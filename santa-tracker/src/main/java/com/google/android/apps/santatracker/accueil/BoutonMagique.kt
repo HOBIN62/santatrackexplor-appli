@@ -97,7 +97,8 @@ class BoutonMagique @JvmOverloads constructor(context: Context, attrs: Attribute
 
         // rayons de lumière qui tournent lentement
         c.save(); c.rotate(t * 14f, cx, cy)
-        p.color = 0x22FFF3C4
+        p.color = Color.WHITE
+        p.shader = RadialGradient(cx, cy, bw * 0.75f, intArrayOf(0x55FFF3C4, 0x22FFF3C4, 0x00FFF3C4), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
         for (k in 0 until 12) {
             val a0 = (k * 30f) * PI.toFloat() / 180f
             chemin.reset()
@@ -107,6 +108,7 @@ class BoutonMagique @JvmOverloads constructor(context: Context, attrs: Attribute
             chemin.close()
             c.drawPath(chemin, p)
         }
+        p.shader = null
         c.restore()
 
         // la pilule : rouge-rose profond
