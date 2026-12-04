@@ -69,7 +69,7 @@ def box(c, s):
     return out
 
 
-Q = 1.8
+Q = 1.4
 
 def ellipsoid(c, r, nu=12, nv=8):
     nu = int(nu * Q); nv = int(nv * Q)
@@ -268,32 +268,73 @@ def plaque(profil_zy, x0, x1, bord=0.03, couches=6):
             res.append((c, A[k][i], A[k][(i + 1) % n], c - V(sgn, 0, 0)))
     return res
 
-# corps en poire, gros ventre
-part(ellipsoid((-0.28, 0.96, 0), (0.34, 0.40, 0.36)), ROUGE)
-part(ellipsoid((-0.24, 1.18, 0), (0.24, 0.20, 0.27)), ROUGE)
-# ceinture noire et boucle jaune
-part(cyl((-0.28, 0.80, 0), (-0.28, 0.90, 0), 0.352, n=20, caps=False), CEINTURE)
-part(rbox((0.06, 0.85, 0), (0.05, 0.13, 0.14)), JAUNE)
-part(rbox((0.075, 0.85, 0), (0.02, 0.06, 0.06)), CEINTURE)
-# tête
-part(rbox((-0.16, 1.45, 0), (0.30, 0.30, 0.38)), PEAU)
-for zz in (-1, 1):
-    part(ellipsoid((-0.15, 1.44, zz * 0.20), (0.06, 0.075, 0.04), 8, 5), ROSE)          # oreilles
-    part(ellipsoid((-0.03, 1.44, zz * 0.15), (0.025, 0.045, 0.05), 8, 5), "#F3AFA6")     # grosses joues roses
-    part(ellipsoid((0.0, 1.505, zz * 0.085), (0.012, 0.02, 0.018), 6, 4), NOIR)          # petits yeux écartés
-    part(ellipsoid((-0.23, 1.38, zz * 0.17), (0.07, 0.08, 0.05), 8, 5), GRIS_CHEVEUX)    # cheveux
-# la barbe : une grosse plaque en demi-lune, bords arrondis, légèrement penchée
-demi = [(0.30 * math.cos(a), 1.42 - 0.40 * math.sin(a)) for a in np.linspace(0, math.pi, 28)]
-barbe = plaque(demi, -0.05, 0.11, 0.05, 8)
-penche = lambda p: p + V(0.16 * (1.42 - p[1]), 0, 0)      # le bas de la barbe avance un peu
-part([tuple(penche(p) for p in t[:3]) + ((penche(t[3]),) if len(t) > 3 else ()) for t in barbe], BARBE)
-part(rbox((0.125, 1.35, 0), (0.014, 0.026, 0.12)), BOUCHE)                              # la bouche en fente
-part(ellipsoid((0.085, 1.435, 0), (0.08, 0.072, 0.085), 12, 8), ROSE)                      # gros nez rond
-# bonnet
-part(rbox((-0.16, 1.635, 0), (0.38, 0.12, 0.42)), BLANC)
-part(demi_ellipsoide((-0.18, 1.675, 0), (0.18, 0.17, 0.205), haut=True), ROUGE)
-part(cyl((-0.22, 1.77, 0), (-0.40, 1.82, 0), 0.10, 0.045, n=10), ROUGE)
-part(ellipsoid((-0.44, 1.84, 0), (0.07, 0.07, 0.07), 8, 6), BLANC)
+def tore(c, R, r, nu=24, nv=10, axe_y=True):
+    nu = int(nu * Q); nv = int(nv * Q); c = V(*c)
+    def P(i, j):
+        u = 2 * math.pi * i / nu; v = 2 * math.pi * j / nv
+        return c + V((R + r * math.cos(v)) * math.cos(u), r * math.sin(v), (R + r * math.cos(v)) * math.sin(u))
+    out = []
+    for i in range(nu):
+        cu = c + V(R * math.cos(2 * math.pi * (i + 0.5) / nu), 0, R * math.sin(2 * math.pi * (i + 0.5) / nu))
+        for j in range(nv):
+            a, b, cc, d = P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)
+            out += [(a, b, cc, cu), (a, cc, d, cu)]
+    return out
+
+# corps tout rond et dodu
+part(ellipsoid((-0.28, 0.95, 0), (0.33, 0.38, 0.35)), ROUGE)
+part(cyl((-0.28, 0.80, 0), (-0.28, 0.90, 0), 0.345, n=22, caps=False), CEINTURE)
+part(rbox((0.06, 0.85, 0), (0.05, 0.14, 0.15)), JAUNE)
+part(rbox((0.078, 0.85, 0), (0.02, 0.07, 0.07)), CEINTURE)
+
+# tête bien ronde (grosse tête = mignon)
+H = V(-0.13, 1.47, 0.0); RT = 0.205
+def dirn(el, az): return V(math.cos(el) * math.cos(az), math.sin(el), math.cos(el) * math.sin(az))
+def surf(el, az, k=1.0): return H + dirn(el, az) * RT * k
+part(ellipsoid(tuple(H), (0.195, 0.205, 0.21), 16, 12), PEAU)
+for s_ in (-1, 1):
+    # grands yeux noirs brillants
+    e = surf(0.26, s_ * 0.33, 0.985)
+    part(ellipsoid(tuple(e), (0.024, 0.042, 0.03), 8, 6), NOIR)
+    part(ellipsoid(tuple(e + V(0.02, 0.014, s_ * 0.006)), (0.008, 0.009, 0.008), 5, 4), BLANC)   # reflet
+    # sourcils blancs tout doux
+    arc = [surf(0.47 + 0.04 * math.sin(math.pi * k / 6), s_ * (0.22 + 0.04 * k), 1.02) for k in range(7)]
+    part(tube(arc, 0.016, 6), BLANC)
+    # joues roses
+    part(ellipsoid(tuple(surf(0.02, s_ * 0.50, 0.95)), (0.035, 0.04, 0.05), 8, 6), "#F59C9C")
+    # oreilles
+    part(ellipsoid(tuple(H + V(-0.01, -0.01, s_ * 0.205)), (0.045, 0.06, 0.03), 8, 6), "#F4B4A0")
+    # cheveux blancs sur les côtés
+    part(ellipsoid(tuple(H + V(-0.10, -0.02, s_ * 0.17)), (0.08, 0.08, 0.06), 8, 6), "#F2F2F2")
+# nez rond
+part(ellipsoid(tuple(surf(0.02, 0, 1.12)), (0.055, 0.05, 0.058), 10, 8), "#F08A8A")
+# la barbe : un nuage de boules blanches tout autour du menton
+NUAGE = "#F7F7F7"
+for k in range(15):
+    az = -1.35 + 2.7 * k / 14
+    el = -0.22 - 0.78 * math.cos(az * 1.1) ** 2
+    rr = 0.06 + 0.05 * math.cos(az * 1.1) ** 2
+    part(ellipsoid(tuple(surf(el, az, 0.98)), (rr, rr, rr), 9, 7), NUAGE)
+for k in range(5):
+    az = -0.6 + 1.2 * k / 4
+    part(ellipsoid(tuple(surf(-1.15, az, 0.80) + V(0.03, -0.05, 0)), (0.10, 0.10, 0.10), 9, 7), NUAGE)
+# moustache en deux touffes qui remontent
+for s_ in (-1, 1):
+    part(ellipsoid(tuple(surf(-0.14, s_ * 0.16, 1.06)), (0.04, 0.038, 0.08), 9, 7), BLANC)
+    part(ellipsoid(tuple(surf(-0.09, s_ * 0.31, 1.02)), (0.035, 0.032, 0.055), 8, 6), BLANC)
+# grand sourire ouvert, avec la langue
+m = surf(-0.33, 0, 1.03)
+part(demi_ellipsoide(tuple(m), (0.03, 0.055, 0.075)), "#7A2020")
+part(ellipsoid(tuple(m + V(0.012, -0.03, 0)), (0.02, 0.018, 0.04), 6, 4), "#F28B8B")
+# bonnet : bande toute ronde, bonnet mou qui retombe, pompon
+part(tore(tuple(H + V(-0.005, 0.135, 0)), 0.185, 0.055), BLANC)
+part(demi_ellipsoide(tuple(H + V(-0.02, 0.15, 0)), (0.185, 0.19, 0.195), haut=True), ROUGE)
+pointe = bezier([H + V(-0.06, 0.27, 0), H + V(-0.18, 0.36, 0.04), H + V(-0.32, 0.30, 0.12), H + V(-0.34, 0.14, 0.17)], 12)
+for k, p in enumerate(pointe):
+    r_ = 0.12 * (1 - k / len(pointe)) + 0.03
+    part(ellipsoid(tuple(p), (r_, r_, r_), 9, 7), ROUGE)
+part(ellipsoid(tuple(pointe[-1] + V(-0.02, -0.04, 0)), (0.065, 0.065, 0.065), 9, 7), BLANC)
+
 # bras gauche : tient les rênes devant le ventre
 part(cyl((-0.24, 1.16, -0.30), (0.02, 1.00, -0.28), 0.085, n=10), ROUGE)
 part(cyl((0.01, 1.005, -0.28), (0.06, 0.985, -0.275), 0.095, n=12), BLANC)
@@ -304,7 +345,7 @@ part(ellipsoid((-0.20, 1.24, 0.52), (0.085, 0.085, 0.085), 8, 6), ROUGE)        
 SW = [-0.20, 1.24, 0.52, 100.0]
 part(cyl((-0.20, 1.24, 0.52), (-0.17, 1.50, 0.55), 0.08, n=10), ROUGE, swing=SW)        # avant-bras levé
 part(cyl((-0.17, 1.49, 0.55), (-0.165, 1.54, 0.552), 0.09, n=12), BLANC, swing=SW)      # revers blanc
-part(ellipsoid((-0.16, 1.63, 0.555), (0.055, 0.095, 0.08), 10, 6), JAUNE, swing=SW)     # moufle, paume vers l'avant
+part(ellipsoid((-0.16, 1.62, 0.56), (0.06, 0.09, 0.085), 10, 6), JAUNE, swing=SW)     # moufle, paume vers l'avant
 part(ellipsoid((-0.15, 1.59, 0.48), (0.035, 0.045, 0.03), 6, 4), JAUNE, swing=SW)       # pouce
 
 # ---------- les rennes de Google (beiges, couverture de couleur, bois gris) ----------
