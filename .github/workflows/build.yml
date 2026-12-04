@@ -146,11 +146,13 @@ jobs:
             adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.tracker.ui.TrackerActivity || true
             sleep 35
             adb shell screencap -p /sdcard/9-carte.png
+            sh -c 'S=$(adb shell wm size | grep -o "[0-9]*x[0-9]*" | tail -1); W=${S%x*}; H=${S#*x}; adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*15/100)) 600; sleep 2; adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*15/100)) 600; sleep 2; adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*15/100)) 600; sleep 4'
+            adb shell screencap -p /sdcard/10-cartes.png
             echo "===== PLANTAGES ====="
             adb logcat -d -b crash || true
             echo "===== JOURNAL APPLI ====="
             adb logcat -d | grep -iE "santatracker|santatrackexplor|AndroidRuntime|STE-|chromium|Console" | grep -v "WindowManager\|nativeloader\|GraphicsEnv\|AiAiEcho\|SafetyLabel\|NetworkFactory\|ConnectivityService" | tail -150 || true
-            mkdir -p captures && for f in 1-accueil 2-accueil-jeux 3-accueil-bas 4-course 5-atelier 6-quiz 7-accueil-direct 8-notification 9-carte; do adb pull /sdcard/$f.png captures/$f.png || true; done
+            mkdir -p captures && for f in 1-accueil 2-accueil-jeux 3-accueil-bas 4-course 5-atelier 6-quiz 7-accueil-direct 8-notification 9-carte 10-cartes; do adb pull /sdcard/$f.png captures/$f.png || true; done
 
       - name: Envoyer les captures dans la branche « captures »
         if: always()
