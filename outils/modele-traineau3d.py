@@ -35,7 +35,7 @@ def part(tris, couleur, bob=None, swing=None):
     for t in ok:
         for p in t:
             flat += [round(float(v), 4) for v in p]
-    parts.append({"c": couleur, "t": flat, "n": [float(v) for v in norms], "bob": bob, "swing": swing})
+    parts.append({"c": couleur, "t": flat, "n": [float(v) for v in norms], "bob": bob, "swing": list(swing) if swing else None})
 
 
 def V(*a):
@@ -48,7 +48,7 @@ def rbox(c, s, r=0.25, nu=16, nv=10):
     e = 0.22
     sg = lambda x, p: math.copysign(abs(x) ** p, x)
     def P(i, j):
-        th = 2 * math.pi * i / nu; ph = math.pi * j / nv - math.pi / 2
+        th = 2 * math.pi * (i + 0.5) / nu; ph = math.pi * j / nv - math.pi / 2
         return c + h * V(sg(math.cos(ph), e) * sg(math.cos(th), e), sg(math.sin(ph), e), sg(math.cos(ph), e) * sg(math.sin(th), e))
     out = []
     for i in range(nu):
@@ -164,11 +164,33 @@ def bezier(pts, n=16):
     return res
 
 
-ROUGE = "#D93A35"; ROUGE_F = "#B52C2A"; OR = "#F5B731"; BLANC = "#FFFFFF"; PEAU = "#F7C6A0"
-NOIR = "#2B2B33"; RENNE = "#C08A55"; RENNE_C = "#EED3A8"; BOIS = "#8A5A30"; VERT = "#2E9E5A"; BLEU = "#2F7BFF"
+# Couleurs exactes des dessins Google (sleigh-*-santa.svg, g_traineau_rennes)
+ROUGE = "#E53935"; ROUGE_F = "#D34637"; INTERIEUR = "#8A2E22"; OR = "#EAAC1C"; BLANC = "#FFFFFF"; PEAU = "#F7CAAD"
+ROSE = "#EF9A9A"; GRIS_CHEVEUX = "#BDBDBD"; NOIR = "#212121"; GRIS = "#404040"; JAUNE = "#F9CE1D"
+RENNE = "#D9B27C"; RENNE_C = "#F2DDB4"; BOIS = "#C9C9C9"; NEZ = "#4E342E"
+VERT = "#2DB04A"; VIOLET = "#8E44AD"; CYAN = "#22B8E8"
 
-# ---------- le traîneau (style du tracker Google : caisse rouge arrondie, gros liseré doré, patins gris à volutes) ----------
-GRIS = "#3B3B42"; ROSE = "#F4A0A0"; SAC = "#9C5B1E"; CYAN = "#22B8E8"
+
+def demi_ellipsoide(c, r, nu=14, nv=6, haut=False):
+    """Moitié basse (ou haute) d'un ellipsoïde, fermée par un disque plat."""
+    nu = int(nu * Q); nv = int(nv * Q)
+    c = V(*c); r = V(*r)
+    def P(i, j):
+        th = 2 * math.pi * i / nu
+        ph = (math.pi / 2) * j / nv if haut else -math.pi / 2 + (math.pi / 2) * j / nv
+        return c + r * V(math.cos(ph) * math.cos(th), math.sin(ph), math.cos(ph) * math.sin(th))
+    out = []
+    for i in range(nu):
+        for j in range(nv):
+            a, b, cc, d = P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)
+            out += [(a, b, cc), (a, cc, d)]
+    # disque plat
+    jj = 0 if haut else nv
+    for i in range(nu):
+        out.append((c, P(i, jj), P(i + 1, jj), c - V(0, 1 if not haut else -1, 0) * 0.01))
+    return out
+
+
 def arrondi(pts, r=0.07, n=4):
     """Arrondit les coins d'un profil."""
     P = [V(*p) for p in pts]; out = []
@@ -181,102 +203,100 @@ def arrondi(pts, r=0.07, n=4):
             q = (1 - t) ** 2 * p0 + 2 * (1 - t) * t * b + t * t * p1
             out.append((q[0], q[1]))
     return out
-profil = arrondi([(-0.80, 0.30), (0.55, 0.30), (0.62, 0.62), (0.40, 0.62), (0.32, 0.68), (-0.36, 0.68),
-                  (-0.48, 0.80), (-0.56, 1.02), (-0.82, 1.02)], 0.09)
-for z in (-0.44, 0.38):
-    part(extrude(profil, z, z + 0.06), ROUGE)
-part(rbox((-0.13, 0.33, 0), (1.30, 0.06, 0.82)), ROUGE_F)          # plancher
-part(rbox((-0.79, 0.64, 0), (0.06, 0.70, 0.82)), ROUGE_F)          # dossier
-part(rbox((0.56, 0.46, 0), (0.08, 0.30, 0.82)), ROUGE_F)           # avant
-part(rbox((-0.56, 0.56, 0), (0.42, 0.22, 0.80)), "#E04B44")         # banquette
-# gros liseré doré tout le long du haut de la caisse
-bord = arrondi([(0.62, 0.62), (0.40, 0.62), (0.32, 0.68), (-0.36, 0.68), (-0.48, 0.80), (-0.56, 1.02), (-0.82, 1.02)], 0.09)
-bord = bord[3:-3]
-for z in (-0.46, 0.46):
-    part(tube([(x, y, z) for x, y in bord], 0.045, 8), OR)
-part(tube([(-0.83, 1.02, -0.46), (-0.83, 1.02, 0.46)], 0.045, 8), OR)       # traverse du dossier
-part(tube([(0.62, 0.62, -0.46), (0.62, 0.62, 0.46)], 0.045, 8), OR)         # traverse avant
-# patins gris foncé, terminés par des volutes
-def volute(cx, cy, z, r0, sens, tours=1.1, n=30):
-    return [(cx + sens * r0 * (1 - 0.6 * k / n) * math.sin(2 * math.pi * tours * k / n),
-             cy + r0 * (1 - 0.6 * k / n) * math.cos(2 * math.pi * tours * k / n), z) for k in range(n + 1)]
+
+
+# ---------- le traîneau (vue de côté du tracker 2026) ----------
+profil = arrondi([(-1.00, 1.08), (-1.00, 0.56), (-0.62, 0.12), (0.60, 0.12), (0.98, 0.40), (0.98, 0.62), (-0.40, 0.62)], 0.12, 6)
+part(extrude(profil, -0.50, 0.50), ROUGE)
+# l'intérieur sombre, vu d'en haut
+part(rbox((0.20, 0.625, 0), (1.10, 0.02, 0.86)), INTERIEUR)
+# gros boudin doré tout autour du haut
+bord = [(-1.00, 1.08), (-0.40, 0.62), (0.98, 0.62)]
+bordL = []
+for (x0, y0), (x1, y1) in zip(bord, bord[1:]):
+    for k in range(8):
+        t = k / 8; bordL.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
+bordL.append(bord[-1])
+for z in (-0.50, 0.50):
+    part(tube([(x, y, z) for x, y in bordL], 0.055, 10), OR)
+part(tube([(-1.00, 1.08, -0.5), (-1.00, 1.08, 0.5)], 0.055, 10), OR)
+part(tube([(0.98, 0.62, -0.5), (0.98, 0.62, 0.5)], 0.055, 10), OR)
+# la volute dorée de l'avant (le « U » qu'on voit de face)
+for z in (-0.47, 0.47):
+    courbe = bezier([(0.55, 0.62, z), (0.55, 0.98, z), (0.82, 0.98, z), (0.82, 0.80, z)], 14)
+    part(tube(courbe, 0.05, 10), OR)
+part(tube([(0.685, 0.935, -0.47), (0.685, 0.935, 0.47)], 0.05, 10), OR)
+# patins gris foncé à volutes
+def spirale(cx, cy, z, r0, sens, depart, tours=1.15, n=36):
+    return [(cx + sens * r0 * (1 - 0.65 * k / n) * math.cos(depart + sens * 2 * math.pi * tours * k / n),
+             cy + r0 * (1 - 0.65 * k / n) * math.sin(depart + sens * 2 * math.pi * tours * k / n), z) for k in range(n + 1)]
 for z in (-0.40, 0.40):
-    chemin = [(x, 0.0, z) for x in np.linspace(-0.85, 0.85, 8)]
-    part(tube(chemin, 0.03, 7), GRIS)
-    part(tube([(0.85, 0.0, z)] + volute(0.85, 0.13, z, 0.13, 1)[1:], 0.026, 6), GRIS)
-    part(tube([(-0.85, 0.0, z)] + volute(-0.85, 0.13, z, 0.13, -1)[1:], 0.026, 6), GRIS)
-    for x in (-0.55, 0.0, 0.42):
-        part(cyl((x, 0.02, z), (x, 0.31, z), 0.022, n=6), GRIS)
+    av = spirale(0.95, 0.12, z, 0.14, 1, -math.pi / 2)
+    ar = spirale(-1.00, 0.12, z, 0.14, -1, -math.pi / 2)
+    droit = [(x, -0.02, z) for x in np.linspace(-1.00, 0.95, 10)]
+    part(tube(list(reversed(ar))[:-1] + droit + av[1:], 0.032, 8), GRIS)
+    for x in (-0.45, 0.45):
+        part(cyl((x, -0.02, z), (x, 0.16, z), 0.03, n=8), GRIS)
 
-# ---------- le sac et le cadeau ----------
-part(ellipsoid((-0.58, 1.02, 0.0), (0.27, 0.34, 0.30)), SAC)
-part(cyl((-0.60, 1.30, 0), (-0.66, 1.44, 0.04), 0.07, 0.11, n=8), SAC)
-part(cyl((-0.59, 1.31, 0), (-0.60, 1.35, 0), 0.08, n=10), "#6E3F14")
-x, y, z, s_ = -0.36, 0.86, 0.24, 0.22
-part(rbox((x, y, z), (s_, s_, s_)), CYAN)
-part(box((x, y, z), (s_ * 1.03, s_ * 1.03, s_ * 0.2)), OR)
-part(box((x, y, z), (s_ * 0.2, s_ * 1.03, s_ * 1.03)), OR)
-
-# ---------- le père Noël (comme sur le tracker) ----------
-part(ellipsoid((-0.20, 0.88, 0), (0.24, 0.30, 0.27)), ROUGE)                       # manteau
-part(cyl((-0.20, 0.64, 0), (-0.20, 0.68, 0), 0.25, n=14), BLANC)                    # bas du manteau
-part(ellipsoid((-0.16, 1.27, 0), (0.15, 0.15, 0.15)), PEAU)                         # tête
-part(ellipsoid((-0.08, 1.07, 0), (0.13, 0.18, 0.19), 12, 8), BLANC)                 # grosse barbe
-part(ellipsoid((0.0, 1.215, 0), (0.06, 0.045, 0.14), 10, 5), BLANC)                 # moustache
-part(ellipsoid((0.035, 1.265, 0.0), (0.045, 0.04, 0.045), 8, 5), ROSE)               # nez rose
-for zz in (-0.09, 0.09):
-    part(ellipsoid((-0.005, 1.275, zz), (0.03, 0.025, 0.03), 6, 4), "#F7B3B3")      # joues
-    part(ellipsoid((-0.01, 1.315, zz * 0.6), (0.016, 0.022, 0.016), 5, 3), NOIR)    # yeux
-    part(box((-0.02, 1.352, zz * 0.62), (0.03, 0.022, 0.06)), BLANC)               # sourcils
-part(cyl((-0.17, 1.36, 0), (-0.36, 1.62, 0.02), 0.155, 0.0, n=12), ROUGE)           # bonnet
-part(cyl((-0.17, 1.33, 0), (-0.17, 1.41, 0), 0.165, n=14), BLANC)                   # large bande blanche
-part(ellipsoid((-0.37, 1.63, 0.02), (0.06, 0.06, 0.06), 8, 5), BLANC)               # pompon
+# ---------- le père Noël (sleigh-*-santa.svg) ----------
+part(ellipsoid((-0.28, 0.98, 0), (0.30, 0.38, 0.33)), ROUGE)                         # manteau
+part(rbox((-0.15, 1.43, 0), (0.30, 0.30, 0.34)), PEAU)                               # visage
+for zz in (-1, 1):
+    part(ellipsoid((-0.16, 1.40, zz * 0.175), (0.05, 0.06, 0.03), 8, 5), ROSE)        # oreilles
+    part(ellipsoid((-0.25, 1.39, zz * 0.15), (0.07, 0.08, 0.05), 8, 5), GRIS_CHEVEUX) # cheveux
+    part(ellipsoid((0.003, 1.475, zz * 0.075), (0.012, 0.022, 0.018), 6, 4), NOIR)    # yeux
+    part(ellipsoid((-0.01, 1.41, zz * 0.13), (0.02, 0.035, 0.04), 6, 4), "#F4B0A8")  # joues
+part(demi_ellipsoide((-0.06, 1.37, 0), (0.18, 0.31, 0.25)), BLANC)                   # la grande barbe en demi-lune
+part(ellipsoid((0.12, 1.36, 0), (0.012, 0.03, 0.045), 6, 4), NOIR)                  # bouche
+part(ellipsoid((0.025, 1.42, 0), (0.05, 0.04, 0.065), 8, 5), ROSE)                  # nez
+part(rbox((-0.15, 1.615, 0), (0.36, 0.11, 0.40)), BLANC)                             # bande du bonnet
+part(demi_ellipsoide((-0.17, 1.655, 0), (0.17, 0.15, 0.195), haut=True), ROUGE)       # bonnet
+part(cyl((-0.20, 1.74, 0), (-0.38, 1.80, 0), 0.10, 0.04, n=10), ROUGE)               # pointe qui retombe
+part(ellipsoid((-0.42, 1.82, 0), (0.07, 0.07, 0.07), 8, 6), BLANC)                   # pompon
 # bras gauche : tient les rênes
-part(cyl((-0.17, 1.00, -0.21), (0.12, 0.88, -0.19), 0.07, n=8), ROUGE)
-part(ellipsoid((0.15, 0.87, -0.18), (0.065, 0.065, 0.065), 6, 4), BLANC)
-# bras droit : fait coucou (animé, pivot à l'épaule)
-part(cyl((-0.17, 1.02, 0.22), (-0.10, 1.30, 0.34), 0.07, n=8), ROUGE, swing=[-0.17, 1.02, 0.22, 100.0])
-part(ellipsoid((-0.08, 1.36, 0.36), (0.075, 0.075, 0.075), 6, 4), BLANC, swing=[-0.17, 1.02, 0.22, 100.0])
-for zz in (-0.12, 0.12):
-    part(cyl((0.05, 0.47, zz), (0.30, 0.49, zz), 0.075, n=8), ROUGE_F)            # jambes
-    part(ellipsoid((0.34, 0.47, zz), (0.09, 0.06, 0.07), 6, 4), NOIR)             # bottes
+part(cyl((-0.22, 1.14, -0.27), (0.08, 0.98, -0.25), 0.075, n=8), ROUGE_F)
+part(cyl((0.07, 0.985, -0.25), (0.11, 0.97, -0.245), 0.085, n=10), BLANC)
+part(ellipsoid((0.16, 0.965, -0.24), (0.07, 0.065, 0.065), 8, 5), JAUNE)
+# bras droit : fait coucou (pivot à l'épaule)
+SW = [-0.20, 1.15, 0.27, 100.0]
+part(cyl((-0.20, 1.15, 0.27), (-0.08, 1.44, 0.34), 0.075, n=8), ROUGE_F, swing=SW)
+part(cyl((-0.085, 1.43, 0.34), (-0.07, 1.48, 0.345), 0.085, n=10), BLANC, swing=SW)
+part(ellipsoid((-0.06, 1.56, 0.35), (0.06, 0.09, 0.055), 8, 5), JAUNE, swing=SW)
+part(ellipsoid((-0.01, 1.52, 0.33), (0.03, 0.04, 0.03), 6, 4), JAUNE, swing=SW)
 
-# ---------- les rennes ----------
-def renne(x0, z0, phase, rudolph=False):
-    b = phase
-    part(ellipsoid((x0, 0.72, z0), (0.34, 0.17, 0.15)), RENNE, bob=b)
-    part(ellipsoid((x0 + 0.02, 0.66, z0), (0.26, 0.10, 0.12), 10, 6), RENNE_C, bob=b)          # ventre
-    part(cyl((x0 + 0.24, 0.78, z0), (x0 + 0.38, 1.02, z0), 0.085, 0.07, n=8), RENNE, bob=b)     # cou
-    part(ellipsoid((x0 + 0.44, 1.07, z0), (0.13, 0.085, 0.08), 10, 6), RENNE, bob=b)            # tête
-    part(ellipsoid((x0 + 0.56, 1.04, z0), (0.06, 0.05, 0.055), 8, 5), RENNE_C, bob=b)           # museau
-    part(ellipsoid((x0 + 0.62, 1.05, z0), (0.03, 0.03, 0.03), 6, 4), "#FF2E3B" if rudolph else NOIR, bob=b)
+
+# ---------- les rennes de Google (beiges, couverture de couleur, bois gris) ----------
+def renne(x0, phase, couverture, nez):
+    b = phase; z0 = 0.0
+    part(ellipsoid((x0, 0.72, z0), (0.32, 0.15, 0.14)), RENNE, bob=b)                          # corps
+    part(ellipsoid((x0 + 0.02, 0.66, z0), (0.24, 0.09, 0.115), 10, 6), RENNE_C, bob=b)          # ventre
+    part(cyl((x0 + 0.22, 0.74, z0), (x0 + 0.30, 1.05, z0), 0.085, 0.065, n=10), RENNE, bob=b)   # cou
+    part(ellipsoid((x0 + 0.36, 1.10, z0), (0.12, 0.08, 0.075), 10, 6), RENNE, bob=b)            # tête
+    part(ellipsoid((x0 + 0.47, 1.08, z0), (0.06, 0.05, 0.05), 8, 5), RENNE_C, bob=b)            # museau
+    part(ellipsoid((x0 + 0.53, 1.09, z0), (0.028, 0.028, 0.028), 6, 4), nez, bob=b)              # nez
     for s in (-1, 1):
-        part(ellipsoid((x0 + 0.48, 1.10, z0 + s * 0.055), (0.018, 0.022, 0.018), 5, 3), NOIR, bob=b)  # yeux
-        part(cyl((x0 + 0.38, 1.12, z0 + s * 0.06), (x0 + 0.33, 1.17, z0 + s * 0.13), 0.025, 0.0, n=6), RENNE, bob=b)  # oreilles
-        tige = bezier([(x0 + 0.40, 1.13, z0 + s * 0.04), (x0 + 0.36, 1.30, z0 + s * 0.10), (x0 + 0.26, 1.38, z0 + s * 0.14)], 6)
+        part(ellipsoid((x0 + 0.42, 1.13, z0 + s * 0.05), (0.014, 0.02, 0.014), 5, 3), NOIR, bob=b)  # yeux
+        part(ellipsoid((x0 + 0.29, 1.15, z0 + s * 0.08), (0.03, 0.05, 0.02), 6, 4), RENNE_C, bob=b)  # oreilles
+        tige = [(x0 + 0.33, 1.16, z0 + s * 0.035), (x0 + 0.31, 1.30, z0 + s * 0.06), (x0 + 0.24, 1.38, z0 + s * 0.08)]
         part(tube(tige, 0.016, 5), BOIS, bob=b)
-        part(tube([tige[3], tige[3] + V(0.08, 0.08, s * 0.02)], 0.013, 5), BOIS, bob=b)
-        part(tube([tige[5], tige[5] + V(0.02, 0.09, s * 0.01)], 0.012, 5), BOIS, bob=b)
-    part(ellipsoid((x0 - 0.34, 0.80, z0), (0.05, 0.06, 0.05), 6, 4), BLANC, bob=b)              # queue
-    part(cyl((x0 + 0.16, 0.66, z0), (x0 + 0.16, 0.86, z0), 0.165, n=12, caps=False), ROUGE, bob=b)  # harnais
-    part(cyl((x0 + 0.17, 0.66, z0), (x0 + 0.17, 0.72, z0), 0.168, n=12, caps=False), OR, bob=b)
-    # pattes : pivot à la hanche, balancement au galop
-    for (dx, dz, ph) in ((0.20, -0.08, 0.0), (0.20, 0.08, 0.5), (-0.22, -0.08, 2.4), (-0.22, 0.08, 2.9)):
+        for (tx, ty) in ((0.31, 1.24), (0.29, 1.32)):
+            part(tube([(x0 + tx, ty, z0 + s * 0.05), (x0 + tx + 0.09, ty + 0.02, z0 + s * 0.055)], 0.014, 5), BOIS, bob=b)
+    part(ellipsoid((x0 - 0.33, 0.84, z0), (0.07, 0.035, 0.05), 8, 5), BLANC, bob=b)              # queue blanche
+    part(rbox((x0 + 0.02, 0.76, z0), (0.22, 0.21, 0.30)), couverture, bob=b)                      # couverture
+    part(cyl((x0 + 0.02, 0.62, z0), (x0 + 0.02, 0.655, z0), 0.152, n=12, caps=False), OR, bob=b)  # sangle dorée
+    for (dx, dz, ph) in ((0.20, -0.07, 0.0), (0.20, 0.07, 0.5), (-0.22, -0.07, 2.4), (-0.22, 0.07, 2.9)):
         hx = x0 + dx; hz = z0 + dz
-        tris = cyl((hx, 0.66, hz), (hx, 0.44, hz), 0.045, 0.035, n=6) + cyl((hx, 0.44, hz), (hx + 0.03, 0.26, hz), 0.035, 0.028, n=6)
+        tris = cyl((hx, 0.66, hz), (hx, 0.42, hz), 0.04, 0.03, n=6) + cyl((hx, 0.42, hz), (hx + 0.04, 0.24, hz), 0.03, 0.026, n=6)
         part(tris, RENNE, bob=b, swing=[hx, 0.66, hz, phase + ph])
-        part(cyl((hx + 0.03, 0.26, hz), (hx + 0.035, 0.22, hz), 0.035, n=6), NOIR, bob=b, swing=[hx, 0.66, hz, phase + ph])
+        part(cyl((hx + 0.04, 0.24, hz), (hx + 0.045, 0.20, hz), 0.03, n=6), NEZ, bob=b, swing=[hx, 0.66, hz, phase + ph])
 
 
-renne(1.55, -0.25, 0.0, rudolph=False)
-renne(1.55, 0.25, 0.7)
-renne(2.40, -0.25, 1.6, rudolph=True)
-renne(2.40, 0.25, 2.3)
-# traits (dorés) du traîneau aux rennes, et rênes rouges
-for z in (-0.25, 0.25):
-    part(tube([(0.80, 0.55, z * 1.2), (1.30, 0.70, z), (1.72, 0.72, z)], 0.015, 5), OR)
-    part(tube([(1.72, 0.74, z), (2.57, 0.74, z)], 0.013, 5), OR)
-    part(tube([(0.15, 0.88, z * 0.6), (1.0, 0.92, z), (1.95, 0.95, z), (2.7, 1.0, z)], 0.010, 4), "#8E1E1A")
+renne(1.55, 0.0, VERT, NEZ)
+renne(2.40, 1.1, VIOLET, NEZ)
+renne(3.25, 2.2, ROUGE, ROUGE)
+# les rênes : un fil sombre de la main du père Noël jusqu'au renne de tête, et les traits
+part(tube([(0.16, 0.965, -0.24), (0.9, 0.86, -0.12), (1.6, 0.80, -0.14), (3.3, 0.80, -0.14)], 0.010, 4), "#5D4037")
+part(tube([(0.98, 0.62, 0), (1.35, 0.72, 0), (3.25, 0.72, 0)], 0.012, 4), "#5D4037")
 
 # recentrer : centre de la boîte englobante à l'origine
 allp = np.array([p for P in parts for p in np.array(P["t"]).reshape(-1, 3)])

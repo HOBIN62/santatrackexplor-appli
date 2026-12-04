@@ -233,7 +233,7 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
                     // il vole au-dessus de sa ville, en se balançant doucement
                     val bx = sx + 26 * d + sin(t * 0.9f) * 6 * d
                     val by = sy - 30 * d + sin(t * 2.1f) * 4 * d
-                    sillage(canvas, bx + (if (t3d != null) 0.27f else 0.15f) * width, by + 4 * d, t, 1f)
+                    sillage(canvas, bx + (if (t3d != null) 0.32f else 0.15f) * width, by + 4 * d, t, 1f)
                     val m3 = t3d
                     if (m3 != null) {
                         val yaw = 0.45f + sin(t * 0.6f) * 0.15f
@@ -245,7 +245,7 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
                         for (q in 0..2) vU[q] /= nu
                         val nf = kotlin.math.sqrt(vF[0] * vF[0] + vF[1] * vF[1] + vF[2] * vF[2])
                         for (q in 0..2) vF[q] /= nf
-                        m3.dessiner(canvas, bx + 0.04f * width, by - 6 * d, width * 0.50f, vF, vU, t, 1f)
+                        m3.dessiner(canvas, bx + 0.06f * width, by - 6 * d, width * 0.60f, vF, vU, t, 1f)
                     } else dessinerTraineau(canvas, tr, bx, by, 0.36f, 1f, -1f, sin(t * 2.1f + 1f) * 3f)
                 }
             }
@@ -310,7 +310,7 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         orbite3d(v, v.ang, vP, vF, vU)
         if ((vP[2] > 0) != devant) return
         val prof = 0.76f + 0.24f * sin(v.ang)
-        val taille = width * 0.50f * prof
+        val taille = width * 0.60f * prof
         val y = vP[1] + sin(t * 2.3f) * 3 * d
         // traînée d'étincelles qui part de l'arrière du traîneau
         val fx = vF[0]; val fy = -vF[1]
