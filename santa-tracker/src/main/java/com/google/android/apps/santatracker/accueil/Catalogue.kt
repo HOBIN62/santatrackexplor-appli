@@ -18,13 +18,19 @@ object Catalogue {
     const val JAUNE = 0xFFFFCD2E.toInt()
     const val NUIT = 0xFF253A8C.toInt()
 
-    sealed class Jeu(val titre: String, val carte: String, val couleur: Int, val nouveau: Boolean) {
-        var desc: String = ""
+    sealed class Jeu(private val titreFr: String, val carte: String, val couleur: Int, val nouveau: Boolean) {
+        var descFr: String = ""
+        open val cleJeu: String get() = carte
+        /** Titre et description dans la langue du téléphone. */
+        val titre: String get() = Textes.titreJeu(cleJeu, titreFr)
+        val desc: String get() = Textes.descJeu(cleJeu, descFr)
     }
 
     /** Jeu du site Google 2026, copié dans l'appli. */
     class Web(titre: String, val scene: String, couleur: Int, val paysage: Boolean, nouveau: Boolean = false,
-              carte: String = scene) : Jeu(titre, carte, couleur, nouveau)
+              carte: String = scene) : Jeu(titre, carte, couleur, nouveau) {
+        override val cleJeu: String get() = scene
+    }
 
     /** Jeu Android de Google (module de l'appli). */
     class Natif(@StringRes val titreRes: Int, titre: String, carte: String, couleur: Int,
@@ -129,7 +135,7 @@ object Catalogue {
 
     init {
         (jouer + android + apprendre).forEach { j ->
-            j.desc = descriptions[if (j is Web) j.scene else j.carte] ?: ""
+            j.descFr = descriptions[if (j is Web) j.scene else j.carte] ?: ""
         }
     }
 
@@ -164,6 +170,8 @@ object Catalogue {
      * le reste de l'année, tout ce qui a été débloqué reste jouable.
      */
     fun estOuvert(j: Jeu, maintenant: Long): Boolean {
+        Distant.etatJeu(cle(j))?.let { return it == "ouvert" }
+        if (Distant.toutOuvert()) return true
         val n = jour(j)
         if (n == 0) return true
         val c = paris(maintenant)

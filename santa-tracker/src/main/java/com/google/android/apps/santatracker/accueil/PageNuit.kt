@@ -23,6 +23,7 @@ object PageNuit {
 
     /** Construit la page et renvoie le conteneur où ajouter le contenu. */
     fun construire(a: Activity, titre: String, sousTitre: String): LinearLayout {
+        Textes.init(a); Distant.init(a)
         WindowCompat.setDecorFitsSystemWindows(a.window, false)
         val racine = FrameLayout(a).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,

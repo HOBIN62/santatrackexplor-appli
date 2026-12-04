@@ -28,31 +28,34 @@ class CalendrierActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        val c0 = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Europe/Paris"))
-                .apply { timeInMillis = AdminClock.now() }
-        val mois = c0.get(java.util.Calendar.MONTH)
-        val aujourdhui = when (mois) {
+        Textes.init(this); Distant.init(this)
+        val maintenant = AdminClock.now()
+        val c0 = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Europe/Paris")).apply { timeInMillis = maintenant }
+        val aujourdhui = when (c0.get(java.util.Calendar.MONTH)) {
             java.util.Calendar.DECEMBER -> c0.get(java.util.Calendar.DAY_OF_MONTH)
             java.util.Calendar.NOVEMBER -> 0
             else -> 25
         }
-        val c = PageNuit.construire(this, "Calendrier de l'avent",
+        val c = PageNuit.construire(this, Textes.t("Calendrier de l'avent"),
                 when {
-                    aujourdhui == 0 -> "La première case s'ouvre le 1er décembre"
-                    aujourdhui <= 24 -> "Ouvre la case du jour !"
-                    else -> "Toutes les cases sont ouvertes"
+                    aujourdhui == 0 -> Textes.t("La première case s'ouvre le 1er décembre")
+                    aujourdhui <= 24 -> Textes.t("Ouvre la case du jour !")
+                    else -> Textes.t("Toutes les cases sont ouvertes")
                 })
         val lobster = ResourcesCompat.getFont(this, R.font.lobster)
+        val vues = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE).getStringSet("cases_vues", emptySet())!!
         (1..24).chunked(3).forEach { rangee ->
             val r = PageNuit.rangee(this, c)
             rangee.forEach { j ->
                 val jeu = Catalogue.selection.firstOrNull { Catalogue.jour(it) == j }
-                val ouverte = j <= aujourdhui
+                val ouverte = Distant.caseOuverte(j, maintenant)
+                val type = Textes.caseCalendrier(j).optString("type")
+                val nouvelle = ouverte && j.toString() !in vues
                 val case = FrameLayout(this).apply {
                     background = GradientDrawable().apply {
                         cornerRadius = PageNuit.dp(this@CalendrierActivity, 20).toFloat()
                         setColor(if (ouverte) couleurs[j % couleurs.size] else 0x22FFFFFF)
-                        if (j == aujourdhui) setStroke(PageNuit.dp(this@CalendrierActivity, 3), 0xFFFFD86B.toInt())
+                        if (nouvelle) setStroke(PageNuit.dp(this@CalendrierActivity, 3), 0xFFFFD86B.toInt())
                     }
                     clipToOutline = true
                     elevation = if (ouverte) PageNuit.dp(this@CalendrierActivity, 6).toFloat() else 0f
@@ -62,10 +65,10 @@ class CalendrierActivity : AppCompatActivity() {
                     val img = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
                     case.addView(a, FrameLayout.LayoutParams(-1, -1))
                     case.addView(img, FrameLayout.LayoutParams(-1, -1))
-                    FicheJeu.afficher(this, jeu, a, img, boucle = j == aujourdhui)
+                    FicheJeu.afficher(this, jeu, a, img, boucle = nouvelle)
                 } else if (ouverte) {
                     case.addView(TextView(this).apply {
-                        text = "✨"; textSize = 30f; gravity = Gravity.CENTER
+                        text = icone(type); textSize = 34f; gravity = Gravity.CENTER
                     }, FrameLayout.LayoutParams(-1, -1))
                 }
                 case.addView(TextView(this).apply {
@@ -76,12 +79,19 @@ class CalendrierActivity : AppCompatActivity() {
                     setPadding(PageNuit.dp(this@CalendrierActivity, 10), PageNuit.dp(this@CalendrierActivity, 4), 0, 0)
                     alpha = if (ouverte) 1f else .75f
                 }, FrameLayout.LayoutParams(-1, -1))
-                case.contentDescription = "Case du $j décembre"
+                if (ouverte && jeu != null && type.isNotEmpty()) {
+                    case.addView(TextView(this).apply { text = icone(type); textSize = 18f },
+                            FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply {
+                                rightMargin = PageNuit.dp(this@CalendrierActivity, 6); bottomMargin = PageNuit.dp(this@CalendrierActivity, 4)
+                            })
+                }
+                case.contentDescription = Textes.t("Case du {j} décembre", "j" to j)
                 case.setOnClickListener {
-                    when {
-                        !ouverte -> Toast.makeText(this, "Patience ! Cette case s'ouvre le $j décembre.", Toast.LENGTH_SHORT).show()
-                        jeu != null -> FicheJeu.ouvrir(this, jeu)
-                        else -> Toast.makeText(this, "Surprise ! Les histoires, blagues et recettes arrivent dans la prochaine mise à jour.", Toast.LENGTH_LONG).show()
+                    if (!ouverte) Toast.makeText(this, Textes.t("Patience ! Cette case s'ouvre le {j} décembre.", "j" to j), Toast.LENGTH_SHORT).show()
+                    else {
+                        val p = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE)
+                        p.edit().putStringSet("cases_vues", HashSet(p.getStringSet("cases_vues", emptySet())!!).apply { add(j.toString()) }).apply()
+                        CaseCalendrier.ouvrir(this, j, jeu)
                     }
                 }
                 FicheJeu.appui(case)
@@ -90,5 +100,9 @@ class CalendrierActivity : AppCompatActivity() {
                 })
             }
         }
+    }
+
+    private fun icone(type: String) = when (type) {
+        "histoire" -> "📖"; "blague" -> "😄"; "recette" -> "🍪"; "video" -> "🎬"; else -> "✨"
     }
 }

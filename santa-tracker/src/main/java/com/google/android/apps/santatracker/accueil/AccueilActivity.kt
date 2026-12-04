@@ -61,6 +61,7 @@ class AccueilActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AdminClock.init(this)
+        Textes.init(this); Distant.init(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_accueil)
 
@@ -138,6 +139,8 @@ class AccueilActivity : AppCompatActivity() {
         WidgetTournee.majTous(this)
         MiseAJour.verifierAuDemarrage(this)
         NotifTournee.programmer(this)
+        // réglages envoyés par l'admin du site (message, calendrier, jeux ouverts)
+        Distant.actualiser(this) { ok -> if (ok && !isFinishing) construireTuiles() }
         majMusique()
     }
 
@@ -256,6 +259,21 @@ class AccueilActivity : AppCompatActivity() {
         val jeu = Catalogue.jeuDuJour(maintenant)
         jourCle = Catalogue.cle(jeu)
         val ouverts = Catalogue.selection.count { Catalogue.estOuvert(it, maintenant) }
+
+        // message du pôle Nord (écrit dans l'admin du site)
+        Distant.message()?.let { m ->
+            val carteMsg = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setColor(0xFFFFF8E8.toInt()) }
+                setPadding(dp(18), dp(14), dp(18), dp(16)); elevation = dp(4).toFloat()
+            }
+            carteMsg.addView(TextView(this).apply {
+                text = "📜 " + Textes.t("Message du pôle Nord"); textSize = 19f
+                typeface = ResourcesCompat.getFont(this@AccueilActivity, R.font.lobster); setTextColor(0xFFC62828.toInt())
+            })
+            carteMsg.addView(TextView(this).apply { text = m; textSize = 15.5f; setTextColor(0xFF3E2723.toInt()); setPadding(0, dp(6), 0, 0); setLineSpacing(0f, 1.2f) })
+            conteneur.addView(carteMsg, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        }
 
         // le jeu du jour, en grand
         val ligne0 = ligne(conteneur, 0)

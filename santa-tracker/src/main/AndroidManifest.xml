@@ -275,7 +275,8 @@
             android:name=".admin.AdminActivity"
             android:exported="false"
             android:label="Admin"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.STE.Accueil" />
 
         <!-- SantaTrackExplor : suivi en direct sur l'écran de verrouillage -->
         <service
