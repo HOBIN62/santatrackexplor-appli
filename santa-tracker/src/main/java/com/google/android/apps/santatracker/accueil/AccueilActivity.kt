@@ -54,7 +54,6 @@ class AccueilActivity : AppCompatActivity() {
     private lateinit var phrase: TextView
     private lateinit var compte: LinearLayout
     private lateinit var direct: View
-    private lateinit var directTexte: TextView
     private val chiffres = ArrayList<TextView>()
     private var jourCle = ""
     private var musique: MediaPlayer? = null
@@ -69,7 +68,6 @@ class AccueilActivity : AppCompatActivity() {
         phrase = findViewById(R.id.phrase)
         compte = findViewById(R.id.compte)
         direct = findViewById(R.id.direct)
-        directTexte = findViewById(R.id.direct_texte)
         construireCompte()
         Thread {
             val v = try { Tournee.etapes(this).filter { it.lat != 0.0 || it.lng != 0.0 }.map { it.lat to it.lng } } catch (e: Exception) { emptyList() }
@@ -193,13 +191,14 @@ class AccueilActivity : AppCompatActivity() {
                 for (i in 0 until 4) chiffres[i].text = String.format("%02d", v[i])
             }
             is Tournee.Etat.EnCours -> {
+                // le grand moment de l'année : rien sur le trajet ni les cadeaux, juste le bouton
+                nuit.pereNoel = null
                 compte.visibility = View.GONE
-                direct.visibility = View.VISIBLE
-                val suivante = etat.prochaine
-                val ici = if (etat.enVol && suivante != null) suivante else etat.actuelle
-                nuit.pereNoel = ici.lat to ici.lng
-                phrase.text = if (etat.enVol && suivante != null) "En route vers ${suivante.ville}" else "Le père Noël est à ${etat.actuelle.ville}"
-                directTexte.text = "🎁 " + Tournee.formatCadeaux(etat.cadeaux) + " cadeaux distribués"
+                phrase.text = "Le père Noël est parti !"
+                if (direct.visibility != View.VISIBLE) {
+                    direct.visibility = View.VISIBLE
+                    revelerBouton()
+                }
             }
             Tournee.Etat.Apres -> {
                 nuit.pereNoel = null
@@ -210,6 +209,26 @@ class AccueilActivity : AppCompatActivity() {
         }
         // le jeu du jour change à minuit
         if (Catalogue.cle(Catalogue.jeuDuJour(maintenant)) != jourCle) construireTuiles()
+    }
+
+    /** La première apparition de l'année est une explosion d'étoiles avec un « Ho ho ho ! » ; ensuite, en douceur. */
+    private fun revelerBouton() {
+        val b = findViewById<BoutonMagique>(R.id.bouton_suivre)
+        val annee = java.util.Calendar.getInstance().apply { timeInMillis = AdminClock.now() }.get(java.util.Calendar.YEAR)
+        val prefs = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE)
+        if (prefs.getInt("bouton_revele", 0) != annee) {
+            prefs.edit().putInt("bouton_revele", annee).apply()
+            b.post { b.reveler() }
+            try {
+                MediaPlayer().apply {
+                    assets.openFd("noel/st/v2026/audio/736_476ca7cb8a4c733bad6291f1d6b70692_FX_santaVoice_1.ogg").use {
+                        setDataSource(it.fileDescriptor, it.startOffset, it.length)
+                    }
+                    setOnCompletionListener { it.release() }
+                    prepare(); start()
+                }
+            } catch (e: Exception) { }
+        } else b.post { b.montrer() }
     }
 
     private fun ouvrirTracker() {
@@ -254,12 +273,12 @@ class AccueilActivity : AppCompatActivity() {
         tc.setOnClickListener { startActivity(Intent(this, CalendrierActivity::class.java)) }
 
         val ligne2 = ligne(conteneur, 10)
-        val tp = tuile(ligne2, "Pôle Nord", "Lettre, histoires…", 0xFF8C3DD6.toInt(), "BIENTÔT", 118)
+        val tp = tuile(ligne2, "Pôle Nord", "Lettre, liste, histoires…", 0xFF8C3DD6.toInt(), null, 118)
         carte(tp, "santaselfie")
-        tp.setOnClickListener { Toast.makeText(this, "Le coin du pôle Nord arrive dans une prochaine mise à jour !", Toast.LENGTH_LONG).show() }
-        val tv = tuile(ligne2, "Vidéos", "Les lutins en vidéo", 0xFF2F7BFF.toInt(), "BIENTÔT", 118)
+        tp.setOnClickListener { startActivity(Intent(this, PoleNordActivity::class.java)) }
+        val tv = tuile(ligne2, "Vidéos", "${VideosActivity.videos.size} petits films", 0xFF2F7BFF.toInt(), null, 118)
         carte(tv, "@dasherdancer")
-        tv.setOnClickListener { Toast.makeText(this, "Les vidéos arrivent dans une prochaine mise à jour !", Toast.LENGTH_LONG).show() }
+        tv.setOnClickListener { startActivity(Intent(this, VideosActivity::class.java)) }
     }
 
     private fun ligne(parent: LinearLayout, haut: Int): LinearLayout {

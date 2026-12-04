@@ -127,6 +127,15 @@ jobs:
             adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.accueil.CalendrierActivity || true
             sleep 6
             adb shell screencap -p /sdcard/2c-calendrier.png
+            adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.accueil.PoleNordActivity || true
+            sleep 5
+            adb shell screencap -p /sdcard/2d-polenord.png
+            adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.accueil.VideosActivity || true
+            sleep 5
+            adb shell screencap -p /sdcard/2e-videos.png
+            adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.accueil.LettreActivity || true
+            sleep 4
+            adb shell screencap -p /sdcard/2f-lettre.png
             adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.accueil.JeuNoelActivity --es scene presentbounce --ez paysage true || true
             sleep 25
             adb shell screencap -p /sdcard/4-course.png
@@ -143,7 +152,9 @@ jobs:
             sleep 20
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.accueil.AccueilActivity
-            sleep 15
+            sleep 1
+            adb shell screencap -p /sdcard/7a-revelation.png
+            sleep 14
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             sleep 2
             adb shell screencap -p /sdcard/7-accueil-direct.png
@@ -161,7 +172,7 @@ jobs:
             adb logcat -d -b crash || true
             echo "===== JOURNAL APPLI ====="
             adb logcat -d | grep -iE "santatracker|santatrackexplor|AndroidRuntime|STE-|chromium|Console" | grep -v "WindowManager\|nativeloader\|GraphicsEnv\|AiAiEcho\|SafetyLabel\|NetworkFactory\|ConnectivityService" | tail -150 || true
-            mkdir -p captures && for f in 0-ouverture 1-accueil 1b-menu 2-accueil-jeux 3-accueil-bas 2b-jeux 2c-calendrier 4-course 5-atelier 6-quiz 7-accueil-direct 8-notification 9-carte 10-cartes; do adb pull /sdcard/$f.png captures/$f.png || true; done
+            mkdir -p captures && for f in 0-ouverture 1-accueil 1b-menu 2-accueil-jeux 3-accueil-bas 2b-jeux 2c-calendrier 2d-polenord 2e-videos 2f-lettre 4-course 5-atelier 6-quiz 7a-revelation 7-accueil-direct 8-notification 9-carte 10-cartes; do adb pull /sdcard/$f.png captures/$f.png || true; done
 
       - name: Envoyer les captures dans la branche « captures »
         if: always()

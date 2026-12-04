@@ -111,6 +111,63 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.STE.Accueil" />
 
+        <activity
+            android:name=".accueil.PoleNordActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <activity
+            android:name=".accueil.LettreActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <activity
+            android:name=".accueil.ListeActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <activity
+            android:name=".accueil.HistoiresActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <activity
+            android:name=".accueil.HistoireActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <activity
+            android:name=".accueil.MusiquesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <activity
+            android:name=".accueil.VideosActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <activity
+            android:name=".accueil.VideoActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.STE.Jeu" />
+
+
         <receiver
             android:name=".accueil.NotifTournee"
             android:exported="false" />

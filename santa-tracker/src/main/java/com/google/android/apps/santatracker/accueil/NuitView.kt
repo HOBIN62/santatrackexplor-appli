@@ -34,7 +34,7 @@ import kotlin.random.Random
 class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     private val d = resources.displayMetrics.density
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val trait = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val terre = Path()
     private val tmp = Path()
@@ -43,13 +43,12 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 
     /** Continents : pour chaque terre, longitudes et latitudes en radians. */
     private val terres: List<DoubleArray> = chargerTerres()
-    private val traineau: Bitmap? = BitmapFactory.decodeResource(resources, R.drawable.g_traineau_rennes)
-    @Volatile private var t3d: Traineau3D? = null
-    private val vF = FloatArray(3); private val vU = FloatArray(3); private val vP = FloatArray(3)
-
-    init {
-        Thread { t3d = Traineau3D.charger(context) }.start()
-    }
+    /** Le traîneau officiel du tracker de Google, dans ses 8 positions : n, ne, e, se, s, sw, w, nw. */
+    private val positions: Array<Bitmap?> = arrayOf(R.drawable.g_sleigh_n, R.drawable.g_sleigh_ne, R.drawable.g_sleigh_e,
+            R.drawable.g_sleigh_se, R.drawable.g_sleigh_s, R.drawable.g_sleigh_sw, R.drawable.g_sleigh_w, R.drawable.g_sleigh_nw)
+            .map { try { BitmapFactory.decodeResource(resources, it) } catch (e: Throwable) { null } }.toTypedArray()
+    private val vF = FloatArray(3); private val vP = FloatArray(3)
+    private val cadreT = RectF()
 
     private class Etoile(val x: Float, val y: Float, val rayon: Float, val phase: Float, val vitesse: Float)
     private var etoiles = listOf<Etoile>()
@@ -155,9 +154,8 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         val lat0r = lat0 * PI / 180.0
 
         // vol du traîneau : une orbite inclinée autour de la Terre, sans ligne tracée
-        val tr = traineau
         val vol = Vol(cx, cy, rayon, t)
-        if (tr != null && cible == null) dessinerVol(canvas, tr, vol, t, devant = false)
+        dessinerVol(canvas, vol, t, devant = false)
 
         // halo
         p.shader = RadialGradient(cx, cy, rayon * 1.4f, intArrayOf(0x7360C8FF, 0x0060C8FF), floatArrayOf(0.64f, 1f), Shader.TileMode.CLAMP)
@@ -219,39 +217,7 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 
         cadeaux(canvas, cx, cy, rayon, sinLat0, cosLat0, lon0r, t)
 
-        // le père Noël en direct : un point lumineux sur sa ville
-        if (cible != null) {
-            val la = cible.first * PI / 180; val lon = cible.second * PI / 180
-            val cosc = sinLat0 * sin(la) + cosLat0 * cos(la) * cos(lon - lon0r)
-            if (cosc > 0) {
-                val sx = cx + rayon * (cos(la) * sin(lon - lon0r)).toFloat()
-                val sy = cy - rayon * (cosLat0 * sin(la) - sinLat0 * cos(la) * cos(lon - lon0r)).toFloat()
-                val pulse = 1f + 0.35f * sin(t * 4f)
-                p.color = 0x55FFD54A; canvas.drawCircle(sx, sy, 16 * d * pulse, p)
-                p.color = 0xFFFFD54A.toInt(); canvas.drawCircle(sx, sy, 6 * d, p)
-                if (tr != null) {
-                    // il vole au-dessus de sa ville, en se balançant doucement
-                    val bx = sx + 26 * d + sin(t * 0.9f) * 6 * d
-                    val by = sy - 30 * d + sin(t * 2.1f) * 4 * d
-                    sillage(canvas, bx + (if (t3d != null) 0.32f else 0.15f) * width, by + 4 * d, t, 1f)
-                    val m3 = t3d
-                    if (m3 != null) {
-                        val yaw = 0.45f + sin(t * 0.6f) * 0.15f
-                        vF[0] = -cos(yaw); vF[1] = 0.04f * sin(t * 2.1f); vF[2] = sin(yaw)
-                        vU[0] = 0f; vU[1] = 1f; vU[2] = 0f
-                        val dd = vU[0] * vF[0] + vU[1] * vF[1] + vU[2] * vF[2]
-                        for (q in 0..2) vU[q] -= dd * vF[q]
-                        val nu = kotlin.math.sqrt(vU[0] * vU[0] + vU[1] * vU[1] + vU[2] * vU[2])
-                        for (q in 0..2) vU[q] /= nu
-                        val nf = kotlin.math.sqrt(vF[0] * vF[0] + vF[1] * vF[1] + vF[2] * vF[2])
-                        for (q in 0..2) vF[q] /= nf
-                        m3.dessiner(canvas, bx + 0.06f * width, by - 6 * d, width * 0.60f, vF, vU, t, 1f)
-                    } else dessinerTraineau(canvas, tr, bx, by, 0.36f, 1f, -1f, sin(t * 2.1f + 1f) * 3f)
-                }
-            }
-        } else if (tr != null) {
-            dessinerVol(canvas, tr, vol, t, devant = true)
-        }
+        dessinerVol(canvas, vol, t, devant = true)
 
         // village illuminé
         p.color = 0xFF0E1F5C.toInt(); canvas.drawPath(village, p)
@@ -306,78 +272,37 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         if (haut != null) place(0f, 1f, 0f, haut)
     }
 
-    private fun dessinerVol3d(c: Canvas, m: Traineau3D, v: Vol, t: Float, devant: Boolean) {
-        orbite3d(v, v.ang, vP, vF, vU)
+    /**
+     * Le traîneau suit son orbite ; on choisit le dessin de Google qui correspond à sa direction
+     * (de dos quand il s'éloigne, de face quand il arrive, de profil sur les côtés).
+     */
+    private fun dessinerVol(c: Canvas, v: Vol, t: Float, devant: Boolean) {
+        orbite3d(v, v.ang, vP, vF, null)
         if ((vP[2] > 0) != devant) return
-        val prof = 0.76f + 0.24f * sin(v.ang)
-        val taille = width * 0.60f * prof
+        val prof = 0.74f + 0.26f * sin(v.ang)            // plus petit quand il est loin derrière
+        // cap : 0 = s'éloigne (n), 90 = vers la droite (e), 180 = vers nous (s), 270 = vers la gauche (w)
+        var cap = Math.toDegrees(kotlin.math.atan2(vF[0].toDouble(), -vF[2].toDouble()))
+        if (cap < 0) cap += 360.0
+        val i = (((cap + 22.5) / 45.0).toInt()) % 8
+        val b = positions[i] ?: return
+        val lw = width * 0.30f * prof
+        val lh = lw * b.height / b.width
         val y = vP[1] + sin(t * 2.3f) * 3 * d
-        // traînée d'étincelles qui part de l'arrière du traîneau
+        // étincelles derrière lui, dans le sens opposé à son mouvement à l'écran
         val fx = vF[0]; val fy = -vF[1]
-        val fl = kotlin.math.max(0.25f, kotlin.math.hypot(fx, fy))
-        val ux = fx / fl; val uy = fy / fl
-        val arriere = taille * 0.5f * kotlin.math.hypot(fx, fy)
-        val rx = vP[0] - fx / fl * arriere; val ry = y - fy / fl * arriere + 0.05f * taille
+        val fl = kotlin.math.hypot(fx, fy)
+        val ux: Float; val uy: Float
+        if (fl > 0.2f) { ux = fx / fl; uy = fy / fl } else { ux = 0f; uy = if (vF[2] > 0) 1f else -1f }
+        val rx = vP[0] - ux * lw * 0.42f; val ry = y + lh * 0.18f - uy * lh * 0.3f
         for (k in 1..16) {
             val q = 1f - k / 17f
             p.color = if (k % 3 == 0) Color.WHITE else 0xFFFFD86B.toInt()
             p.alpha = (q * 210 * prof).toInt().coerceIn(0, 255)
-            c.drawCircle(rx - ux * k * 7 * d, ry - uy * k * 7 * d + sin(t * 5 + k) * 1.5f * d, (1.2f + 2.2f * q) * d * prof, p)
+            c.drawCircle(rx - ux * k * 6.5f * d, ry - uy * k * 6.5f * d + sin(t * 5 + k) * 1.5f * d, (1.2f + 2.2f * q) * d * prof, p)
         }
-        p.alpha = 255
-        m.dessiner(c, vP[0], y, taille, vF, vU, t, if (devant) 1f else 0.85f)
-    }
-
-    private fun dessinerVol(c: Canvas, b: Bitmap, v: Vol, t: Float, devant: Boolean) {
-        t3d?.let { dessinerVol3d(c, it, v, t, devant); return }
-        // la traînée d'étincelles, point par point, chacun du bon côté de la Terre
-        for (k in 22 downTo 1) {
-            val a = v.ang - k * 0.035f
-            if ((sin(a) > 0) != devant) continue
-            val q = v.pos(a)
-            val f = 1f - k / 23f
-            val prof = 0.65f + 0.35f * sin(a)
-            p.color = if (k % 3 == 0) Color.WHITE else 0xFFFFD86B.toInt()
-            p.alpha = (f * 200 * prof).toInt().coerceIn(0, 255)
-            c.drawCircle(q[0], q[1] + sin(t * 5 + k) * 1.5f * d, (1.2f + 2.2f * f) * d * prof, p)
-        }
-        p.alpha = 255
-        val s = sin(v.ang)
-        if ((s > 0) != devant) return
-        val q = v.pos(v.ang)
-        val q2 = v.pos(v.ang + 0.02f)
-        // il se retourne en douceur aux extrémités (comme s'il virait)
-        val sens = -s
-        val largeur = Math.sqrt(abs(sens).toDouble()).toFloat() * (if (sens < 0) -1f else 1f)
-        val prof = 0.72f + 0.28f * s          // plus petit quand il passe derrière
-        val pente = Math.toDegrees(kotlin.math.atan2((q2[1] - q[1]).toDouble(), abs(q2[0] - q[0]).toDouble() + 1e-3)).toFloat()
-        val incl = pente.coerceIn(-14f, 14f) * (if (sens < 0) -1f else 1f)
-        val by = q[1] + sin(t * 2.3f) * 3 * d
-        dessinerTraineau(c, b, q[0], by, 0.34f * prof, if (devant) 1f else 0.82f, largeur, incl)
-    }
-
-    /** Petite traînée derrière le traîneau quand il fait du sur-place au-dessus d'une ville. */
-    private fun sillage(c: Canvas, x: Float, y: Float, t: Float, alpha: Float) {
-        for (k in 1..12) {
-            val f = 1f - k / 13f
-            p.color = if (k % 3 == 0) Color.WHITE else 0xFFFFD86B.toInt()
-            p.alpha = (f * 190 * alpha).toInt()
-            c.drawCircle(x + k * 7 * d, y + sin(t * 3 + k * 0.7f) * 3 * d, (1.2f + 2f * f) * d, p)
-        }
-        p.alpha = 255
-    }
-
-    /** [largeur] : 1 = vers la droite, -1 = vers la gauche, entre les deux = en train de virer. */
-    private fun dessinerTraineau(c: Canvas, b: Bitmap, x: Float, y: Float, taille: Float, alpha: Float, largeur: Float, angle: Float) {
-        val lw = width * taille
-        val lh = lw * b.height / b.width
-        m.reset()
-        m.postTranslate(-b.width / 2f, -b.height / 2f)
-        m.postScale(lw / b.width * largeur, lh / b.height)
-        m.postRotate(angle)
-        m.postTranslate(x, y)
-        p.alpha = (alpha * 255).toInt()
-        c.drawBitmap(b, m, p)
+        p.alpha = if (devant) 255 else 215
+        cadreT.set(vP[0] - lw / 2, y - lh / 2, vP[0] + lw / 2, y + lh / 2)
+        c.drawBitmap(b, null, cadreT, p)
         p.alpha = 255
     }
 
