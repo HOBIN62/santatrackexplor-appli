@@ -26,7 +26,7 @@ object FicheJeu {
     /** Ouvre la fiche si le jeu est débloqué, sinon dit quand il s'ouvre. */
     fun ouvrir(a: Activity, jeu: Catalogue.Jeu) {
         if (!Catalogue.estOuvert(jeu, AdminClock.now())) {
-            Toast.makeText(a, "Patience ! « ${jeu.titre} » s'ouvre le ${Catalogue.jour(jeu)} décembre.", Toast.LENGTH_LONG).show()
+            Toast.makeText(a, Textes.t("Patience ! « {jeu} » s'ouvre le {j} décembre.", "jeu" to jeu.titre, "j" to Catalogue.jour(jeu)), Toast.LENGTH_LONG).show()
             return
         }
         val dlg = Dialog(a)
@@ -44,9 +44,9 @@ object FicheJeu {
         v.findViewById<TextView>(R.id.intro_titre).text = jeu.titre
         v.findViewById<TextView>(R.id.intro_texte).text = jeu.desc
         v.findViewById<TextView>(R.id.intro_info).text = when {
-            jeu is Catalogue.Natif -> "Jeu Android · se joue sans Internet"
-            jeu is Catalogue.Web && jeu.paysage -> "Tourne ton téléphone pour jouer · sans Internet"
-            else -> "Se joue sans Internet"
+            jeu is Catalogue.Natif -> Textes.t("Jeu Android · se joue sans Internet")
+            jeu is Catalogue.Web && jeu.paysage -> Textes.t("Tourne ton téléphone pour jouer · sans Internet")
+            else -> Textes.t("Se joue sans Internet")
         }
         val anim = v.findViewById<LottieAnimationView>(R.id.intro_anim)
         afficher(a, jeu, anim, v.findViewById(R.id.intro_image), boucle = true)
@@ -82,7 +82,7 @@ object FicheJeu {
                 a.startActivity(SplashActivity.getIntent(a, R.drawable.android_game_cards_rocket_sleigh,
                         jeu.titreRes, jeu.module, jeu.fondSplash, jeu.paysage, null, null, a.packageName, jeu.classe))
             } catch (e: Exception) {
-                Toast.makeText(a, "Ce jeu n'est pas disponible", Toast.LENGTH_SHORT).show()
+                Toast.makeText(a, Textes.t("Ce jeu n'est pas disponible"), Toast.LENGTH_SHORT).show()
             }
         }
     }

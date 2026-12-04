@@ -44,7 +44,7 @@ object MenuNuit {
             setShadowLayer(14f, 0f, 0f, 0x88FFD86B.toInt())
         })
         panneau.addView(TextView(a).apply {
-            text = "Version $version"; textSize = 13f; setTextColor(0x99FFFFFF.toInt())
+            text = Textes.t("Version {v}", "v" to version); textSize = 13f; setTextColor(0x99FFFFFF.toInt())
             setPadding(0, 0, 0, dp(14))
         })
 

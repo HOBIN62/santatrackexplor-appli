@@ -22,12 +22,12 @@ class JeuxActivity : AppCompatActivity() {
         super.onResume()
         val maintenant = AdminClock.now()
         val (ouverts, fermes) = Catalogue.selection.partition { Catalogue.estOuvert(it, maintenant) }
-        val c = PageNuit.construire(this, "Les jeux",
-                if (fermes.isEmpty()) "Tous les jeux sont ouverts !" else "Un nouveau jeu s'ouvre chaque jour")
-        PageNuit.section(this, c, "Prêts à jouer")
+        val c = PageNuit.construire(this, Textes.t("Les jeux"),
+                if (fermes.isEmpty()) Textes.t("Tous les jeux sont ouverts !") else Textes.t("Un nouveau jeu s'ouvre chaque jour"))
+        PageNuit.section(this, c, Textes.t("Prêts à jouer"))
         grille(c, ouverts, true, maintenant)
         if (fermes.isNotEmpty()) {
-            PageNuit.section(this, c, "Bientôt")
+            PageNuit.section(this, c, Textes.t("Bientôt"))
             grille(c, fermes, false, maintenant)
         }
     }

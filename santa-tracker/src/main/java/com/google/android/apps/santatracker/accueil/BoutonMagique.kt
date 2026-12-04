@@ -47,7 +47,7 @@ class BoutonMagique @JvmOverloads constructor(context: Context, attrs: Attribute
     private var revelation = -1f          // instant de l'explosion (s), -1 = aucune
     private var apparition = 0f            // instant où le bouton est apparu
 
-    var libelle = "Suivre le père Noël"
+    var libelle = Textes.t("Suivre le père Noël")
 
     private class Eclat(val ang: Float, val vit: Float, val taille: Float, val or: Boolean, val tourne: Float)
     private val eclats = List(46) {

@@ -98,7 +98,7 @@ class JeuNoelActivity : Activity() {
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setBackgroundResource(com.google.android.apps.santatracker.R.drawable.ste_rond_blanc_ombre)
             elevation = 6 * d
-            contentDescription = "Retour au village"
+            contentDescription = Textes.t("Retour au village")
             setOnClickListener { finish() }
         }
         cadre.addView(retour, android.widget.FrameLayout.LayoutParams((48 * d).toInt(), (48 * d).toInt(),

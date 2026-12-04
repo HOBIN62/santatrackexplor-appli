@@ -81,16 +81,16 @@ internal object PN {
 class PoleNordActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
-        val c = PageNuit.construire(this, "Le pôle Nord", "Le coin du père Noël")
+        val c = PageNuit.construire(this, Textes.t("Le pôle Nord"), Textes.t("Le coin du père Noël"))
         val a = this
-        PN.tuile(a, c, "Écrire au père Noël", if (PN.prefs(a).getString("reponse", null) != null) "Il t'a répondu !" else "Il te répondra",
+        PN.tuile(a, c, Textes.t("Écrire au père Noël"), if (PN.prefs(a).getString("reponse", null) != null) Textes.t("Il t'a répondu !") else Textes.t("Il te répondra"),
                 0xFFE53950.toInt(), "santaselfie") { startActivity(Intent(a, LettreActivity::class.java)) }
         val n = JSONArray(PN.prefs(a).getString("liste", "[]")).length()
-        PN.tuile(a, c, "Ma liste de cadeaux", if (n == 0) "Note tes idées" else "$n idée" + (if (n > 1) "s" else ""),
+        PN.tuile(a, c, Textes.t("Ma liste de cadeaux"), if (n == 0) Textes.t("Note tes idées") else if (n == 1) Textes.t("1 idée") else Textes.t("{n} idées", "n" to n),
                 0xFF2E9E5A.toInt(), "presentbounce") { startActivity(Intent(a, ListeActivity::class.java)) }
-        PN.tuile(a, c, "Histoires du soir", "${Histoires.toutes.size} histoires à lire ou à écouter",
+        PN.tuile(a, c, Textes.t("Histoires du soir"), Textes.t("{n} histoires à lire ou à écouter", "n" to Textes.nbHistoires),
                 0xFF2F7BFF.toInt(), "snowflake") { startActivity(Intent(a, HistoiresActivity::class.java)) }
-        PN.tuile(a, c, "Musiques de Noël", "Les airs du village",
+        PN.tuile(a, c, Textes.t("Musiques de Noël"), Textes.t("Les airs du village"),
                 0xFF8C3DD6.toInt(), "jamband") { startActivity(Intent(a, MusiquesActivity::class.java)) }
     }
 }
@@ -109,11 +109,11 @@ class LettreActivity : AppCompatActivity() {
     private fun afficher() {
         val a = this
         val p = PN.prefs(a)
-        val c = PageNuit.construire(a, "Ma lettre", "Écris au père Noël, il te répondra")
+        val c = PageNuit.construire(a, Textes.t("Ma lettre"), Textes.t("Écris au père Noël, il te répondra"))
         val reponse = p.getString("reponse", null)
         if (reponse != null) {
             c.addView(carteReponse(reponse))
-            c.addView(PN.bouton(a, "Écrire une nouvelle lettre", 0x33FFFFFF) {
+            c.addView(PN.bouton(a, Textes.t("Écrire une nouvelle lettre"), 0x33FFFFFF) {
                 p.edit().remove("reponse").remove("lettre").apply(); afficher()
             }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = PN.dp(a, 16) })
             return
@@ -122,16 +122,16 @@ class LettreActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL; background = PN.papier(a)
             setPadding(PN.dp(a, 20), PN.dp(a, 18), PN.dp(a, 20), PN.dp(a, 18)); elevation = PN.dp(a, 6).toFloat()
         }
-        feuille.addView(TextView(a).apply { text = "Cher père Noël,"; typeface = PN.lobster(a); textSize = 26f; setTextColor(0xFFC62828.toInt()) })
+        feuille.addView(TextView(a).apply { text = Textes.t("Cher père Noël,"); typeface = PN.lobster(a); textSize = 26f; setTextColor(0xFFC62828.toInt()) })
         val texte = EditText(a).apply {
-            hint = "Raconte-lui ton année, ce qui te ferait plaisir…"
+            hint = Textes.t("Raconte-lui ton année, ce qui te ferait plaisir…")
             setText(p.getString("brouillon", ""))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             minLines = 7; gravity = Gravity.TOP; textSize = 17f; setTextColor(0xFF3E2723.toInt()); setHintTextColor(0x803E2723.toInt())
             background = null
         }
         feuille.addView(texte, LinearLayout.LayoutParams(-1, -2))
-        feuille.addView(TextView(a).apply { text = "Signé :"; textSize = 15f; setTextColor(0xFF6D4C41.toInt()); setPadding(0, PN.dp(a, 8), 0, 0) })
+        feuille.addView(TextView(a).apply { text = Textes.t("Signé :"); textSize = 15f; setTextColor(0xFF6D4C41.toInt()); setPadding(0, PN.dp(a, 8), 0, 0) })
         val prenom = EditText(a).apply {
             hint = "Ton prénom"; setText(p.getString("prenom", "")); textSize = 20f; typeface = PN.lobster(a)
             setTextColor(0xFF3E2723.toInt()); setHintTextColor(0x803E2723.toInt()); isSingleLine = true
@@ -139,9 +139,9 @@ class LettreActivity : AppCompatActivity() {
         }
         feuille.addView(prenom)
         c.addView(feuille)
-        c.addView(PN.bouton(a, "Envoyer au pôle Nord ✉️") {
+        c.addView(PN.bouton(a, Textes.t("Envoyer au pôle Nord ✉️")) {
             val corps = texte.text.toString().trim()
-            if (corps.length < 3) { Toast.makeText(a, "Écris d'abord quelques mots au père Noël !", Toast.LENGTH_SHORT).show(); return@bouton }
+            if (corps.length < 3) { Toast.makeText(a, Textes.t("Écris d'abord quelques mots au père Noël !"), Toast.LENGTH_SHORT).show(); return@bouton }
             val nom = prenom.text.toString().trim()
             p.edit().putString("prenom", nom).putString("lettre", corps).remove("brouillon").apply()
             // la lettre s'envole…
@@ -164,7 +164,7 @@ class LettreActivity : AppCompatActivity() {
         }
         c.addView(anim, LinearLayout.LayoutParams(-1, PN.dp(a, 260)))
         c.addView(TextView(a).apply {
-            text = "Ta lettre est arrivée au pôle Nord !\nLe père Noël est en train de te répondre…"
+            text = Textes.t("Ta lettre est arrivée au pôle Nord !\nLe père Noël est en train de te répondre…")
             textSize = 17f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
         })
         val rep = reponse(nom, corps)
@@ -180,48 +180,37 @@ class LettreActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL; background = PN.papier(a)
             setPadding(PN.dp(a, 22), PN.dp(a, 20), PN.dp(a, 22), PN.dp(a, 20)); elevation = PN.dp(a, 6).toFloat()
         }
-        f.addView(TextView(a).apply { text = "Réponse du père Noël"; typeface = PN.lobster(a); textSize = 24f; setTextColor(0xFFC62828.toInt()) })
+        f.addView(TextView(a).apply { text = Textes.t("Réponse du père Noël"); typeface = PN.lobster(a); textSize = 24f; setTextColor(0xFFC62828.toInt()) })
         f.addView(TextView(a).apply {
             text = texte; textSize = 17f; setTextColor(0xFF3E2723.toInt()); setLineSpacing(0f, 1.25f)
             setPadding(0, PN.dp(a, 10), 0, PN.dp(a, 10))
         })
         f.addView(TextView(a).apply {
-            text = "Le père Noël 🎅"; typeface = PN.lobster(a); textSize = 24f; setTextColor(0xFFC62828.toInt()); gravity = Gravity.END
+            text = Textes.t("Le père Noël 🎅"); typeface = PN.lobster(a); textSize = 24f; setTextColor(0xFFC62828.toInt()); gravity = Gravity.END
         })
         return f
     }
 
+    /** La réponse du père Noël, dans la langue de l'appli (textes dans assets/textes). */
     private fun reponse(nom: String, corps: String): String {
-        val qui = if (nom.isNotEmpty()) nom else "mon enfant"
-        val liste = JSONArray(PN.prefs(this).getString("liste", "[]"))
-        val idees = (0 until liste.length()).map { liste.getJSONObject(it).getString("t") }.take(3)
-        val bas = corps.lowercase(Locale.FRENCH)
+        val L = Textes.lettre()
+        fun liste(k: String) = L.optJSONArray(k)?.let { j -> (0 until j.length()).map { j.optString(it) } } ?: emptyList()
+        val qui = if (nom.isNotEmpty()) nom else L.optString("enfant", "mon enfant")
+        val idees = JSONArray(PN.prefs(this).getString("liste", "[]")).let { j -> (0 until j.length()).map { j.getJSONObject(it).getString("t") } }.take(3)
+        val bas = corps.lowercase()
         val sb = StringBuilder()
-        sb.append("Cher $qui,\n\n")
-        sb.append(listOf(
-                "Ta lettre est bien arrivée au pôle Nord ! Un pingouin facteur me l'a apportée ce matin, encore toute froide de son voyage.",
-                "Quelle joie de recevoir ta lettre ! Les lutins l'ont lue avec moi au coin du feu, et Rudolph a même fait briller son nez.",
-                "Ta lettre vient d'atterrir sur mon bureau, entre une tasse de chocolat chaud et une pile de dessins d'enfants du monde entier.").random())
-        sb.append("\n\n")
+        sb.append(L.optString("cher", "Cher {nom},").replace("{nom}", qui)).append("\n\n")
+        sb.append(liste("intro").randomOrNull() ?: "").append("\n\n")
         when {
-            "sage" in bas -> sb.append("Tu me dis que tu as été sage : les lutins qui surveillent le grand livre me l'ont confirmé, ils ont souri en voyant ton nom. ")
-            "frère" in bas || "soeur" in bas || "sœur" in bas -> sb.append("J'ai vu que tu pensais aussi à ta famille, et ça, c'est le plus beau des cadeaux. ")
-            "maman" in bas || "papa" in bas -> sb.append("Ça m'a fait chaud au cœur de te lire parler de ta famille. ")
-            else -> sb.append("J'ai lu chacun de tes mots avec beaucoup d'attention. ")
+            liste("mots_sage").any { it in bas } -> sb.append(L.optString("sage"))
+            liste("mots_fratrie").any { it in bas } -> sb.append(L.optString("fratrie"))
+            liste("mots_parents").any { it in bas } -> sb.append(L.optString("parents"))
+            else -> sb.append(L.optString("lu"))
         }
-        if (idees.isNotEmpty()) {
-            sb.append("J'ai aussi jeté un œil à ta liste : ")
-            sb.append(idees.joinToString(", ") { "« $it »" })
-            sb.append(". Mes lutins sont déjà au travail dans l'atelier, mais chut, c'est une surprise !")
-        } else {
-            sb.append("Mes lutins travaillent jour et nuit dans l'atelier pour que tout soit prêt à temps.")
-        }
-        sb.append("\n\n")
-        sb.append(listOf(
-                "Le soir du 24 décembre, n'oublie pas d'aller te coucher tôt : je ne passe que quand les enfants dorment !",
-                "Le 24 décembre au soir, guette le ciel : si tu vois une étoile qui file un peu trop vite, c'est peut-être mon traîneau.",
-                "Pour le 24 au soir, un petit verre de lait et une carotte pour les rennes me feraient très plaisir.").random())
-        sb.append("\n\nJe t'embrasse très fort, avec mes rennes et tous les lutins.")
+        if (idees.isNotEmpty()) sb.append(L.optString("liste").replace("{idees}", idees.joinToString(", ") { "« $it »" }))
+        else sb.append(L.optString("atelier"))
+        sb.append("\n\n").append(liste("fin").randomOrNull() ?: "")
+        sb.append("\n\n").append(L.optString("bisous"))
         return sb.toString()
     }
 
@@ -239,13 +228,13 @@ class ListeActivity : AppCompatActivity() {
 
     private fun afficher() {
         val a = this
-        val c = PageNuit.construire(a, "Ma liste", "Tes idées de cadeaux pour le père Noël")
+        val c = PageNuit.construire(a, Textes.t("Ma liste"), Textes.t("Tes idées de cadeaux pour le père Noël"))
         val ajout = LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = PN.papier(a)
             setPadding(PN.dp(a, 14), PN.dp(a, 4), PN.dp(a, 6), PN.dp(a, 4))
         }
         val champ = EditText(a).apply {
-            hint = "Une idée de cadeau…"; textSize = 17f; background = null; isSingleLine = true
+            hint = Textes.t("Une idée de cadeau…"); textSize = 17f; background = null; isSingleLine = true
             setTextColor(0xFF3E2723.toInt()); setHintTextColor(0x803E2723.toInt())
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
         }
@@ -266,7 +255,7 @@ class ListeActivity : AppCompatActivity() {
         val j = lire()
         if (j.length() == 0) {
             c.addView(TextView(a).apply {
-                text = "Ta liste est vide. Ajoute ta première idée !"; textSize = 16f; setTextColor(0xCCFFFFFF.toInt())
+                text = Textes.t("Ta liste est vide. Ajoute ta première idée !"); textSize = 16f; setTextColor(0xCCFFFFFF.toInt())
                 gravity = Gravity.CENTER; setPadding(0, PN.dp(a, 30), 0, 0)
             })
         }
@@ -301,7 +290,7 @@ class ListeActivity : AppCompatActivity() {
 class HistoiresActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val c = PageNuit.construire(this, "Histoires du soir", "À lire ensemble, ou à écouter")
+        val c = PageNuit.construire(this, Textes.t("Histoires du soir"), Textes.t("À lire ensemble, ou à écouter"))
         Histoires.toutes.forEachIndexed { i, h ->
             PN.tuile(this, c, h.titre, h.resume, h.couleur, h.carte, 128) {
                 startActivity(Intent(this, HistoireActivity::class.java).putExtra("n", i))
@@ -321,35 +310,36 @@ class HistoireActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         super.onCreate(savedInstanceState)
         h = Histoires.toutes[intent.getIntExtra("n", 0).coerceIn(0, Histoires.toutes.size - 1)]
         val c = PageNuit.construire(this, h.titre, "")
-        ecouter = PN.bouton(this, "🔊  Écouter l'histoire", 0x33FFFFFF) { basculer() }
+        ecouter = PN.bouton(this, Textes.t("🔊  Écouter l'histoire"), 0x33FFFFFF) { basculer() }
         c.addView(ecouter, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = PN.dp(this@HistoireActivity, 18) })
         c.addView(TextView(this).apply {
             text = h.texte; textSize = 19f; setTextColor(0xF2FFFFFF.toInt()); setLineSpacing(0f, 1.35f)
             typeface = Typeface.SERIF
             setPadding(PN.dp(this@HistoireActivity, 6), 0, PN.dp(this@HistoireActivity, 6), PN.dp(this@HistoireActivity, 20))
         })
-        c.addView(TextView(this).apply { text = "✨ Fin ✨"; typeface = PN.lobster(this@HistoireActivity); textSize = 26f; setTextColor(0xFFFFE08A.toInt()); gravity = Gravity.CENTER })
+        c.addView(TextView(this).apply { text = Textes.t("✨ Fin ✨"); typeface = PN.lobster(this@HistoireActivity); textSize = 26f; setTextColor(0xFFFFE08A.toInt()); gravity = Gravity.CENTER })
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         tts = TextToSpeech(this, this)
     }
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            val r = tts?.setLanguage(Locale.FRANCE) ?: TextToSpeech.LANG_NOT_SUPPORTED
+            val loc = when (Textes.langue) { "en" -> Locale.UK; "es" -> Locale("es", "ES"); "de" -> Locale.GERMANY; "it" -> Locale.ITALY; else -> Locale.FRANCE }
+            val r = tts?.setLanguage(loc) ?: TextToSpeech.LANG_NOT_SUPPORTED
             pret = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
             tts?.setSpeechRate(0.92f); tts?.setPitch(0.95f)
         }
     }
 
     private fun basculer() {
-        if (!pret) { Toast.makeText(this, "La lecture à voix haute n'est pas disponible sur ce téléphone.", Toast.LENGTH_LONG).show(); return }
-        if (lecture) { tts?.stop(); lecture = false; ecouter.text = "🔊  Écouter l'histoire"; return }
-        lecture = true; ecouter.text = "⏸  Arrêter"
+        if (!pret) { Toast.makeText(this, Textes.t("La lecture à voix haute n'est pas disponible sur ce téléphone."), Toast.LENGTH_LONG).show(); return }
+        if (lecture) { tts?.stop(); lecture = false; ecouter.text = Textes.t("🔊  Écouter l'histoire"); return }
+        lecture = true; ecouter.text = Textes.t("⏸  Arrêter")
         val morceaux = (h.titre + ".\n\n" + h.texte).split("\n\n")
         morceaux.forEachIndexed { i, m -> tts?.speak(m, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "h$i") }
     }
 
-    override fun onPause() { tts?.stop(); lecture = false; if (::ecouter.isInitialized) ecouter.text = "🔊  Écouter l'histoire"; super.onPause() }
+    override fun onPause() { tts?.stop(); lecture = false; if (::ecouter.isInitialized) ecouter.text = Textes.t("🔊  Écouter l'histoire"); super.onPause() }
     override fun onDestroy() { tts?.shutdown(); super.onDestroy() }
 }
 
@@ -358,13 +348,13 @@ class HistoireActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
  * ============================================================ */
 class MusiquesActivity : AppCompatActivity() {
     private val morceaux = listOf(
-            Triple("Le salon du village", "Doux, pour se détendre", "13662_e6c0afaf321aaabf55f4f835eddd1cb3_music_village_lounge_r5"),
-            Triple("Le village d'autrefois", "Un air rétro tout joyeux", "14970_2bf8534831808d84df842ef106fd30a6_village_retro_music_r1"),
-            Triple("La fabrique des lutins", "Ça s'active à l'atelier !", "14858_1410dcdf90601f23172295a901ed0c51_buildandbolt_music_r6"),
-            Triple("Soirée au coin du feu", "Tout calme", "13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6"),
-            Triple("La boîte à neige", "Des flocons qui dansent", "14779_1a5908255de69f38e185128a176851ae_st_snowboxmusic_r2_2400ms"),
-            Triple("À la recherche du père Noël", "Une petite enquête", "8096_0b8b8a6e86b2859a78ebe14b1e7ccd8d_Santasearch_music_1"),
-            Triple("La valse du village", "Pour danser en pyjama", "7853_62276019f9c87f2dcfe08641ce912452_village_music_lounge")
+            Triple(Textes.t("Le salon du village"), Textes.t("Doux, pour se détendre"), "13662_e6c0afaf321aaabf55f4f835eddd1cb3_music_village_lounge_r5"),
+            Triple(Textes.t("Le village d'autrefois"), Textes.t("Un air rétro tout joyeux"), "14970_2bf8534831808d84df842ef106fd30a6_village_retro_music_r1"),
+            Triple(Textes.t("La fabrique des lutins"), Textes.t("Ça s'active à l'atelier !"), "14858_1410dcdf90601f23172295a901ed0c51_buildandbolt_music_r6"),
+            Triple(Textes.t("Soirée au coin du feu"), Textes.t("Tout calme"), "13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6"),
+            Triple(Textes.t("La boîte à neige"), Textes.t("Des flocons qui dansent"), "14779_1a5908255de69f38e185128a176851ae_st_snowboxmusic_r2_2400ms"),
+            Triple(Textes.t("À la recherche du père Noël"), Textes.t("Une petite enquête"), "8096_0b8b8a6e86b2859a78ebe14b1e7ccd8d_Santasearch_music_1"),
+            Triple(Textes.t("La valse du village"), Textes.t("Pour danser en pyjama"), "7853_62276019f9c87f2dcfe08641ce912452_village_music_lounge")
     )
     private var lecteur: MediaPlayer? = null
     private var enCours = -1
@@ -372,7 +362,7 @@ class MusiquesActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val c = PageNuit.construire(this, "Musiques de Noël", "Touche un air pour l'écouter")
+        val c = PageNuit.construire(this, Textes.t("Musiques de Noël"), Textes.t("Touche un air pour l'écouter"))
         val couleurs = intArrayOf(0xFF8C3DD6.toInt(), 0xFFE53950.toInt(), 0xFF2E9E5A.toInt(), 0xFF2F7BFF.toInt(), 0xFFFF8A3D.toInt(), 0xFF12B8A6.toInt(), 0xFFE53950.toInt())
         morceaux.forEachIndexed { i, (titre, sous, _) ->
             val ligne = LinearLayout(this).apply {
@@ -411,7 +401,7 @@ class MusiquesActivity : AppCompatActivity() {
             }
             enCours = i; lignes[i].text = "❚❚"
         } catch (e: Exception) {
-            Toast.makeText(this, "Impossible de lire cette musique", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Textes.t("Impossible de lire cette musique"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -425,18 +415,18 @@ class MusiquesActivity : AppCompatActivity() {
 class VideosActivity : AppCompatActivity() {
     companion object {
         val videos = listOf(
-                "takeoff" to "C'est parti", "liftoff" to "Le décollage du père Noël", "wheressanta" to "Où est le père Noël ?",
-                "carpool" to "La voiture des lutins", "santasback" to "Le père Noël est de retour", "reindeerworries" to "Les rennes s'inquiètent",
-                "museum" to "Une journée au musée", "penguinproof" to "À l'épreuve des pingouins", "likealight" to "Toutes lumières éteintes",
-                "yulelog" to "Bûche de Noël", "comroom" to "La salle de commande", "jingle" to "Vive les lutins",
-                "office" to "Farce au bureau", "onvacation" to "Toujours en vadrouille", "reload" to "Rechargement de cadeaux",
-                "satellite" to "Le satellite", "selfies" to "Selfies du père Noël", "slackingoff" to "Moment de détente",
-                "temptation" to "Tentation", "tired" to "Un renne fatigué", "workshop" to "L'atelier du père Noël")
+                "takeoff" to Textes.t("C'est parti"), "liftoff" to Textes.t("Le décollage du père Noël"), "wheressanta" to Textes.t("Où est le père Noël ?"),
+                "carpool" to Textes.t("La voiture des lutins"), "santasback" to Textes.t("Le père Noël est de retour"), "reindeerworries" to Textes.t("Les rennes s'inquiètent"),
+                "museum" to Textes.t("Une journée au musée"), "penguinproof" to Textes.t("À l'épreuve des pingouins"), "likealight" to Textes.t("Toutes lumières éteintes"),
+                "yulelog" to Textes.t("Bûche de Noël"), "comroom" to Textes.t("La salle de commande"), "jingle" to Textes.t("Vive les lutins"),
+                "office" to Textes.t("Farce au bureau"), "onvacation" to Textes.t("Toujours en vadrouille"), "reload" to Textes.t("Rechargement de cadeaux"),
+                "satellite" to Textes.t("Le satellite"), "selfies" to Textes.t("Selfies du père Noël"), "slackingoff" to Textes.t("Moment de détente"),
+                "temptation" to Textes.t("Tentation"), "tired" to Textes.t("Un renne fatigué"), "workshop" to Textes.t("L'atelier du père Noël"))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val c = PageNuit.construire(this, "Les vidéos", "Les petits films des lutins de Google")
+        val c = PageNuit.construire(this, Textes.t("Les vidéos"), Textes.t("Les petits films des lutins de Google"))
         val couleurs = intArrayOf(0xFF2F7BFF.toInt(), 0xFFE53950.toInt(), 0xFF2E9E5A.toInt(), 0xFFFF8A3D.toInt(), 0xFF8C3DD6.toInt(), 0xFF12B8A6.toInt())
         videos.chunked(2).forEachIndexed { r, paire ->
             val ligne = PageNuit.rangee(this, c)
@@ -494,7 +484,7 @@ class VideoActivity : AppCompatActivity() {
         video.setOnPreparedListener { attente.visibility = View.GONE; video.start() }
         video.setOnCompletionListener { finish() }
         video.setOnErrorListener { _, _, _ ->
-            Toast.makeText(this, "Il faut une connexion Internet pour regarder les vidéos.", Toast.LENGTH_LONG).show(); finish(); true
+            Toast.makeText(this, Textes.t("Il faut une connexion Internet pour regarder les vidéos."), Toast.LENGTH_LONG).show(); finish(); true
         }
     }
 }

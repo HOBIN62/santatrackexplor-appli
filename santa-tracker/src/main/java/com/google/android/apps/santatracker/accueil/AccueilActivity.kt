@@ -70,6 +70,9 @@ class AccueilActivity : AppCompatActivity() {
         compte = findViewById(R.id.compte)
         direct = findViewById(R.id.direct)
         construireCompte()
+        findViewById<TextView>(R.id.titre).text = Textes.t("Sur la piste du père Noël")
+        findViewById<TextView>(R.id.direct_texte).text = Textes.t("✨ Une seule nuit par an ✨")
+        findViewById<TextView>(R.id.credit).text = Textes.t("Personnages et jeux : Google Santa Tracker (Apache 2.0)")
         // le bouton magique déborde avec son halo et ses étoiles
         (direct as ViewGroup).clipChildren = false
         findViewById<ViewGroup>(R.id.entete).clipChildren = false
@@ -192,7 +195,7 @@ class AccueilActivity : AppCompatActivity() {
                 nuit.pereNoel = null
                 direct.visibility = View.GONE
                 compte.visibility = View.VISIBLE
-                phrase.text = "Le père Noël décolle dans"
+                phrase.text = Textes.t("Le père Noël décolle dans")
                 val s = ((etat.depart - maintenant) / 1000).coerceAtLeast(0)
                 val v = longArrayOf(s / 86400, (s % 86400) / 3600, (s % 3600) / 60, s % 60)
                 for (i in 0 until 4) chiffres[i].text = String.format("%02d", v[i])
@@ -201,7 +204,7 @@ class AccueilActivity : AppCompatActivity() {
                 // le grand moment de l'année : rien sur le trajet ni les cadeaux, juste le bouton
                 nuit.pereNoel = null
                 compte.visibility = View.GONE
-                phrase.text = "Le père Noël est parti !"
+                phrase.text = Textes.t("Le père Noël est parti !")
                 if (direct.visibility != View.VISIBLE) {
                     direct.visibility = View.VISIBLE
                     revelerBouton()
@@ -211,7 +214,7 @@ class AccueilActivity : AppCompatActivity() {
                 nuit.pereNoel = null
                 compte.visibility = View.GONE
                 direct.visibility = View.GONE
-                phrase.text = "Joyeux Noël ! Le père Noël est rentré au pôle Nord."
+                phrase.text = Textes.t("Joyeux Noël ! Le père Noël est rentré au pôle Nord.")
             }
         }
         // le jeu du jour change à minuit
@@ -240,13 +243,13 @@ class AccueilActivity : AppCompatActivity() {
 
     private fun ouvrirTracker() {
         if (Tournee.etat(this) !is Tournee.Etat.EnCours) {
-            Toast.makeText(this, "Le suivi commence le 24 décembre au départ du père Noël.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, Textes.t("Le suivi commence le 24 décembre au départ du père Noël."), Toast.LENGTH_LONG).show()
             return
         }
         try {
             startActivity(Intent().setClassName(this, "com.google.android.apps.santatracker.tracker.ui.TrackerActivity"))
         } catch (e: Exception) {
-            Toast.makeText(this, "Impossible d'ouvrir la carte", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Textes.t("Impossible d'ouvrir la carte"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -277,8 +280,8 @@ class AccueilActivity : AppCompatActivity() {
 
         // le jeu du jour, en grand
         val ligne0 = ligne(conteneur, 0)
-        val t0 = tuile(ligne0, jeu.titre, "Le jeu du jour", jeu.couleur,
-                if (Catalogue.nouveauAujourdhui(jeu, maintenant)) "NOUVEAU AUJOURD'HUI" else "LE JEU DU JOUR", 122)
+        val t0 = tuile(ligne0, jeu.titre, Textes.t("Le jeu du jour"), jeu.couleur,
+                if (Catalogue.nouveauAujourdhui(jeu, maintenant)) Textes.t("NOUVEAU AUJOURD'HUI") else Textes.t("LE JEU DU JOUR"), 122)
         val a0 = t0.findViewById<LottieAnimationView>(R.id.tuile_anim)
         a0.layoutParams.width = dp(210); a0.layoutParams.height = dp(150)
         (a0.layoutParams as FrameLayout.LayoutParams).bottomMargin = -dp(24)
@@ -286,19 +289,19 @@ class AccueilActivity : AppCompatActivity() {
         t0.setOnClickListener { FicheJeu.ouvrir(this, jeu) }
 
         val ligne1 = ligne(conteneur, 10)
-        val tj = tuile(ligne1, "Jeux", "${Catalogue.selection.size} jeux · $ouverts ouverts", 0xFFE53950.toInt(), null, 118)
+        val tj = tuile(ligne1, Textes.t("Jeux"), Textes.t("{n} jeux · {o} ouverts", "n" to Catalogue.selection.size, "o" to ouverts), 0xFFE53950.toInt(), null, 118)
         carte(tj, "penguindash")
         tj.setOnClickListener { startActivity(Intent(this, JeuxActivity::class.java)) }
         val jourAvent = jourDuCalendrier(maintenant)
-        val tc = tuile(ligne1, "Calendrier", if (jourAvent > 0) "$jourAvent cases sur 24" else "Dès le 1er décembre", 0xFF2E9E5A.toInt(), null, 118)
+        val tc = tuile(ligne1, Textes.t("Calendrier"), if (jourAvent > 0) Textes.t("{n} cases sur 24", "n" to jourAvent) else Textes.t("Dès le 1er décembre"), 0xFF2E9E5A.toInt(), null, 118)
         carte(tc, "elfmaker")
         tc.setOnClickListener { startActivity(Intent(this, CalendrierActivity::class.java)) }
 
         val ligne2 = ligne(conteneur, 10)
-        val tp = tuile(ligne2, "Pôle Nord", "Lettre, liste, histoires…", 0xFF8C3DD6.toInt(), null, 118)
+        val tp = tuile(ligne2, Textes.t("Pôle Nord"), Textes.t("Lettre, liste, histoires…"), 0xFF8C3DD6.toInt(), null, 118)
         carte(tp, "santaselfie")
         tp.setOnClickListener { startActivity(Intent(this, PoleNordActivity::class.java)) }
-        val tv = tuile(ligne2, "Vidéos", "${VideosActivity.videos.size} petits films", 0xFF2F7BFF.toInt(), null, 118)
+        val tv = tuile(ligne2, Textes.t("Vidéos"), Textes.t("{n} petits films", "n" to VideosActivity.videos.size), 0xFF2F7BFF.toInt(), null, 118)
         carte(tv, "@dasherdancer")
         tv.setOnClickListener { startActivity(Intent(this, VideosActivity::class.java)) }
     }
@@ -348,7 +351,7 @@ class AccueilActivity : AppCompatActivity() {
         val on = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE).getBoolean("musique", true)
         findViewById<TextView>(R.id.bouton_musique).apply {
             alpha = if (on) 1f else 0.5f
-            contentDescription = if (on) "Couper la musique" else "Mettre la musique"
+            contentDescription = if (on) Textes.t("Couper la musique") else Textes.t("Mettre la musique")
         }
         if (!on) { musique?.pause(); return }
         try {
@@ -372,14 +375,14 @@ class AccueilActivity : AppCompatActivity() {
 
     private fun menu(@Suppress("UNUSED_PARAMETER") ancre: View) {
         MenuNuit.ouvrir(this, versionNom(), listOf(
-                MenuNuit.Choix("🔔", 0xFFE53950.toInt(), "Suivi sur l'écran de verrouillage",
-                        "Voir le père Noël sans ouvrir l'appli") { SuiviDirectService.demarrer(this) },
-                MenuNuit.Choix("✨", 0xFF2E9E5A.toInt(), "Rechercher une mise à jour",
-                        "Avoir la toute dernière version") { MiseAJour.verifierMaintenant(this) },
-                MenuNuit.Choix("🏡", 0xFF2F7BFF.toInt(), "Ancien village (2018)",
+                MenuNuit.Choix("🔔", 0xFFE53950.toInt(), Textes.t("Suivi sur l'écran de verrouillage"),
+                        Textes.t("Voir le père Noël sans ouvrir l'appli")) { SuiviDirectService.demarrer(this) },
+                MenuNuit.Choix("✨", 0xFF2E9E5A.toInt(), Textes.t("Rechercher une mise à jour"),
+                        Textes.t("Avoir la toute dernière version")) { MiseAJour.verifierMaintenant(this) },
+                MenuNuit.Choix("🏡", 0xFF2F7BFF.toInt(), Textes.t("Ancien village (2018)"),
                         "Le Santa Tracker d'avant") { startActivity(Intent(this, StartupActivity::class.java)) },
-                MenuNuit.Choix("🔐", 0xFF8C3DD6.toInt(), "Espace admin",
-                        "Réservé aux grands") { AdminActivity.open(this) }
+                MenuNuit.Choix("🔐", 0xFF8C3DD6.toInt(), Textes.t("Espace admin"),
+                        Textes.t("Réservé aux grands")) { AdminActivity.open(this) }
         ))
     }
 

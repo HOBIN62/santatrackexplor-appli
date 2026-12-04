@@ -17,6 +17,7 @@ import com.google.android.apps.santatracker.util.AdminClock
 class NotifTournee : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
+        Textes.init(context)
         val decollage = intent.action == ACTION_DECOLLAGE
         canal(context)
         val ouvrir = PendingIntent.getActivity(context, if (decollage) 31 else 32,
@@ -26,8 +27,8 @@ class NotifTournee : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(context, CANAL)
                 .setSmallIcon(R.drawable.notification_small)
-                .setContentTitle(if (decollage) "🛷 Le père Noël a décollé !" else "🎄 Le père Noël est rentré au pôle Nord")
-                .setContentText(if (decollage) "Touche pour le suivre ville après ville." else "Tous les cadeaux sont livrés. Joyeux Noël !")
+                .setContentTitle(if (decollage) Textes.t("🛷 Le père Noël a décollé !") else Textes.t("🎄 Le père Noël est rentré au pôle Nord"))
+                .setContentText(if (decollage) Textes.t("Touche pour le suivre ville après ville.") else Textes.t("Tous les cadeaux sont livrés. Joyeux Noël !"))
                 .setContentIntent(ouvrir)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -46,8 +47,8 @@ class NotifTournee : BroadcastReceiver() {
         private fun canal(c: Context) {
             if (Build.VERSION.SDK_INT >= 26) {
                 c.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                        NotificationChannel(CANAL, "Le 24 décembre", NotificationManager.IMPORTANCE_HIGH).apply {
-                            description = "Décollage et retour du père Noël"
+                        NotificationChannel(CANAL, Textes.t("Le 24 décembre"), NotificationManager.IMPORTANCE_HIGH).apply {
+                            description = Textes.t("Décollage et retour du père Noël")
                         })
             }
         }
@@ -55,6 +56,7 @@ class NotifTournee : BroadcastReceiver() {
         /** Programme (ou reprogramme) les deux rappels selon l'horloge de l'appli (admin compris). */
         @JvmStatic
         fun programmer(c: Context) {
+            Textes.init(c)
             try {
                 AdminClock.init(c)
                 val e = Tournee.etapes(c)
