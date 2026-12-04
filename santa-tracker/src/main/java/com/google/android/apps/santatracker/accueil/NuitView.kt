@@ -124,8 +124,8 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 
         // la Terre
         val cx = w / 2f
-        val cy = h * 0.60f
-        val rayon = min(w * 0.31f, h * 0.24f)
+        val cy = h * 0.635f
+        val rayon = min(w * 0.29f, h * 0.215f)
         val cible = pereNoel
         val lat0: Double
         if (cible != null) {
@@ -193,14 +193,12 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             terre.close()
             if (!visible) { /* entièrement derrière : on le laisse quand même, il est sur le bord */ }
         }
-        p.color = 0xFF7ED07A.toInt()
-        canvas.drawPath(terre, p)
         // calotte de neige du pôle Nord
         tmp.reset()
         var premier = true
         var lo = -PI
         while (lo <= PI + 0.01) {
-            val la = 74 * PI / 180
+            val la = 79 * PI / 180
             val cosc = sinLat0 * sin(la) + cosLat0 * cos(la) * cos(lo - lon0r)
             var x = (cos(la) * sin(lo - lon0r)).toFloat()
             var y = (cosLat0 * sin(la) - sinLat0 * cos(la) * cos(lo - lon0r)).toFloat()
@@ -210,7 +208,9 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             lo += PI / 36
         }
         tmp.close()
-        p.color = 0xEEFFFFFF.toInt(); canvas.drawPath(tmp, p)
+        p.color = 0xB3FFFFFF.toInt(); canvas.drawPath(tmp, p)
+        p.color = 0xFF7ED07A.toInt()
+        canvas.drawPath(terre, p)
         // côté nuit
         p.shader = LinearGradient(cx - rayon, 0f, cx + rayon, 0f, intArrayOf(0x00050F32, 0x00050F32, 0x99050F32.toInt()),
                 floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)

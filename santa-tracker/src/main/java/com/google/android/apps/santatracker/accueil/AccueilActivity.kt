@@ -270,6 +270,8 @@ class AccueilActivity : AppCompatActivity() {
 
     private fun tuile(parent: LinearLayout, titre: String, texte: String, couleur: Int, pastille: String?, haut: Int): View {
         val v = LayoutInflater.from(this).inflate(R.layout.ste_tuile, parent, false)
+        v.findViewById<TextView>(R.id.tuile_texte).setShadowLayer(6f, 0f, 1f, 0x80000000.toInt())
+        v.findViewById<TextView>(R.id.tuile_titre).setShadowLayer(8f, 0f, 2f, 0x66000000)
         (v as com.google.android.material.card.MaterialCardView).setCardBackgroundColor(couleur)
         v.findViewById<TextView>(R.id.tuile_titre).text = titre
         v.findViewById<TextView>(R.id.tuile_texte).text = texte
@@ -286,6 +288,7 @@ class AccueilActivity : AppCompatActivity() {
 
     private fun carte(t: View, nom: String) {
         val a = t.findViewById<LottieAnimationView>(R.id.tuile_anim)
+        a.layoutParams.width = dp(124); a.layoutParams.height = dp(100)
         a.setAnimation("noel/st/v2026/img/card/$nom.json")
         a.repeatMode = com.airbnb.lottie.LottieDrawable.REVERSE
         a.repeatCount = com.airbnb.lottie.LottieDrawable.INFINITE

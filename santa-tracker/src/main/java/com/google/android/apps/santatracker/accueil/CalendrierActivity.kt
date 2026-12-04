@@ -59,12 +59,10 @@ class CalendrierActivity : AppCompatActivity() {
                 }
                 if (ouverte && jeu != null) {
                     val a = LottieAnimationView(this)
-                    a.setAnimation(Catalogue.cheminCarte(jeu))
-                    a.repeatMode = LottieDrawable.REVERSE
-                    a.repeatCount = if (j == aujourdhui) LottieDrawable.INFINITE else 0
-                    a.playAnimation()
-                    if (jeu is Catalogue.Web && jeu.scene == "elfexpress") a.visibility = android.view.View.GONE
+                    val img = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
                     case.addView(a, FrameLayout.LayoutParams(-1, -1))
+                    case.addView(img, FrameLayout.LayoutParams(-1, -1))
+                    FicheJeu.afficher(this, jeu, a, img, boucle = j == aujourdhui)
                 } else if (ouverte) {
                     case.addView(TextView(this).apply {
                         text = "✨"; textSize = 30f; gravity = Gravity.CENTER
