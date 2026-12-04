@@ -44,6 +44,12 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     /** Continents : pour chaque terre, longitudes et latitudes en radians. */
     private val terres: List<DoubleArray> = chargerTerres()
     private val traineau: Bitmap? = BitmapFactory.decodeResource(resources, R.drawable.g_traineau_rennes)
+    @Volatile private var t3d: Traineau3D? = null
+    private val vF = FloatArray(3); private val vU = FloatArray(3); private val vP = FloatArray(3)
+
+    init {
+        Thread { t3d = Traineau3D.charger(context) }.start()
+    }
 
     private class Etoile(val x: Float, val y: Float, val rayon: Float, val phase: Float, val vitesse: Float)
     private var etoiles = listOf<Etoile>()
@@ -227,8 +233,20 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
                     // il vole au-dessus de sa ville, en se balançant doucement
                     val bx = sx + 26 * d + sin(t * 0.9f) * 6 * d
                     val by = sy - 30 * d + sin(t * 2.1f) * 4 * d
-                    sillage(canvas, bx + 0.15f * width, by + 4 * d, t, 1f)
-                    dessinerTraineau(canvas, tr, bx, by, 0.36f, 1f, -1f, sin(t * 2.1f + 1f) * 3f)
+                    sillage(canvas, bx + (if (t3d != null) 0.25f else 0.15f) * width, by + 4 * d, t, 1f)
+                    val m3 = t3d
+                    if (m3 != null) {
+                        val yaw = 0.45f + sin(t * 0.6f) * 0.15f
+                        vF[0] = -cos(yaw); vF[1] = 0.04f * sin(t * 2.1f); vF[2] = sin(yaw)
+                        vU[0] = 0f; vU[1] = 1f; vU[2] = 0f
+                        val dd = vU[0] * vF[0] + vU[1] * vF[1] + vU[2] * vF[2]
+                        for (q in 0..2) vU[q] -= dd * vF[q]
+                        val nu = kotlin.math.sqrt(vU[0] * vU[0] + vU[1] * vU[1] + vU[2] * vU[2])
+                        for (q in 0..2) vU[q] /= nu
+                        val nf = kotlin.math.sqrt(vF[0] * vF[0] + vF[1] * vF[1] + vF[2] * vF[2])
+                        for (q in 0..2) vF[q] /= nf
+                        m3.dessiner(canvas, bx + 0.04f * width, by - 6 * d, width * 0.42f, vF, vU, t, 1f)
+                    } else dessinerTraineau(canvas, tr, bx, by, 0.36f, 1f, -1f, sin(t * 2.1f + 1f) * 3f)
                 }
             }
         } else if (tr != null) {
@@ -273,7 +291,41 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         val ang = t * 0.26f
     }
 
+    /** Orbite 3D : position (repère écran, z vers nous) et direction d'avancée à l'angle [a]. */
+    private fun orbite3d(v: Vol, a: Float, pos: FloatArray, dir: FloatArray?, haut: FloatArray?) {
+        val ro = v.rayon * 1.32f
+        val inc = 0.32f; val ci = cos(inc); val si = sin(inc)
+        val roll = 0.28f; val cr = cos(roll); val sr = sin(roll)
+        fun place(x: Float, y: Float, z: Float, out: FloatArray) {
+            val y1 = y * ci - z * si; val z1 = y * si + z * ci
+            out[0] = x * cr - y1 * sr; out[1] = x * sr + y1 * cr; out[2] = z1
+        }
+        place(ro * cos(a), 0f, ro * sin(a), pos)
+        pos[0] += v.cx; pos[1] = v.cy - v.rayon * 0.08f - pos[1]
+        if (dir != null) place(-sin(a), 0f, cos(a), dir)
+        if (haut != null) place(0f, 1f, 0f, haut)
+    }
+
+    private fun dessinerVol3d(c: Canvas, m: Traineau3D, v: Vol, t: Float, devant: Boolean) {
+        for (k in 22 downTo 1) {
+            val a = v.ang - k * 0.035f
+            orbite3d(v, a, vP, null, null)
+            if ((vP[2] > 0) != devant) continue
+            val f = 1f - k / 23f
+            val prof = 0.65f + 0.35f * sin(a)
+            p.color = if (k % 3 == 0) Color.WHITE else 0xFFFFD86B.toInt()
+            p.alpha = (f * 200 * prof).toInt().coerceIn(0, 255)
+            c.drawCircle(vP[0], vP[1] + sin(t * 5 + k) * 1.5f * d, (1.2f + 2.2f * f) * d * prof, p)
+        }
+        p.alpha = 255
+        orbite3d(v, v.ang, vP, vF, vU)
+        if ((vP[2] > 0) != devant) return
+        val prof = 0.76f + 0.24f * sin(v.ang)
+        m.dessiner(c, vP[0], vP[1] + sin(t * 2.3f) * 3 * d, width * 0.40f * prof, vF, vU, t, if (devant) 1f else 0.85f)
+    }
+
     private fun dessinerVol(c: Canvas, b: Bitmap, v: Vol, t: Float, devant: Boolean) {
+        t3d?.let { dessinerVol3d(c, it, v, t, devant); return }
         // la traînée d'étincelles, point par point, chacun du bon côté de la Terre
         for (k in 22 downTo 1) {
             val a = v.ang - k * 0.035f
