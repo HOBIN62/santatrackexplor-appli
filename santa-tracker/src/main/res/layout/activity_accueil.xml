@@ -2,43 +2,195 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF00C6ED">
+    android:background="#FFE9F3FF">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/liste"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/defilement"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:overScrollMode="never" />
+        android:overScrollMode="never">
 
-    <!-- Bouton rond rouge façon Santa Tracker -->
+        <LinearLayout
+            android:id="@+id/contenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/scene"
+                android:layout_width="match_parent"
+                android:layout_height="560dp">
+
+                <com.google.android.apps.santatracker.accueil.NuitView
+                    android:id="@+id/nuit"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <LinearLayout
+                    android:id="@+id/entete"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="72dp">
+
+                    <TextView
+                        android:id="@+id/titre"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/lobster"
+                        android:gravity="center"
+                        android:shadowColor="#AA78C8FF"
+                        android:shadowRadius="18"
+                        android:text="Sur la piste du père Noël"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="31sp" />
+
+                    <TextView
+                        android:id="@+id/phrase"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="Le père Noël décolle dans"
+                        android:textColor="#FFBFD6FF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/compte"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal" />
+
+                    <LinearLayout
+                        android:id="@+id/direct"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/bouton_suivre"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/ste_bouton_rose"
+                            android:elevation="6dp"
+                            android:fontFamily="@font/lobster"
+                            android:paddingStart="28dp"
+                            android:paddingTop="10dp"
+                            android:paddingEnd="28dp"
+                            android:paddingBottom="12dp"
+                            android:text="Suivre le père Noël"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="24sp" />
+
+                        <TextView
+                            android:id="@+id/direct_texte"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/tuiles"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="6dp" />
+
+            <LinearLayout
+                android:id="@+id/pied"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="22dp"
+                android:paddingBottom="28dp">
+
+                <TextView
+                    android:id="@+id/lien_suivi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/ste_lien"
+                    android:elevation="2dp"
+                    android:padding="15dp"
+                    android:text="🔒  Suivi sur l'écran de verrouillage"
+                    android:textColor="@color/ste_encre"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/lien_maj"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/ste_lien"
+                    android:elevation="2dp"
+                    android:padding="15dp"
+                    android:text="🔄  Rechercher une mise à jour"
+                    android:textColor="@color/ste_encre"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/version"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:textColor="@color/ste_doux"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Personnages et jeux : Google Santa Tracker (Apache 2.0)"
+                    android:textColor="@color/ste_doux"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
     <TextView
         android:id="@+id/bouton_menu"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
         android:layout_marginStart="14dp"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/ste_rond_rouge"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/ste_rond_verre"
         android:contentDescription="Menu"
-        android:elevation="6dp"
         android:gravity="center"
         android:text="☰"
         android:textColor="#FFFFFFFF"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:textSize="20sp" />
+
     <TextView
         android:id="@+id/bouton_musique"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
         android:layout_gravity="top|end"
         android:layout_marginEnd="14dp"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/ste_rond_rouge"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/ste_rond_verre"
         android:contentDescription="Musique"
-        android:elevation="6dp"
         android:gravity="center"
         android:text="♫"
         android:textColor="#FFFFFFFF"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:textSize="20sp" />
 </FrameLayout>

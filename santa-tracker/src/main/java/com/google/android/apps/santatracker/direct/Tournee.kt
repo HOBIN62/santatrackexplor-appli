@@ -11,7 +11,8 @@ import org.json.JSONObject
  */
 object Tournee {
 
-    class Etape(val ville: String, val pays: String, val arrivee: Long, val depart: Long, val cadeaux: Long)
+    class Etape(val ville: String, val pays: String, val arrivee: Long, val depart: Long, val cadeaux: Long,
+                val lat: Double = 0.0, val lng: Double = 0.0)
 
     sealed class Etat {
         /** Avant le départ. [depart] = heure (simulée) du décollage. */
@@ -52,7 +53,9 @@ object Tournee {
                         d.optString("region"),
                         d.optLong("arrival"),
                         d.optLong("departure"),
-                        d.optLong("presentsDelivered")))
+                        d.optLong("presentsDelivered"),
+                        d.optJSONObject("location")?.optDouble("lat") ?: 0.0,
+                        d.optJSONObject("location")?.optDouble("lng") ?: 0.0))
             }
         } catch (e: Exception) {
             // itinéraire illisible : liste vide
@@ -90,7 +93,7 @@ object Tournee {
         val debut = premier.depart
         val fin = dernier.arrivee
         val prog = (((t - debut).toDouble() / (fin - debut).coerceAtLeast(1)) * 1000).toInt().coerceIn(0, 1000)
-        fun recale(x: Etape) = Etape(x.ville, x.pays, x.arrivee + decalage, x.depart + decalage, x.cadeaux)
+        fun recale(x: Etape) = Etape(x.ville, x.pays, x.arrivee + decalage, x.depart + decalage, x.cadeaux, x.lat, x.lng)
         return Etat.EnCours(recale(ici), suivante?.let { recale(it) }, enVol, cadeaux, i, e.size - 1, prog)
     }
 

@@ -99,6 +99,18 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.STE.Accueil" />
 
+        <activity
+            android:name=".accueil.JeuxActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <activity
+            android:name=".accueil.CalendrierActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.STE.Accueil" />
+
         <receiver
             android:name=".accueil.NotifTournee"
             android:exported="false" />
