@@ -56,6 +56,13 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     /** Pendant la tournée : position du père Noël (degrés), sinon null = la Terre tourne seule. */
     var pereNoel: Pair<Double, Double>? = null
 
+    /** Les villes de la tournée (lat, lng), dans l'ordre de passage. */
+    var villes: List<Pair<Double, Double>> = emptyList()
+    /** Nombre de villes déjà livrées ; -1 = la répétition en boucle (avant le 24). */
+    var livrees = -1
+    private val couleursCadeaux = intArrayOf(0xFFE53950.toInt(), 0xFF2E9E5A.toInt(), 0xFF2F7BFF.toInt(), 0xFFFF8A3D.toInt(), 0xFF8C3DD6.toInt())
+    private val boite = RectF()
+
     private val debut = System.nanoTime()
     private var lonVue = -10.0
 
@@ -218,6 +225,8 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         p.shader = null
         canvas.restore()
 
+        cadeaux(canvas, cx, cy, rayon, sinLat0, cosLat0, lon0r, t)
+
         // le père Noël en direct : un point lumineux sur sa ville
         if (cible != null) {
             val la = cible.first * PI / 180; val lon = cible.second * PI / 180
@@ -268,5 +277,48 @@ class NuitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         m.postScale(lw / b.width * (if (versGauche) -1 else 1), lh / b.height)
         m.postTranslate(if (versGauche) x + lw / 2 else x - lw / 2, y - lh / 2)
         c.drawBitmap(b, m, p)
+    }
+
+    /** Les petits cadeaux déposés sur les villes, comme sur la carte du 24 décembre. */
+    private fun cadeaux(canvas: Canvas, cx: Float, cy: Float, rayon: Float, sinLat0: Double, cosLat0: Double, lon0r: Double, t: Float) {
+        val n = villes.size
+        if (n == 0) return
+        val parSeconde = 9f
+        val nb: Float
+        var fondu = 1f
+        if (livrees >= 0) {
+            nb = livrees.coerceAtMost(n).toFloat()
+        } else {
+            // répétition : les cadeaux tombent ville après ville, puis on recommence
+            val cycle = n / parSeconde + 5f
+            val u = t % cycle
+            nb = min(n.toFloat(), u * parSeconde)
+            if (u > cycle - 2f) fondu = (cycle - u) / 2f
+        }
+        val cote = 3.6f * d
+        for (i in 0 until nb.toInt()) {
+            val (laD, loD) = villes[i]
+            val la = laD * PI / 180; val lo = loD * PI / 180
+            val cosc = sinLat0 * sin(la) + cosLat0 * cos(la) * cos(lo - lon0r)
+            if (cosc <= 0.08) continue
+            val sx = cx + rayon * (cos(la) * sin(lo - lon0r)).toFloat()
+            val sy = cy - rayon * (cosLat0 * sin(la) - sinLat0 * cos(la) * cos(lo - lon0r)).toFloat()
+            // le dernier cadeau posé rebondit
+            val age = nb - i
+            val echelle = if (livrees < 0 && age < 3f) 1f + 0.9f * (1f - age / 3f) else 1f
+            val a = (fondu * min(1.0, cosc * 3).toFloat() * 255).toInt().coerceIn(0, 255)
+            val c = cote * echelle * (0.75f + 0.25f * cosc.toFloat())
+            p.color = 0xFFFFD86B.toInt(); p.alpha = a / 3
+            canvas.drawCircle(sx, sy, c * 1.9f, p)
+            p.color = couleursCadeaux[i % couleursCadeaux.size]; p.alpha = a
+            boite.set(sx - c, sy - c, sx + c, sy + c)
+            canvas.drawRoundRect(boite, c * 0.3f, c * 0.3f, p)
+            p.color = 0xFFFFE08A.toInt(); p.alpha = a
+            canvas.drawRect(sx - c * 0.18f, sy - c, sx + c * 0.18f, sy + c, p)
+            canvas.drawRect(sx - c, sy - c * 0.18f, sx + c, sy + c * 0.18f, p)
+            canvas.drawCircle(sx - c * 0.3f, sy - c * 1.1f, c * 0.32f, p)
+            canvas.drawCircle(sx + c * 0.3f, sy - c * 1.1f, c * 0.32f, p)
+        }
+        p.alpha = 255
     }
 }
