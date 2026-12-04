@@ -188,7 +188,6 @@ class AccueilActivity : AppCompatActivity() {
         when (val etat = Tournee.etat(this, maintenant)) {
             is Tournee.Etat.Avant -> {
                 nuit.pereNoel = null
-                nuit.livrees = -1
                 direct.visibility = View.GONE
                 compte.visibility = View.VISIBLE
                 phrase.text = "Le père Noël décolle dans"
@@ -202,13 +201,11 @@ class AccueilActivity : AppCompatActivity() {
                 val suivante = etat.prochaine
                 val ici = if (etat.enVol && suivante != null) suivante else etat.actuelle
                 nuit.pereNoel = ici.lat to ici.lng
-                nuit.livrees = etat.numero
                 phrase.text = if (etat.enVol && suivante != null) "En route vers ${suivante.ville}" else "Le père Noël est à ${etat.actuelle.ville}"
                 directTexte.text = "🎁 " + Tournee.formatCadeaux(etat.cadeaux) + " cadeaux distribués"
             }
             Tournee.Etat.Apres -> {
                 nuit.pereNoel = null
-                nuit.livrees = Int.MAX_VALUE
                 compte.visibility = View.GONE
                 direct.visibility = View.GONE
                 phrase.text = "Joyeux Noël ! Le père Noël est rentré au pôle Nord."
