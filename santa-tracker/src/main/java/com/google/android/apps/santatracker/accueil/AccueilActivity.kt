@@ -50,11 +50,13 @@ class AccueilActivity : AppCompatActivity() {
         }
     }
 
-    private lateinit var nuit: NuitView
+    private lateinit var nuit: LuneView
     private lateinit var phrase: TextView
-    private lateinit var compte: LinearLayout
+    private lateinit var titre: TextView
+    private lateinit var compte: FlipView
     private lateinit var direct: View
-    private val chiffres = ArrayList<TextView>()
+    private lateinit var duo: com.airbnb.lottie.LottieAnimationView
+    private var decollageLance = false
     private var jourCle = ""
     private var musique: MediaPlayer? = null
 
@@ -69,21 +71,23 @@ class AccueilActivity : AppCompatActivity() {
         phrase = findViewById(R.id.phrase)
         compte = findViewById(R.id.compte)
         direct = findViewById(R.id.direct)
-        construireCompte()
-        findViewById<TextView>(R.id.titre).text = Textes.t("Sur la piste du père Noël")
-        findViewById<TextView>(R.id.direct_texte).text = Textes.t("✨ Une seule nuit par an ✨")
+        titre = findViewById(R.id.titre)
+        duo = findViewById(R.id.duo)
+        compte.etiquettes = listOf(Textes.t("JOURS"), Textes.t("HEURES"), Textes.t("MIN"), Textes.t("SEC"))
+        findViewById<TextView>(R.id.bouton_suivre).text = Textes.t("SUIVRE LE\nPÈRE NOËL")
+        // le père Noël et la mère Noël dansent dans la neige ; on les touche : « Ho ho ho ! »
+        PereNoelAnime.preparer(duo, 0.92f)
+        duo.setOnClickListener {
+            hoHoHo()
+            duo.animate().cancel()
+            duo.translationY = 0f
+            duo.animate().translationY(-dp(26).toFloat()).setDuration(220).setInterpolator(android.view.animation.DecelerateInterpolator())
+                    .withEndAction { duo.animate().translationY(0f).setDuration(320).setInterpolator(android.view.animation.BounceInterpolator()).start() }.start()
+        }
         findViewById<TextView>(R.id.credit).text = Textes.t("Personnages et jeux : Google Santa Tracker (Apache 2.0)")
-        // le bouton magique déborde avec son halo et ses étoiles
-        (direct as ViewGroup).clipChildren = false
-        findViewById<ViewGroup>(R.id.entete).clipChildren = false
-        findViewById<ViewGroup>(R.id.scene).clipChildren = false
-        Thread {
-            val v = try { Tournee.etapes(this).filter { it.lat != 0.0 || it.lng != 0.0 }.map { it.lat to it.lng } } catch (e: Exception) { emptyList() }
-            nuit.post { nuit.villes = v }
-        }.start()
         findViewById<View>(R.id.bouton_suivre).setOnClickListener { ouvrirTracker() }
         FicheJeu.appui(findViewById(R.id.bouton_suivre))
-        findViewById<View>(R.id.titre).setOnLongClickListener { AdminActivity.open(this); true }
+        titre.setOnLongClickListener { AdminActivity.open(this); true }
 
         // Barres du système : la nuit passe dessous
         val scene = findViewById<View>(R.id.scene)
@@ -135,6 +139,8 @@ class AccueilActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         nuit.actif = true
+        decollageLance = false
+        findViewById<View>(R.id.bouton_suivre).apply { if (!DecollageActivity.enCours) { alpha = 1f; scaleX = 1f; scaleY = 1f } }
         construireTuiles()
         horloge.removeCallbacks(tic)
         horloge.post(tic)
@@ -148,7 +154,7 @@ class AccueilActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
-        nuit.actif = false
+        if (!DecollageActivity.enCours) nuit.actif = false
         musique?.pause()
         horloge.removeCallbacks(tic)
         super.onPause()
@@ -161,84 +167,93 @@ class AccueilActivity : AppCompatActivity() {
 
     /* ---------- Compte à rebours et départ ---------- */
 
-    private fun construireCompte() {
-        listOf("JOURS", "H", "MIN", "S").forEachIndexed { i, etiquette ->
-            val case = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setBackgroundResource(R.drawable.ste_chip_compte)
-                minimumWidth = dp(64)
-                setPadding(dp(8), dp(6), dp(8), dp(5))
-                elevation = dp(4).toFloat()
-            }
-            val n = TextView(this).apply {
-                setTextColor(Color.WHITE); textSize = 28f
-                typeface = ResourcesCompat.getFont(this@AccueilActivity, R.font.lobster)
-                gravity = Gravity.CENTER; includeFontPadding = false
-            }
-            val e = TextView(this).apply {
-                text = etiquette; setTextColor(0xE6FFFFFF.toInt()); textSize = 9.5f
-                gravity = Gravity.CENTER; letterSpacing = .08f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-            }
-            case.addView(n); case.addView(e)
-            chiffres.add(n)
-            compte.addView(case, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) marginStart = dp(8) })
-        }
-    }
-
     private fun majEtat() {
+        if (DecollageActivity.enCours) return
         val maintenant = AdminClock.now()
         when (val etat = Tournee.etat(this, maintenant)) {
             is Tournee.Etat.Avant -> {
-                nuit.pereNoel = null
+                nuit.moment = LuneView.Moment.AVANT
+                nuit.phase = LuneView.phasePour(maintenant)
+                titre.text = "SantaTrackExplor"
+                phrase.visibility = View.GONE
                 direct.visibility = View.GONE
                 compte.visibility = View.VISIBLE
-                phrase.text = Textes.t("Le père Noël décolle dans")
-                val s = ((etat.depart - maintenant) / 1000).coerceAtLeast(0)
-                val v = longArrayOf(s / 86400, (s % 86400) / 3600, (s % 3600) / 60, s % 60)
-                for (i in 0 until 4) chiffres[i].text = String.format("%02d", v[i])
+                duo.visibility = View.VISIBLE
+                val restant = etat.depart - maintenant
+                val s = (restant / 1000).coerceAtLeast(0)
+                compte.afficher(s / 86400, (s % 86400) / 3600, (s % 3600) / 60, s % 60)
+                // 10 secondes avant le départ : la grande séquence en plein écran
+                if (restant in 1..10_600 && !decollageVu()) lancerDecollage(restant)
             }
             is Tournee.Etat.EnCours -> {
-                // le grand moment de l'année : rien sur le trajet ni les cadeaux, juste le bouton
-                nuit.pereNoel = null
+                // la nuit de Noël : rien sur le trajet ni les cadeaux, la pleine lune, le traîneau et le bouton
+                nuit.moment = LuneView.Moment.NUIT_DE_NOEL
+                titre.text = Textes.t("Le père Noël est parti !")
+                phrase.visibility = View.GONE
                 compte.visibility = View.GONE
-                phrase.text = Textes.t("Le père Noël est parti !")
+                duo.visibility = View.GONE
+                if (!decollageVu()) { lancerDecollage(0L); return }
                 if (direct.visibility != View.VISIBLE) {
                     direct.visibility = View.VISIBLE
-                    revelerBouton()
+                    val b = findViewById<View>(R.id.bouton_suivre)
+                    b.scaleX = 0.6f; b.scaleY = 0.6f; b.alpha = 0f
+                    b.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(450)
+                            .setInterpolator(android.view.animation.OvershootInterpolator(2f)).start()
                 }
             }
             Tournee.Etat.Apres -> {
-                nuit.pereNoel = null
+                nuit.moment = LuneView.Moment.APRES
+                titre.text = Textes.t("Joyeux Noël !")
+                phrase.visibility = View.VISIBLE
+                phrase.text = Textes.t("Le père Noël est rentré au pôle Nord.")
                 compte.visibility = View.GONE
                 direct.visibility = View.GONE
-                phrase.text = Textes.t("Joyeux Noël ! Le père Noël est rentré au pôle Nord.")
+                duo.visibility = View.VISIBLE
             }
         }
         // le jeu du jour change à minuit
         if (Catalogue.cle(Catalogue.jeuDuJour(maintenant)) != jourCle) construireTuiles()
     }
 
-    /** La première apparition de l'année est une explosion d'étoiles avec un « Ho ho ho ! » ; ensuite, en douceur. */
-    private fun revelerBouton() {
-        val b = findViewById<BoutonMagique>(R.id.bouton_suivre)
-        val annee = java.util.Calendar.getInstance().apply { timeInMillis = AdminClock.now() }.get(java.util.Calendar.YEAR)
-        val prefs = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE)
-        if (prefs.getInt("bouton_revele", 0) != annee) {
-            prefs.edit().putInt("bouton_revele", annee).apply()
-            b.post { b.reveler() }
-            try {
-                MediaPlayer().apply {
-                    assets.openFd("noel/st/v2026/audio/736_476ca7cb8a4c733bad6291f1d6b70692_FX_santaVoice_1.ogg").use {
-                        setDataSource(it.fileDescriptor, it.startOffset, it.length)
-                    }
-                    setOnCompletionListener { it.release() }
-                    prepare(); start()
+    private fun anneeTournee() = java.util.Calendar.getInstance().apply { timeInMillis = AdminClock.takeoffTime() }.get(java.util.Calendar.YEAR)
+    private fun decollageVu() = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE).getInt("decollage_vu", 0) == anneeTournee()
+
+    /** La séquence plein écran du décollage ; [avant] = millisecondes restant avant le départ (0 = déjà parti). */
+    private fun lancerDecollage(avant: Long) {
+        if (decollageLance) return
+        decollageLance = true
+        getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE).edit().putInt("decollage_vu", anneeTournee()).apply()
+        musique?.pause()
+        // derrière la séquence, l'accueil passe déjà en « nuit de Noël », bouton caché jusqu'au final
+        nuit.moment = LuneView.Moment.NUIT_DE_NOEL
+        titre.text = Textes.t("Le père Noël est parti !")
+        phrase.visibility = View.GONE; compte.visibility = View.GONE; duo.visibility = View.GONE
+        direct.visibility = View.VISIBLE
+        findViewById<View>(R.id.defilement).scrollTo(0, 0)
+        val b = findViewById<View>(R.id.bouton_suivre)
+        b.alpha = 0f
+        b.post {
+            val xy = IntArray(2); b.getLocationOnScreen(xy)
+            DecollageActivity.bouton = intArrayOf(xy[0] + b.width / 2, xy[1] + b.height / 2, (b.width * 0.94f).toInt(), (b.height * 0.62f).toInt())
+        }
+        DecollageActivity.surBouton = {
+            b.scaleX = 0.5f; b.scaleY = 0.5f; b.alpha = 1f
+            b.animate().scaleX(1f).scaleY(1f).setDuration(520).setInterpolator(android.view.animation.OvershootInterpolator(2.4f)).start()
+        }
+        startActivity(Intent(this, DecollageActivity::class.java).putExtra(DecollageActivity.EXTRA_AVANT, avant))
+        overridePendingTransition(android.R.anim.fade_in, 0)
+    }
+
+    private fun hoHoHo() {
+        try {
+            MediaPlayer().apply {
+                assets.openFd("noel/st/v2026/audio/736_476ca7cb8a4c733bad6291f1d6b70692_FX_santaVoice_1.ogg").use {
+                    setDataSource(it.fileDescriptor, it.startOffset, it.length)
                 }
-            } catch (e: Exception) { }
-        } else b.post { b.montrer() }
+                setOnCompletionListener { it.release() }
+                prepare(); start()
+            }
+        } catch (e: Exception) { }
     }
 
     private fun ouvrirTracker() {

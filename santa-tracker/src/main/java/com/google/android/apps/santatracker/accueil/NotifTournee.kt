@@ -18,6 +18,15 @@ class NotifTournee : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         Textes.init(context)
+        if (intent.action == ACTION_SPECTACLE) {
+            // 11 s avant le départ : si l'enfant est dans l'appli (un jeu, le calendrier…), on le ramène
+            // sur l'accueil pour le spectacle du décollage. Android l'ignore si l'appli n'est pas à l'écran.
+            try {
+                context.startActivity(Intent(context, AccueilActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            } catch (e: Exception) { }
+            return
+        }
         val decollage = intent.action == ACTION_DECOLLAGE
         canal(context)
         val ouvrir = PendingIntent.getActivity(context, if (decollage) 31 else 32,
@@ -43,6 +52,7 @@ class NotifTournee : BroadcastReceiver() {
         private const val CANAL = "tournee_24"
         private const val ACTION_DECOLLAGE = "fr.generationcineado.santatrackexplor.DECOLLAGE"
         private const val ACTION_FIN = "fr.generationcineado.santatrackexplor.FIN_TOURNEE"
+        private const val ACTION_SPECTACLE = "fr.generationcineado.santatrackexplor.SPECTACLE"
 
         private fun canal(c: Context) {
             if (Build.VERSION.SDK_INT >= 26) {
@@ -72,6 +82,7 @@ class NotifTournee : BroadcastReceiver() {
                     am.cancel(pi)
                     if (quand > maintenant) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quand, pi)
                 }
+                alarme(ACTION_SPECTACLE, decollage - 11_500, 40)
                 alarme(ACTION_DECOLLAGE, decollage, 41)
                 alarme(ACTION_FIN, fin, 42)
             } catch (e: Exception) {

@@ -319,4 +319,11 @@ UI = {
  "🎄 Le père Noël est rentré au pôle Nord": "🎄 Der Weihnachtsmann ist zurück am Nordpol",
  "🔊  Écouter l'histoire": "🔊  Geschichte anhören",
  "🛷 Le père Noël a décollé !": "🛷 Der Weihnachtsmann ist gestartet!",
+ "JOURS": "TAGE",
+ "HEURES": "STUNDEN",
+ "MIN": "MIN",
+ "SEC": "SEK",
+ "SUIVRE LE\nPÈRE NOËL": "DEM WEIHNACHTS-\nMANN FOLGEN",
+ "Joyeux Noël !": "Frohe Weihnachten!",
+ "Le père Noël est rentré au pôle Nord.": "Der Weihnachtsmann ist zurück am Nordpol.",
 }

@@ -144,7 +144,7 @@ class AdminActivity : Activity() {
         grille(k1, listOf(
                 Triple("Aujourd'hui\n(heure réelle)", BLEU, { AdminClock.clear(); redemarrer("Heure réelle rétablie") }),
                 Triple("Le 24, 1 h\navant le départ", VIOLET, { aller(AdminClock.takeoffTime() - 3600000L) }),
-                Triple("Décollage\n(bouton magique)", ROUGE, { revoirBouton(); aller(AdminClock.takeoffTime() - 5000L) }),
+                Triple("Décollage\n(le spectacle)", ROUGE, { revoirBouton(); aller(AdminClock.takeoffTime() - 20000L) }),
                 Triple("Pendant\nla tournée", ORANGE, { aller(AdminClock.takeoffTime() + AdminClock.TOUR_DURATION_MS / 2) }),
                 Triple("Fin de\nla tournée", VERT, { aller(AdminClock.landingTime() - 120000L) }),
                 Triple("Après Noël\n(À l'année prochaine)", BLEU, { aller(AdminClock.landingTime() + 3600000L) })))
@@ -171,7 +171,7 @@ class AdminActivity : Activity() {
             prefs.edit().putBoolean("test_tout_ouvert", on).apply(); Distant.testLocal = on
         }
         grille(k3, listOf(
-                Triple("Revoir l'apparition\ndu bouton du 24", ROUGE, { revoirBouton(); Toast.makeText(this, "Le bouton refera son apparition au décollage", Toast.LENGTH_SHORT).show() }),
+                Triple("Revoir le spectacle\ndu décollage", ROUGE, { revoirBouton(); Toast.makeText(this, "Le spectacle se rejouera à la prochaine ouverture du 24", Toast.LENGTH_SHORT).show() }),
                 Triple("Refermer les cases\ndéjà vues", VERT, { prefs.edit().remove("cases_vues").apply(); Toast.makeText(this, "Les cases brillent à nouveau", Toast.LENGTH_SHORT).show() }),
                 Triple("Effacer la lettre\net la liste", VIOLET, { getSharedPreferences("pole_nord", MODE_PRIVATE).edit().clear().apply(); Toast.makeText(this, "Lettre et liste effacées", Toast.LENGTH_SHORT).show() })))
 
@@ -205,7 +205,7 @@ class AdminActivity : Activity() {
         (it.background as? GradientDrawable)?.setColor(if (it.tag == vitesse) ROUGE else 0x40FFFFFF)
     }
 
-    private fun revoirBouton() = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE).edit().remove("bouton_revele").apply()
+    private fun revoirBouton() = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE).edit().remove("bouton_revele").remove("decollage_vu").apply()
 
     private fun jourDecembre(j: Int): Long {
         val cal = java.util.Calendar.getInstance(TimeZone.getTimeZone("Europe/Paris")).apply {
