@@ -219,6 +219,11 @@ class TrackerViewModel @Inject constructor(
         }
         val isTraveling = isSantaTraveling(destinationList)
         enVol = isTraveling
+        // SantaTrackExplor : le père Noël est déjà rentré au pôle Nord → la carte se ferme
+        if (!isTraveling && destinationIndex == destinationList.size - 1) {
+            _finishedTraveling.postValue(true)
+            return
+        }
         val previousDestination = destinationList[destinationIndex - 1]
         val currentDestination = destinationList[destinationIndex]
         val presentsAtDestination = previousDestination.presentsDelivered + Math.round(

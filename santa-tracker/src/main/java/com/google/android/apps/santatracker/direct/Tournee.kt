@@ -75,7 +75,8 @@ object Tournee {
         val premier = e.first()
         val dernier = e.last()
         if (t < premier.depart) return Etat.Avant(premier.depart + decalage)
-        if (t > dernier.arrivee + 30 * 60 * 1000L) return Etat.Apres
+        // SantaTrackExplor : dès l'arrivée au pôle Nord, la tournée est finie (plus de bouton ni de carte)
+        if (t >= dernier.arrivee) return Etat.Apres
 
         // Dernière étape atteinte
         var i = 0

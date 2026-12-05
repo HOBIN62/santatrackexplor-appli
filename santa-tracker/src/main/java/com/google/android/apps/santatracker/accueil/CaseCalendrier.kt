@@ -198,7 +198,7 @@ object CaseCalendrier {
             setTypeface(typeface, android.graphics.Typeface.BOLD); gravity = Gravity.CENTER; setPadding(dp(16), dp(8), dp(16), dp(10))
             if (!ouvert) alpha = 0.55f
             setOnClickListener {
-                if (ouvert) {
+                if (ouvert && com.google.android.apps.santatracker.direct.Tournee.etat(a) is com.google.android.apps.santatracker.direct.Tournee.Etat.EnCours) {
                     dlg.dismiss()
                     try { a.startActivity(Intent().setClassName(a, "com.google.android.apps.santatracker.tracker.ui.TrackerActivity")) } catch (e: Exception) { }
                 } else android.widget.Toast.makeText(a, Textes.t("Le suivi commence le 24 décembre au départ du père Noël."), android.widget.Toast.LENGTH_LONG).show()

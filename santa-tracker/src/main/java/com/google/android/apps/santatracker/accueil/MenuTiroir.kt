@@ -80,7 +80,7 @@ object MenuTiroir {
         }
         tiroir.addView(grandeCarte(a, "noel/st/v2026/img/menu-tracker.png", Textes.t("24 décembre").uppercase(),
                 Textes.t("Suivre le père Noël"), ferme = !ouverte, brille = ouverte, sous = sous) {
-            if (ouverte) { dlg.dismiss(); suivre() }
+            if (ouverte && Tournee.etat(a) is Tournee.Etat.EnCours) { dlg.dismiss(); suivre() }
             else android.widget.Toast.makeText(a, Textes.t("Le suivi commence le 24 décembre au départ du père Noël."), android.widget.Toast.LENGTH_LONG).show()
         }, LinearLayout.LayoutParams(-1, dp(118)).apply { bottomMargin = dp(18) })
 

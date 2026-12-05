@@ -163,7 +163,7 @@ class CalendrierActivity : AppCompatActivity() {
         }
         bloc.addView(TextView(this).apply { text = sous; textSize = 15f; setTextColor(0xFFFFE9A8.toInt()); gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) })
         bloc.setOnClickListener {
-            if (ouvert) try { startActivity(android.content.Intent().setClassName(this, "com.google.android.apps.santatracker.tracker.ui.TrackerActivity")) } catch (e: Exception) { }
+            if (ouvert && com.google.android.apps.santatracker.direct.Tournee.etat(this) is com.google.android.apps.santatracker.direct.Tournee.Etat.EnCours) try { startActivity(android.content.Intent().setClassName(this, "com.google.android.apps.santatracker.tracker.ui.TrackerActivity")) } catch (e: Exception) { }
             else CaseCalendrier.ouvrir24(this)
         }
         bloc.contentDescription = Textes.t("Suivre le père Noël")
