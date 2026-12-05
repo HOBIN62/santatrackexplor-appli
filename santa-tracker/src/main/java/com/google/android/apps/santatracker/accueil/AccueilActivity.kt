@@ -219,11 +219,8 @@ class AccueilActivity : AppCompatActivity() {
 
     /** Le bouton se pose au centre de la pleine lune (recalculé à chaque mise en page). */
     private fun placerBouton() {
-        val b = findViewById<View>(R.id.bouton_suivre)
-        val entete = findViewById<View>(R.id.entete)
-        if (b.height == 0 || nuit.height == 0) { direct.post { placerBouton() }; return }
-        val centre = entete.top + direct.top + b.top + b.height / 2f
-        direct.translationY = nuit.height * LuneView.CENTRE_NUIT - centre
+        if (direct.height == 0 || nuit.height == 0) { direct.post { if (direct.height > 0) placerBouton() }; return }
+        direct.translationY = nuit.height * LuneView.CENTRE_NUIT - direct.height / 2f
     }
 
     private fun anneeTournee() = java.util.Calendar.getInstance().apply { timeInMillis = AdminClock.takeoffTime() }.get(java.util.Calendar.YEAR)
