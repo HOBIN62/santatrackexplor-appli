@@ -167,7 +167,7 @@ object MenuTiroir {
         if (ferme) {
             cadre.addView(TextView(a).apply {
                 text = "🔒"; textSize = 20f; gravity = Gravity.CENTER
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFF5B731.toInt()) }
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF0B1D47.toInt()); setStroke(dp(3), 0xFFF5B731.toInt()) }
                 elevation = dp(4).toFloat()
             }, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.END or Gravity.CENTER_VERTICAL).apply { rightMargin = dp(16) })
         } else if (brille) {
