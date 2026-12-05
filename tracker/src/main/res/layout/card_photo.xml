@@ -26,11 +26,10 @@
     <ImageView
         android:id="@+id/photo_image"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/card_media_height"
-        android:layout_marginBottom="@dimen/santacamDashboardPadding"
-        android:layout_marginTop="@dimen/santacamDashboardPadding"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
         android:contentDescription="@string/photo"
-        android:scaleType="centerInside"/>
+        android:scaleType="fitCenter"/>
 
     <ImageView
         android:layout_width="wrap_content"
