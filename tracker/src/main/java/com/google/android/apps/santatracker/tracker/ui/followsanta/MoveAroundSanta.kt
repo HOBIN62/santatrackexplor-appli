@@ -124,15 +124,10 @@ internal class MoveAroundSanta(
 
     private fun updateHeading() {
 
-        // never exceed progress, could be called with off-timings.
-        val p = Math.min(
-                (System.currentTimeMillis() - animationStart).toFloat() / ANIMATION_DURATION.toFloat(), 1f)
-
-        var b = initialBearing + animationBearingChange * p
-        if (b < 0f) {
-            b += 360f
-        }
-        santaMarker.setCameraOrientation(b)
+        // SantaTrackExplor : l'orientation estimée ici pouvait être fausse (calcul de Google qui
+        // partait parfois dans le mauvais sens) et retournait le traîneau : il regardait vers le fil
+        // vert au lieu de lui tourner le dos. On prend maintenant l'orientation réelle de la carte.
+        santaMarker.setCameraOrientation(googleMap.cameraPosition.bearing)
     }
 
     private fun nextState() {
