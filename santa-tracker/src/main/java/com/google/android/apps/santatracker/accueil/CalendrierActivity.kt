@@ -44,7 +44,7 @@ class CalendrierActivity : AppCompatActivity() {
                 })
         val lobster = ResourcesCompat.getFont(this, R.font.lobster)
         val vues = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE).getStringSet("cases_vues", emptySet())!!
-        (1..24).chunked(3).forEach { rangee ->
+        (1..23).chunked(3).forEach { rangee ->
             val r = PageNuit.rangee(this, c)
             rangee.forEach { j ->
                 val jeu = Catalogue.selection.firstOrNull { Catalogue.jour(it) == j }
@@ -111,7 +111,68 @@ class CalendrierActivity : AppCompatActivity() {
                     if (r.childCount > 0) marginStart = PageNuit.dp(this@CalendrierActivity, 12)
                 })
             }
+            repeat(3 - rangee.size) { r.addView(android.view.View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = PageNuit.dp(this@CalendrierActivity, 12) }) }
         }
+        grandeCase24(c, maintenant)
+    }
+
+    /** Le grand final du calendrier : le père Noël dans son traîneau, sous cadenas jusqu'au décollage. */
+    private fun grandeCase24(c: LinearLayout, maintenant: Long) {
+        val dp = { v: Int -> PageNuit.dp(this, v) }
+        val etat = com.google.android.apps.santatracker.direct.Tournee.etat(this, maintenant)
+        val ouvert = etat is com.google.android.apps.santatracker.direct.Tournee.Etat.EnCours
+        val bloc = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(0, dp(18), 0, dp(10)) }
+        val scene = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
+        // halo doré derrière
+        scene.addView(android.view.View(this).apply {
+            background = GradientDrawable().apply {
+                gradientType = GradientDrawable.RADIAL_GRADIENT; gradientRadius = dp(150).toFloat()
+                colors = intArrayOf(if (ouvert) 0x88FFD86B.toInt() else 0x44FFE9A8, 0x00FFD86B)
+            }
+        }, FrameLayout.LayoutParams(dp(300), dp(300), Gravity.CENTER))
+        val image = android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.android_game_cards_track_santa_no_arrow); adjustViewBounds = true
+            elevation = dp(10).toFloat()
+            if (!ouvert) colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0.55f) })
+        }
+        scene.addView(image, FrameLayout.LayoutParams(dp(250), dp(222), Gravity.CENTER))
+        if (!ouvert) {
+            scene.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.locked); elevation = dp(14).toFloat() },
+                    FrameLayout.LayoutParams(dp(84), dp(84), Gravity.CENTER).apply { leftMargin = dp(150); topMargin = dp(100) })
+        }
+        scene.addView(TextView(this).apply {
+            text = "24"; typeface = ResourcesCompat.getFont(this@CalendrierActivity, R.font.lobster); textSize = 34f; setTextColor(Color.WHITE)
+            setShadowLayer(10f, 0f, 3f, 0x99000000.toInt()); elevation = dp(14).toFloat()
+        }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER).apply { rightMargin = dp(170); bottomMargin = dp(150) })
+        bloc.addView(scene, LinearLayout.LayoutParams(-1, dp(300)))
+        bloc.addView(TextView(this).apply {
+            text = Textes.t("Suivre le père Noël"); typeface = ResourcesCompat.getFont(this@CalendrierActivity, R.font.lobster)
+            textSize = 30f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setShadowLayer(16f, 0f, 0f, 0x99FFD86B.toInt())
+        })
+        val sous = when (etat) {
+            is com.google.android.apps.santatracker.direct.Tournee.Etat.Avant -> {
+                val s = ((etat.depart - maintenant) / 1000).coerceAtLeast(0)
+                "🔒 " + if (s < 86400) Textes.t("Le père Noël décolle dans {h} h {m} min", "h" to s / 3600, "m" to (s % 3600) / 60)
+                else Textes.t("Dans {j} j {h} h", "j" to s / 86400, "h" to (s % 86400) / 3600)
+            }
+            is com.google.android.apps.santatracker.direct.Tournee.Etat.EnCours -> Textes.t("C'est maintenant !")
+            else -> Textes.t("À l'année prochaine")
+        }
+        bloc.addView(TextView(this).apply { text = sous; textSize = 15f; setTextColor(0xFFFFE9A8.toInt()); gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) })
+        bloc.setOnClickListener {
+            if (ouvert) try { startActivity(android.content.Intent().setClassName(this, "com.google.android.apps.santatracker.tracker.ui.TrackerActivity")) } catch (e: Exception) { }
+            else CaseCalendrier.ouvrir24(this)
+        }
+        bloc.contentDescription = Textes.t("Suivre le père Noël")
+        FicheJeu.appui(bloc)
+        c.addView(bloc, LinearLayout.LayoutParams(-1, -2))
+        // il respire doucement ; le 24, il bat plus fort
+        image.animate().cancel()
+        val anim = android.animation.ObjectAnimator.ofPropertyValuesHolder(image,
+                android.animation.PropertyValuesHolder.ofFloat("scaleX", 1f, if (ouvert) 1.07f else 1.03f),
+                android.animation.PropertyValuesHolder.ofFloat("scaleY", 1f, if (ouvert) 1.07f else 1.03f))
+        anim.duration = if (ouvert) 700 else 1600; anim.repeatCount = android.animation.ValueAnimator.INFINITE
+        anim.repeatMode = android.animation.ValueAnimator.REVERSE; anim.start()
     }
 
     private fun icone(type: String) = when (type) {
