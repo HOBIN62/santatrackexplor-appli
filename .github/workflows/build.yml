@@ -161,6 +161,7 @@ jobs:
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             sleep 2
             adb shell screencap -p /sdcard/7-accueil-direct.png
+            adb shell input tap 97 160; sleep 2; adb shell screencap -p /sdcard/7c-menu24.png; adb shell input keyevent 4; sleep 1
             adb shell cmd statusbar expand-notifications || true
             sleep 4
             adb shell screencap -p /sdcard/8-notification.png
@@ -175,7 +176,7 @@ jobs:
             adb logcat -d -b crash || true
             echo "===== JOURNAL APPLI ====="
             adb logcat -d | grep -iE "santatracker|santatrackexplor|AndroidRuntime|STE-|chromium|Console" | grep -v "WindowManager\|nativeloader\|GraphicsEnv\|AiAiEcho\|SafetyLabel\|NetworkFactory\|ConnectivityService" | tail -150 || true
-            mkdir -p captures && for f in 0-ouverture 1-accueil 1b-menu 2-accueil-jeux 3-accueil-bas 2b-jeux 2c-calendrier 2d-polenord 2e-videos 2f-lettre 2g-case 4-course 5-atelier 6-quiz 7a-revelation 7b-decollage 7-accueil-direct 8-notification 9-carte 10-cartes; do adb pull /sdcard/$f.png captures/$f.png || true; done
+            mkdir -p captures && for f in 0-ouverture 1-accueil 1b-menu 2-accueil-jeux 3-accueil-bas 2b-jeux 2c-calendrier 2d-polenord 2e-videos 2f-lettre 2g-case 4-course 5-atelier 6-quiz 7a-revelation 7b-decollage 7-accueil-direct 7c-menu24 8-notification 9-carte 10-cartes; do adb pull /sdcard/$f.png captures/$f.png || true; done
 
       - name: Envoyer les captures dans la branche « captures »
         if: always()

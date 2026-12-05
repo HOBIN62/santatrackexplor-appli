@@ -326,4 +326,10 @@ UI = {
  "SUIVRE LE\nPÈRE NOËL": "SEGUI\nBABBO NATALE",
  "Joyeux Noël !": "Buon Natale!",
  "Le père Noël est rentré au pôle Nord.": "Babbo Natale è tornato al Polo Nord.",
+ "Fermer": "Chiudi",
+ "Le village": "Il villaggio",
+ "24 décembre": "24 dicembre",
+ "Dans {j} j {h} h": "Tra {j} g {h} h",
+ "C'est maintenant !": "È adesso!",
+ "À l'année prochaine": "All'anno prossimo",
 }

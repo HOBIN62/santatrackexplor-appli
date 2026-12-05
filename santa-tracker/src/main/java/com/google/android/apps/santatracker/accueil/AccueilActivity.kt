@@ -398,16 +398,17 @@ class AccueilActivity : AppCompatActivity() {
     /* ---------- Divers ---------- */
 
     private fun menu(@Suppress("UNUSED_PARAMETER") ancre: View) {
-        MenuNuit.ouvrir(this, versionNom(), listOf(
-                MenuNuit.Choix("🔔", 0xFFE53950.toInt(), Textes.t("Suivi sur l'écran de verrouillage"),
-                        Textes.t("Voir le père Noël sans ouvrir l'appli")) { SuiviDirectService.demarrer(this) },
-                MenuNuit.Choix("✨", 0xFF2E9E5A.toInt(), Textes.t("Rechercher une mise à jour"),
-                        Textes.t("Avoir la toute dernière version")) { MiseAJour.verifierMaintenant(this) },
-                MenuNuit.Choix("🏡", 0xFF2F7BFF.toInt(), Textes.t("Ancien village (2018)"),
-                        "Le Santa Tracker d'avant") { startActivity(Intent(this, StartupActivity::class.java)) },
-                MenuNuit.Choix("🔐", 0xFF8C3DD6.toInt(), Textes.t("Espace admin"),
-                        Textes.t("Réservé aux grands")) { AdminActivity.open(this) }
-        ))
+        MenuTiroir.ouvrir(this, versionNom(), { ouvrirTracker() },
+                listOf(
+                        MenuTiroir.Lien("🎮", Textes.t("Jeux")) { startActivity(Intent(this, JeuxActivity::class.java)) },
+                        MenuTiroir.Lien("📅", Textes.t("Calendrier")) { startActivity(Intent(this, CalendrierActivity::class.java)) },
+                        MenuTiroir.Lien("✉️", Textes.t("Pôle Nord")) { startActivity(Intent(this, PoleNordActivity::class.java)) },
+                        MenuTiroir.Lien("🎬", Textes.t("Vidéos")) { startActivity(Intent(this, VideosActivity::class.java)) }),
+                listOf(
+                        MenuTiroir.Lien("🔔", Textes.t("Suivi sur l'écran de verrouillage")) { SuiviDirectService.demarrer(this) },
+                        MenuTiroir.Lien("✨", Textes.t("Rechercher une mise à jour")) { MiseAJour.verifierMaintenant(this) },
+                        MenuTiroir.Lien("🏡", Textes.t("Ancien village (2018)")) { startActivity(Intent(this, StartupActivity::class.java)) },
+                        MenuTiroir.Lien("🔐", Textes.t("Espace admin")) { AdminActivity.open(this) }))
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()

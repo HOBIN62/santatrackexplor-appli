@@ -326,4 +326,10 @@ UI = {
  "SUIVRE LE\nPÈRE NOËL": "DEM WEIHNACHTS-\nMANN FOLGEN",
  "Joyeux Noël !": "Frohe Weihnachten!",
  "Le père Noël est rentré au pôle Nord.": "Der Weihnachtsmann ist zurück am Nordpol.",
+ "Fermer": "Schließen",
+ "Le village": "Das Dorf",
+ "24 décembre": "24. Dezember",
+ "Dans {j} j {h} h": "In {j} T {h} Std",
+ "C'est maintenant !": "Jetzt geht's los!",
+ "À l'année prochaine": "Bis nächstes Jahr",
 }
