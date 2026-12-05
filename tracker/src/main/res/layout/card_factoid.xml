@@ -27,7 +27,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="top|end"
         android:contentDescription="@null"
-        android:src="@drawable/avatar_natgeo"/>
+        android:src="@drawable/avatar_santa"/>
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -45,7 +45,6 @@
             android:layout_marginRight="@dimen/santacamFactoidExtraAvatar"
             android:text="@string/did_you_know"
             android:textAppearance="@style/TextAppearance.Tracker.Card.Label"
-            android:textColor="@color/santacamDashboardText"
             tools:ignore="RtlHardcoded"/>
 
         <TextView
@@ -56,6 +55,7 @@
             android:layout_marginRight="@dimen/santacamFactoidExtraAvatar"
             android:layout_marginTop="@dimen/santacamFactoidTextMargin"
             android:text="@string/did_you_know_attribution"
+            android:visibility="gone"
             android:textAppearance="@style/TextAppearance.Tracker.Card.Label"
             android:textColor="#89FFFFFF"
             tools:ignore="RtlHardcoded"/>

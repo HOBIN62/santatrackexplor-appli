@@ -47,8 +47,9 @@
         <item name="android:singleLine">true</item>
     </style>
 
+    <!-- SantaTrackExplor : chiffres en blanc (le vert pâle de Google était illisible sur le vert) -->
     <style name="TextAppearance.Tracker.Card.Featured" parent="TextAppearance.Tracker.Card.Text">
-        <item name="android:textColor">@color/santacamDashboardText</item>
+        <item name="android:textColor">@color/card_text</item>
     </style>
 
     <style name="TextAppearance.Tracker.Card.Body" parent="TextAppearance.AppCompat.Medium">

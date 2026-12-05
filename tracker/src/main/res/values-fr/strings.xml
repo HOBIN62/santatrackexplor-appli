@@ -46,7 +46,7 @@
   <string name="wikipedia">Wikipédia</string>
   <string name="arrival">ARRIVÉE</string>
   <string name="weather">MÉTÉO</string>
-  <string name="weather_format">%1$s °C/%2$s °F</string>
+  <string name="weather_format" formatted="true">%1$s °C<!-- %2$s --></string>
   <string name="did_you_know_attribution">Informations culturelles sur le monde, fournies par National Geographic Bee</string>
   <string name="photo">Photo</string>
   <string name="photos">Photos</string>
