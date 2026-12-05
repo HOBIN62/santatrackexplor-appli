@@ -195,6 +195,7 @@ class AccueilActivity : AppCompatActivity() {
                 if (!decollageVu()) { lancerDecollage(0L); return }
                 if (direct.visibility != View.VISIBLE) {
                     direct.visibility = View.VISIBLE
+                    placerBouton()
                     val b = findViewById<View>(R.id.bouton_suivre)
                     b.scaleX = 0.6f; b.scaleY = 0.6f; b.alpha = 0f
                     b.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(450)
@@ -215,6 +216,18 @@ class AccueilActivity : AppCompatActivity() {
         if (Catalogue.cle(Catalogue.jeuDuJour(maintenant)) != jourCle) construireTuiles()
     }
 
+    /** Le bouton se pose au centre de la pleine lune. */
+    private fun placerBouton() {
+        direct.post {
+            val b = findViewById<View>(R.id.bouton_suivre)
+            val lune = IntArray(2); nuit.getLocationInWindow(lune)
+            val bt = IntArray(2); b.getLocationInWindow(bt)
+            val cible = lune[1] + nuit.height * LuneView.CENTRE_NUIT
+            val actuel = bt[1] - direct.translationY + b.height / 2f
+            direct.translationY = cible - actuel
+        }
+    }
+
     private fun anneeTournee() = java.util.Calendar.getInstance().apply { timeInMillis = AdminClock.takeoffTime() }.get(java.util.Calendar.YEAR)
     private fun decollageVu() = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE).getInt("decollage_vu", 0) == anneeTournee()
 
@@ -229,13 +242,14 @@ class AccueilActivity : AppCompatActivity() {
         titre.text = Textes.t("Le père Noël est parti !")
         phrase.visibility = View.GONE; compte.visibility = View.GONE; duo.visibility = View.GONE
         direct.visibility = View.VISIBLE
+        placerBouton()
         findViewById<View>(R.id.defilement).scrollTo(0, 0)
         val b = findViewById<View>(R.id.bouton_suivre)
         b.alpha = 0f
-        b.post {
+        b.postDelayed({
             val xy = IntArray(2); b.getLocationOnScreen(xy)
             DecollageActivity.bouton = intArrayOf(xy[0] + b.width / 2, xy[1] + b.height / 2, (b.width * 0.94f).toInt(), (b.height * 0.62f).toInt())
-        }
+        }, 120)
         DecollageActivity.surBouton = {
             b.scaleX = 0.5f; b.scaleY = 0.5f; b.alpha = 1f
             b.animate().scaleX(1f).scaleY(1f).setDuration(520).setInterpolator(android.view.animation.OvershootInterpolator(2.4f)).start()

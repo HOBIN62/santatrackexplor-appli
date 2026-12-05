@@ -123,7 +123,7 @@ class LuneView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         // lune
         val rL = if (nuit) w * 0.32f else w * 0.225f
         val cxL = (if (nuit) w * 0.5f else w * 0.61f) + inclX * 6 * d
-        val cyL = (if (nuit) h * 0.35f else h * 0.42f) + inclY * 4 * d
+        val cyL = (if (nuit) h * CENTRE_NUIT else h * 0.42f) + inclY * 4 * d
         dessinerLune(c, cxL, cyL, rL, if (nuit) 1f else phase)
 
         // voiles de nuages qui glissent devant la lune
@@ -142,7 +142,7 @@ class LuneView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             if (u <= 1f) {
                 val lw = w * 0.72f; val lh = lw * tr.height / tr.width
                 val x = w + lw * 0.1f - u * (w + lw * 1.2f)
-                val y = cyL - lh * 0.2f - u * rL * 0.25f
+                val y = cyL - rL * 0.95f - u * rL * 0.2f
                 m.reset(); m.postScale(-lw / tr.width, lh / tr.height); m.postTranslate(x + lw, y)
                 m.postRotate(-5f, x + lw / 2, y + lh / 2)
                 c.drawBitmap(tr, m, silhouette)
@@ -237,6 +237,8 @@ class LuneView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     }
 
     companion object {
+        /** Hauteur du centre de la pleine lune (part de la hauteur de la scène). */
+        const val CENTRE_NUIT = 0.40f
         /** La phase de la lune pour une date : un fin croissant le 1er décembre, presque pleine le 24. */
         fun phasePour(maintenant: Long): Float {
             val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Europe/Paris")).apply { timeInMillis = maintenant }
