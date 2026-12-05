@@ -18,6 +18,7 @@ package com.google.android.apps.santatracker.tracker.viewmodel
 
 import android.annotation.SuppressLint
 import android.app.Application
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -25,6 +26,8 @@ import com.google.android.apps.santatracker.config.Config
 import com.google.android.apps.santatracker.data.FeatureState
 import com.google.android.apps.santatracker.data.featureState
 import com.google.android.apps.santatracker.tracker.R
+import com.google.android.apps.santatracker.tracker.api.LocaleMapper
+import com.google.android.apps.santatracker.tracker.util.Utils
 import com.google.android.apps.santatracker.tracker.repository.SantaDataRepository
 import com.google.android.apps.santatracker.tracker.time.Clock
 import com.google.android.apps.santatracker.tracker.ui.PresentCounter
@@ -57,7 +60,8 @@ class TrackerViewModel @Inject constructor(
          */
         private const val FACTOR_PRESENTS_TRAVELING: Double = 0.3
 
-        private val PRESENTS_FORMAT = NumberFormat.getNumberInstance(Locale.US)
+        // SantaTrackExplor : nombres au format du téléphone (4 493 907 495 en français)
+        private val PRESENTS_FORMAT: NumberFormat get() = NumberFormat.getNumberInstance(Locale.getDefault())
 
         private const val COUNTDOWN_HMS = "%d:%02d:%02d"
         private const val COUNTDOWN_MS = "%02d:%02d"
@@ -76,6 +80,12 @@ class TrackerViewModel @Inject constructor(
     private val locationLabelNext: String
 
     private var presentCounter: PresentCounter = PresentCounter(0, 0, 0, 0)
+
+    /** SantaTrackExplor : état « en vol » tenu ici (postValue est asynchrone). */
+    @Volatile private var enVol = false
+
+    /** SantaTrackExplor : copie locale du fil de cartes (plusieurs ajouts possibles par seconde). */
+    private var cartes = mutableListOf<TrackerCard>()
 
     /**
      * List of all the destinations Santa visited or will visit.
@@ -166,6 +176,15 @@ class TrackerViewModel @Inject constructor(
         locationLabelNext = resources.getString(R.string.next_destination)
 
         executor.execute {
+            // SantaTrackExplor : charge l'itinéraire de l'appli s'il n'est pas encore dans la base
+            // (avant, seul l'ancien village 2018 le faisait : sur une appli neuve, le suivi était vide).
+            try {
+                val langue = LocaleMapper().toServerLanguage(
+                        Utils.extractLocale(LocaleListCompat.getAdjustedDefault().toLanguageTags()))
+                repository.ensureReady(langue)
+            } catch (e: Exception) {
+                SantaLog.w(TAG, "Chargement de l'itinéraire impossible", e)
+            }
             destinations = repository.loadDestinations() ?: return@execute
             streamEntries = repository.loadStreamEntries() ?: return@execute
             startSanta()
@@ -199,6 +218,7 @@ class TrackerViewModel @Inject constructor(
             return
         }
         val isTraveling = isSantaTraveling(destinationList)
+        enVol = isTraveling
         val previousDestination = destinationList[destinationIndex - 1]
         val currentDestination = destinationList[destinationIndex]
         val presentsAtDestination = previousDestination.presentsDelivered + Math.round(
@@ -210,11 +230,8 @@ class TrackerViewModel @Inject constructor(
                     previousDestination.departure,
                     currentDestination.arrival)
         } else {
-            val delivered = previousDestination.presentsDelivered +
-                    (currentDestination.presentsDelivered - previousDestination.presentsDelivered) *
-                            ((clock.nowMillis() - currentDestination.arrival) /
-                                    (currentDestination.departure - currentDestination.arrival))
-            PresentCounter(delivered,
+            // SantaTrackExplor : à l'arrivée, le compteur vaut déjà la part distribuée en vol
+            PresentCounter(presentsAtDestination,
                     currentDestination.presentsDelivered,
                     currentDestination.arrival,
                     currentDestination.departure)
@@ -242,22 +259,32 @@ class TrackerViewModel @Inject constructor(
 
     @SuppressLint("VisibleForTests")
     fun updateSantaState(destinationList: List<Destination>, streamEntryList: List<StreamEntry>) {
-        val currentDestination = destinationList[destinationIndex]
-        val nextDestination = if (destinationIndex < destinationList.size - 1)
-            destinationList[destinationIndex + 1] else null
-        val travelingNow = _santaState.value?.isTraveling == true
+        if (destinationList.isEmpty() || destinationIndex >= destinationList.size) return
         val now = clock.nowMillis()
-        updateCountdown(currentDestination, now)
-        _presentsDelivered.postValue(PRESENTS_FORMAT.format(
-                presentCounter.getDeliveredPresents(now)))
-        if (shouldVisit(currentDestination, travelingNow)) {
-            visit(currentDestination, destinationList)
-        } else if (shouldDepart(currentDestination, travelingNow)) {
-            depart(currentDestination, nextDestination, destinationList)
-            if (nextDestination != null) {
-                addToStream(nextDestination)
+        // SantaTrackExplor : rattrape plusieurs escales d'un coup si l'horloge est accélérée (aperçu admin)
+        var tours = 0
+        while (tours++ < 400 && destinationIndex < destinationList.size) {
+            val currentDestination = destinationList[destinationIndex]
+            val nextDestination = if (destinationIndex < destinationList.size - 1)
+                destinationList[destinationIndex + 1] else null
+            if (shouldVisit(currentDestination, enVol)) {
+                visit(currentDestination, destinationList)
+                if (destinationIndex == destinationList.size - 1) break
+            } else if (shouldDepart(currentDestination, enVol)) {
+                val avant = destinationIndex
+                depart(currentDestination, nextDestination, destinationList)
+                if (nextDestination != null) {
+                    addToStream(nextDestination)
+                }
+                if (destinationIndex == avant) break
+            } else {
+                break
             }
         }
+        if (destinationIndex >= destinationList.size) return
+        updateCountdown(destinationList[destinationIndex], now)
+        _presentsDelivered.postValue(PRESENTS_FORMAT.format(
+                presentCounter.getDeliveredPresents(now)))
         updateStream(streamEntryList, now)
     }
 
@@ -275,10 +302,8 @@ class TrackerViewModel @Inject constructor(
         SantaLog.d(TAG, "Santa visited " + destination.city)
         _locationLabel.postValue(locationLabelCurrent)
         _location.postValue(destination.city)
-        _santaState.value?.apply {
-            isTraveling = false
-        }
-        _santaState.postValue(_santaState.value)
+        enVol = false
+        _santaState.postValue(SantaState(false, destination, destinationList.take(destinationIndex)))
     }
 
     private fun depart(
@@ -299,6 +324,7 @@ class TrackerViewModel @Inject constructor(
                 current.departure,
                 next.arrival)
         destinationIndex++
+        enVol = true
 
         _locationLabel.postValue(locationLabelNext)
         _location.postValue(next.city)
@@ -348,7 +374,8 @@ class TrackerViewModel @Inject constructor(
         cardLists.forEach { list.addAll(it) }
         list.sortBy { it.value }
         list.reverse()
-        _stream.postValue(list)
+        cartes = list
+        _stream.postValue(list.toList())
     }
 
     @SuppressLint("VisibleForTests")
@@ -365,11 +392,8 @@ class TrackerViewModel @Inject constructor(
     }
 
     private fun addToStream(card: TrackerCard) {
-        _stream.value?.let { trackerCards ->
-            _stream.postValue(trackerCards.toMutableList().apply {
-                add(0, card)
-            })
-        }
+        cartes.add(0, card)
+        _stream.postValue(cartes.toList())
     }
 
     @SuppressLint("VisibleForTests")

@@ -173,11 +173,24 @@ jobs:
             adb shell screencap -p /sdcard/9-carte.png
             sh -c 'S=$(adb shell wm size | grep -o "[0-9]*x[0-9]*" | tail -1); W=${S%x*}; H=${S#*x}; adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*15/100)) 600; sleep 2; adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*15/100)) 600; sleep 2; adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*15/100)) 600; sleep 4'
             adb shell screencap -p /sdcard/10-cartes.png
+            adb shell input keyevent 4; sleep 1
+            adb shell am force-stop fr.generationcineado.santatrackexplor
+            adb shell date 122421302026.00 || true
+            adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.tracker.ui.TrackerActivity || true
+            sleep 30; adb shell screencap -p /sdcard/11-vol-a.png
+            sleep 15; adb shell screencap -p /sdcard/11-vol-b.png
+            adb shell input keyevent 3; sleep 3
+            adb shell am start -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.tracker.ui.TrackerActivity || true
+            sleep 8; adb shell screencap -p /sdcard/11-vol-retour.png
+            adb shell am force-stop fr.generationcineado.santatrackexplor
+            adb shell date 122505302026.00 || true
+            adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.tracker.ui.TrackerActivity || true
+            sleep 30; adb shell screencap -p /sdcard/12-vol-c.png
             echo "===== PLANTAGES ====="
             adb logcat -d -b crash || true
             echo "===== JOURNAL APPLI ====="
             adb logcat -d | grep -iE "santatracker|santatrackexplor|AndroidRuntime|STE-|chromium|Console" | grep -v "WindowManager\|nativeloader\|GraphicsEnv\|AiAiEcho\|SafetyLabel\|NetworkFactory\|ConnectivityService" | tail -150 || true
-            mkdir -p captures && for f in 0-ouverture 1-accueil 1b-menu 2-accueil-jeux 3-accueil-bas 2b-jeux 2c-calendrier 2h-cal-bas 2d-polenord 2e-videos 2f-lettre 2g-case 4-course 5-atelier 6-quiz 7a-revelation 7b-decollage 7-accueil-direct 7c-menu24 7d-cal24 7e-cartes 7f-carte 7g-carte-dos 8-notification 9-carte 10-cartes; do adb pull /sdcard/$f.png captures/$f.png || true; done
+            mkdir -p captures && for f in 0-ouverture 1-accueil 1b-menu 2-accueil-jeux 3-accueil-bas 2b-jeux 2c-calendrier 2h-cal-bas 2d-polenord 2e-videos 2f-lettre 2g-case 4-course 5-atelier 6-quiz 7a-revelation 7b-decollage 7-accueil-direct 7c-menu24 7d-cal24 7e-cartes 7f-carte 7g-carte-dos 8-notification 9-carte 10-cartes 11-vol-a 11-vol-b 11-vol-retour 12-vol-c; do adb pull /sdcard/$f.png captures/$f.png || true; done
 
       - name: Envoyer les captures dans la branche « captures »
         if: always()

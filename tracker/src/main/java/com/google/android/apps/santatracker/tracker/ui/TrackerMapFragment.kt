@@ -232,6 +232,8 @@ class TrackerMapFragment : SupportMapFragment(), SantaMarker.SantaMarkerInterfac
                 isZoomControlsEnabled = false
             }
             setupMap(it)
+            // SantaTrackExplor : la carte a été vidée en pause (map.clear) : on remet toutes les épingles
+            visitedDestinations = null
             viewModel.santaState.value?.let(this::adjustSantaState)
         }
     }
@@ -289,6 +291,10 @@ class TrackerMapFragment : SupportMapFragment(), SantaMarker.SantaMarkerInterfac
             }
         }
         map.setOnMarkerClickListener(markerClickListener)
+        // SantaTrackExplor : le traîneau suit l'orientation de la carte, même quand on la fait pivoter
+        map.setOnCameraMoveListener {
+            santaMarker?.setCameraOrientation(map.cameraPosition.bearing)
+        }
         val activity = activity ?: return
         infoWindowAdapter = DestinationInfoWindowAdapter(activity.layoutInflater)
         map.setInfoWindowAdapter(infoWindowAdapter)

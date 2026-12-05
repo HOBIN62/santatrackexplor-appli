@@ -165,9 +165,13 @@ class SantaMarker internal constructor(
             pos?.let {
                 movementMarkers[i]?.position = pos
             }
-            movementMarkers[i]?.isVisible = true
             movementMarkers[movingMarker]?.isVisible = false
             movingMarker = i
+        }
+        // SantaTrackExplor : toujours réafficher (avant, le traîneau restait caché si deux trajets
+        // de suite avaient la même direction)
+        if (movementMarkers[i]?.isVisible == false) {
+            movementMarkers[i]?.isVisible = true
         }
     }
 
@@ -230,6 +234,8 @@ class SantaMarker internal constructor(
     ) {
         isVisiting = false
 
+        // SantaTrackExplor : direction calculée tout de suite (pas d'image « nord » au départ)
+        heading = (SphericalUtil.computeHeading(originLocation, destinationLocation) + 360.0) % 360.0
         setMovingIcon()
         // create new animation runnable and post to handler
         val thread = SantaMarkerMovementThread(this, departure, arrival,
@@ -562,10 +568,25 @@ class SantaMarker internal constructor(
         internal inner class MovementRunnable : Runnable {
 
             var position: LatLng? = null
+            private var dernierCap = 0L
 
             override fun run() {
                 val marker = santaMarkerRef.get() ?: return
                 marker.setMovingPosition(position)
+
+                // SantaTrackExplor : sur une route courbe (grands trajets), la direction change en
+                // chemin : on la recalcule toutes les ~0,5 s, sauf tout près de l'arrivée.
+                val ici = position
+                val maintenant = SystemClock.uptimeMillis()
+                if (ici != null && maintenant - dernierCap > 500 &&
+                        SphericalUtil.computeDistanceBetween(ici, destination) > 20000) {
+                    dernierCap = maintenant
+                    val cap = (SphericalUtil.computeHeading(ici, destination) + 360.0) % 360.0
+                    if (Math.abs(((cap - marker.heading + 540.0) % 360.0) - 180.0) > 2.0) {
+                        marker.heading = cap
+                        marker.setMovingIcon()
+                    }
+                }
 
                 val positionLocal = position
                 // update path if it is enabled
