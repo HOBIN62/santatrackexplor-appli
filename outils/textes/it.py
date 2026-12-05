@@ -332,4 +332,5 @@ UI = {
  "Dans {j} j {h} h": "Tra {j} g {h} h",
  "C'est maintenant !": "È adesso!",
  "À l'année prochaine": "All'anno prossimo",
+ "Le père Noël décolle dans {h} h {m} min": "Babbo Natale decolla tra {h} h {m} min",
 }

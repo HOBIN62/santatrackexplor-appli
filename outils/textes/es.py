@@ -332,4 +332,5 @@ UI = {
  "Dans {j} j {h} h": "Dentro de {j} d {h} h",
  "C'est maintenant !": "¡Es ahora!",
  "À l'année prochaine": "Hasta el año que viene",
+ "Le père Noël décolle dans {h} h {m} min": "Papá Noel despega en {h} h {m} min",
 }

@@ -60,7 +60,19 @@ class CalendrierActivity : AppCompatActivity() {
                     clipToOutline = true
                     elevation = if (ouverte) PageNuit.dp(this@CalendrierActivity, 6).toFloat() else 0f
                 }
-                if (ouverte && jeu != null) {
+                if (j == 24) {
+                    // la case du 24 : la pleine lune et le traîneau
+                    val dpx = { v: Int -> PageNuit.dp(this, v) }
+                    (case.background as GradientDrawable).setColor(0xFF0B1D47.toInt())
+                    case.addView(android.view.View(this).apply {
+                        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (ouverte) 0xFFF4ECC4.toInt() else 0x55F4ECC4) }
+                    }, FrameLayout.LayoutParams(dpx(70), dpx(70), Gravity.CENTER).apply { topMargin = dpx(6) })
+                    case.addView(android.widget.ImageView(this).apply {
+                        setImageResource(R.drawable.g_traineau_rennes); scaleX = -1f
+                        setColorFilter(0xFF081230.toInt(), android.graphics.PorterDuff.Mode.SRC_IN)
+                        alpha = if (ouverte) 1f else .5f
+                    }, FrameLayout.LayoutParams(-1, dpx(30), Gravity.CENTER).apply { leftMargin = dpx(6); rightMargin = dpx(6); topMargin = dpx(2) })
+                } else if (ouverte && jeu != null) {
                     val a = LottieAnimationView(this)
                     val img = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
                     case.addView(a, FrameLayout.LayoutParams(-1, -1))
@@ -79,7 +91,7 @@ class CalendrierActivity : AppCompatActivity() {
                     setPadding(PageNuit.dp(this@CalendrierActivity, 10), PageNuit.dp(this@CalendrierActivity, 4), 0, 0)
                     alpha = if (ouverte) 1f else .75f
                 }, FrameLayout.LayoutParams(-1, -1))
-                if (ouverte && jeu != null && type.isNotEmpty()) {
+                if (ouverte && jeu != null && type.isNotEmpty() && j != 24) {
                     case.addView(TextView(this).apply { text = icone(type); textSize = 18f },
                             FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply {
                                 rightMargin = PageNuit.dp(this@CalendrierActivity, 6); bottomMargin = PageNuit.dp(this@CalendrierActivity, 4)
@@ -91,7 +103,7 @@ class CalendrierActivity : AppCompatActivity() {
                     else {
                         val p = getSharedPreferences("santatrackexplor_accueil", MODE_PRIVATE)
                         p.edit().putStringSet("cases_vues", HashSet(p.getStringSet("cases_vues", emptySet())!!).apply { add(j.toString()) }).apply()
-                        CaseCalendrier.ouvrir(this, j, jeu)
+                        if (j == 24) CaseCalendrier.ouvrir24(this) else CaseCalendrier.ouvrir(this, j, jeu)
                     }
                 }
                 FicheJeu.appui(case)

@@ -332,4 +332,5 @@ UI = {
  "Dans {j} j {h} h": "In {j} d {h} h",
  "C'est maintenant !": "It's happening now!",
  "À l'année prochaine": "See you next year",
+ "Le père Noël décolle dans {h} h {m} min": "Santa takes off in {h} h {m} min",
 }

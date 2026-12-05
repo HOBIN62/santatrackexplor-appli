@@ -151,4 +151,86 @@ object CaseCalendrier {
                 .setInterpolator(android.view.animation.OvershootInterpolator(1.6f)).start()
         dlg.show()
     }
+
+    /** La case du 24 : la pleine lune, le traîneau, et le bouton « Suivre le père Noël ». */
+    fun ouvrir24(a: Activity) {
+        fun dp(v: Int) = PN.dp(a, v)
+        val dlg = Dialog(a)
+        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val maintenant = com.google.android.apps.santatracker.util.AdminClock.now()
+        val etat = com.google.android.apps.santatracker.direct.Tournee.etat(a, maintenant)
+        val carte = FrameLayout(a).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xFF040A1D.toInt(), 0xFF0B1D47.toInt(), 0xFF24508F.toInt()))
+                    .apply { cornerRadius = dp(28).toFloat() }
+            clipToOutline = true
+        }
+        // étoiles
+        val r = java.util.Random(4)
+        repeat(40) {
+            val tt = dp(2 + r.nextInt(2))
+            carte.addView(View(a).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) }; alpha = 0.3f + r.nextFloat() * 0.7f },
+                    FrameLayout.LayoutParams(tt, tt).apply { leftMargin = r.nextInt(dp(320)); topMargin = r.nextInt(dp(300)) })
+        }
+        carte.addView(TextView(a).apply {
+            text = Textes.t("{j} décembre", "j" to 24); typeface = PN.lobster(a); textSize = 26f; setTextColor(0xFFF3EAD0.toInt()); gravity = Gravity.CENTER
+        }, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = dp(18) })
+        val lune = View(a).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFFFFFBE6.toInt(), 0xFFF4ECC4.toInt(), 0xFFDDCF95.toInt())).apply { shape = GradientDrawable.OVAL }
+        }
+        carte.addView(lune, FrameLayout.LayoutParams(dp(210), dp(210), Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = dp(70) })
+        val traineau = ImageView(a).apply {
+            setImageResource(com.google.android.apps.santatracker.R.drawable.g_traineau_rennes); scaleX = -1f
+            setColorFilter(0xFF081230.toInt(), android.graphics.PorterDuff.Mode.SRC_IN)
+        }
+        carte.addView(traineau, FrameLayout.LayoutParams(dp(250), dp(58), Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = dp(80) })
+        // le traîneau traverse la lune en boucle
+        traineau.translationX = dp(300).toFloat()
+        traineau.animate().translationX(-dp(300).toFloat()).setDuration(5200).setInterpolator(android.view.animation.LinearInterpolator())
+                .withEndAction(object : Runnable { override fun run() {
+                    if (!dlg.isShowing) return
+                    traineau.translationX = dp(300).toFloat()
+                    traineau.animate().translationX(-dp(300).toFloat()).setDuration(5200).withEndAction(this).start()
+                } }).start()
+        val ouvert = etat is com.google.android.apps.santatracker.direct.Tournee.Etat.EnCours
+        val bouton = TextView(a).apply {
+            setBackgroundResource(com.google.android.apps.santatracker.R.drawable.ste_ruban_2019)
+            text = Textes.t("SUIVRE LE\nPÈRE NOËL"); setTextColor(Color.WHITE); textSize = 16f
+            setTypeface(typeface, android.graphics.Typeface.BOLD); gravity = Gravity.CENTER; setPadding(dp(16), dp(8), dp(16), dp(10))
+            if (!ouvert) alpha = 0.55f
+            setOnClickListener {
+                if (ouvert) {
+                    dlg.dismiss()
+                    try { a.startActivity(Intent().setClassName(a, "com.google.android.apps.santatracker.tracker.ui.TrackerActivity")) } catch (e: Exception) { }
+                } else android.widget.Toast.makeText(a, Textes.t("Le suivi commence le 24 décembre au départ du père Noël."), android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+        FicheJeu.appui(bouton)
+        carte.addView(bouton, FrameLayout.LayoutParams(dp(196), dp(90), Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = dp(130) })
+        val sous = when (etat) {
+            is com.google.android.apps.santatracker.direct.Tournee.Etat.Avant -> {
+                val s = ((etat.depart - maintenant) / 1000).coerceAtLeast(0)
+                "🔒 " + if (s < 86400) Textes.t("Le père Noël décolle dans {h} h {m} min", "h" to s / 3600, "m" to (s % 3600) / 60)
+                else Textes.t("Dans {j} j {h} h", "j" to s / 86400, "h" to (s % 86400) / 3600)
+            }
+            is com.google.android.apps.santatracker.direct.Tournee.Etat.EnCours -> Textes.t("✨ Une seule nuit par an ✨")
+            else -> Textes.t("À l'année prochaine")
+        }
+        carte.addView(TextView(a).apply { text = sous; textSize = 15f; setTextColor(0xFFFFE9A8.toInt()); gravity = Gravity.CENTER },
+                FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = dp(300) })
+        carte.addView(TextView(a).apply {
+            text = "✕"; textSize = 20f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setOnClickListener { dlg.dismiss() }
+        }, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.END or Gravity.TOP).apply { topMargin = dp(8); rightMargin = dp(8) })
+
+        val racine = FrameLayout(a).apply { setPadding(dp(18), dp(40), dp(18), dp(40)); setOnClickListener { dlg.dismiss() } }
+        carte.setOnClickListener { }
+        racine.addView(carte, FrameLayout.LayoutParams(-1, dp(350), Gravity.CENTER))
+        dlg.setContentView(racine)
+        dlg.window?.apply {
+            setBackgroundDrawable(ColorDrawable(0xAA000000.toInt()))
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+        carte.scaleX = 0.6f; carte.scaleY = 0.6f; carte.alpha = 0f
+        carte.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(420).setInterpolator(android.view.animation.OvershootInterpolator(1.6f)).start()
+        dlg.show()
+    }
 }
