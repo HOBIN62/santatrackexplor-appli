@@ -135,15 +135,18 @@ class CalendrierActivity : AppCompatActivity() {
             elevation = dp(10).toFloat()
             if (!ouvert) colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0.55f) })
         }
-        scene.addView(image, FrameLayout.LayoutParams(dp(250), dp(222), Gravity.CENTER))
+        val carte = FrameLayout(this).apply { clipChildren = false }
+        carte.addView(image, FrameLayout.LayoutParams(-1, -1))
         if (!ouvert) {
-            scene.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.locked); elevation = dp(14).toFloat() },
-                    FrameLayout.LayoutParams(dp(84), dp(84), Gravity.CENTER).apply { leftMargin = dp(150); topMargin = dp(100) })
+            carte.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.locked); elevation = dp(14).toFloat() },
+                    FrameLayout.LayoutParams(dp(78), dp(78), Gravity.BOTTOM or Gravity.END).apply { rightMargin = -dp(14); bottomMargin = -dp(10) })
         }
-        scene.addView(TextView(this).apply {
-            text = "24"; typeface = ResourcesCompat.getFont(this@CalendrierActivity, R.font.lobster); textSize = 34f; setTextColor(Color.WHITE)
-            setShadowLayer(10f, 0f, 3f, 0x99000000.toInt()); elevation = dp(14).toFloat()
-        }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER).apply { rightMargin = dp(170); bottomMargin = dp(150) })
+        carte.addView(TextView(this).apply {
+            text = "24"; typeface = ResourcesCompat.getFont(this@CalendrierActivity, R.font.lobster); textSize = 30f; setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER; elevation = dp(14).toFloat()
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFE53935.toInt()); setStroke(dp(3), Color.WHITE) }
+        }, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.TOP or Gravity.START).apply { leftMargin = -dp(12); topMargin = -dp(10) })
+        scene.addView(carte, FrameLayout.LayoutParams(dp(250), dp(222), Gravity.CENTER))
         bloc.addView(scene, LinearLayout.LayoutParams(-1, dp(300)))
         bloc.addView(TextView(this).apply {
             text = Textes.t("Suivre le père Noël"); typeface = ResourcesCompat.getFont(this@CalendrierActivity, R.font.lobster)
