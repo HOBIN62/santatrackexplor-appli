@@ -49,7 +49,7 @@ class LuneView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             field = v
             val sm = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
             val g = sm?.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-            if (v) { if (g != null) sm.registerListener(this, g, SensorManager.SENSOR_DELAY_UI); postInvalidateOnAnimation() }
+            if (v) { if (g != null) sm?.registerListener(this, g, SensorManager.SENSOR_DELAY_UI); postInvalidateOnAnimation() }
             else sm?.unregisterListener(this)
         }
 
