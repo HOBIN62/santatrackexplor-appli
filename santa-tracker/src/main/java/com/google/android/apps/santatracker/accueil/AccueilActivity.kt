@@ -73,6 +73,7 @@ class AccueilActivity : AppCompatActivity() {
         direct = findViewById(R.id.direct)
         titre = findViewById(R.id.titre)
         duo = findViewById(R.id.duo)
+        direct.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placerBouton() }
         compte.etiquettes = listOf(Textes.t("JOURS"), Textes.t("HEURES"), Textes.t("MIN"), Textes.t("SEC"))
         findViewById<TextView>(R.id.bouton_suivre).text = Textes.t("SUIVRE LE\nPÈRE NOËL")
         // le père Noël et la mère Noël dansent dans la neige ; on les touche : « Ho ho ho ! »
@@ -216,16 +217,13 @@ class AccueilActivity : AppCompatActivity() {
         if (Catalogue.cle(Catalogue.jeuDuJour(maintenant)) != jourCle) construireTuiles()
     }
 
-    /** Le bouton se pose au centre de la pleine lune. */
+    /** Le bouton se pose au centre de la pleine lune (recalculé à chaque mise en page). */
     private fun placerBouton() {
-        direct.post {
-            val b = findViewById<View>(R.id.bouton_suivre)
-            val lune = IntArray(2); nuit.getLocationInWindow(lune)
-            val bt = IntArray(2); b.getLocationInWindow(bt)
-            val cible = lune[1] + nuit.height * LuneView.CENTRE_NUIT
-            val actuel = bt[1] - direct.translationY + b.height / 2f
-            direct.translationY = cible - actuel
-        }
+        val b = findViewById<View>(R.id.bouton_suivre)
+        val entete = findViewById<View>(R.id.entete)
+        if (b.height == 0 || nuit.height == 0) { direct.post { placerBouton() }; return }
+        val centre = entete.top + direct.top + b.top + b.height / 2f
+        direct.translationY = nuit.height * LuneView.CENTRE_NUIT - centre
     }
 
     private fun anneeTournee() = java.util.Calendar.getInstance().apply { timeInMillis = AdminClock.takeoffTime() }.get(java.util.Calendar.YEAR)
