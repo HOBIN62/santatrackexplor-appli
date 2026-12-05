@@ -113,6 +113,18 @@
             android:theme="@style/Theme.STE.Accueil" />
 
         <activity
+            android:name=".accueil.CartesActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <activity
+            android:name=".accueil.CarteActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.STE.Accueil" />
+
+        <activity
             android:name=".accueil.DecollageActivity"
             android:exported="false"
             android:screenOrientation="portrait"

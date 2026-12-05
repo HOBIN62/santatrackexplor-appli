@@ -90,6 +90,9 @@ class PoleNordActivity : AppCompatActivity() {
                 0xFF2E9E5A.toInt(), "presentbounce") { startActivity(Intent(a, ListeActivity::class.java)) }
         PN.tuile(a, c, Textes.t("Histoires du soir"), Textes.t("{n} histoires à lire ou à écouter", "n" to Textes.nbHistoires),
                 0xFF2F7BFF.toInt(), "snowflake") { startActivity(Intent(a, HistoiresActivity::class.java)) }
+        val nc = Cartes.recues(a).size
+        PN.tuile(a, c, Textes.t("Cartes postales"), if (nc == 0) Textes.t("Elles arrivent le 24 décembre") else Textes.t("{n} sur {t} reçues", "n" to nc, "t" to Cartes.toutes(a).size),
+                0xFFFF8A3D.toInt(), "santaselfie") { startActivity(Intent(a, CartesActivity::class.java)) }
         PN.tuile(a, c, Textes.t("Musiques de Noël"), Textes.t("Les airs du village"),
                 0xFF8C3DD6.toInt(), "jamband") { startActivity(Intent(a, MusiquesActivity::class.java)) }
     }

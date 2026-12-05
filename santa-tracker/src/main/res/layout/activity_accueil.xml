@@ -27,6 +27,33 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
 
+                <FrameLayout
+                    android:id="@+id/boite"
+                    android:layout_width="92dp"
+                    android:layout_height="92dp"
+                    android:layout_gravity="bottom|start"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginBottom="14dp"
+                    android:contentDescription="Cartes postales"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/ste_boite_lettres" />
+
+                    <TextView
+                        android:id="@+id/boite_nombre"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/ste_pastille_rouge"
+                        android:gravity="center"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
                 <com.airbnb.lottie.LottieAnimationView
                     android:id="@+id/duo"
                     android:layout_width="250dp"

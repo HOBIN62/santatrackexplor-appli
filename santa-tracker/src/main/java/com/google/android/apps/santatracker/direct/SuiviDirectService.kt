@@ -75,6 +75,7 @@ class SuiviDirectService : Service() {
     private fun actualiser(): Boolean {
         val etat = Tournee.etat(this)
         WidgetTournee.majTous(this)
+        com.google.android.apps.santatracker.accueil.Cartes.verifierNouvelles(this)
         val nm = getSystemService(NotificationManager::class.java)
         if (etat is Tournee.Etat.Apres) {
             arreter()

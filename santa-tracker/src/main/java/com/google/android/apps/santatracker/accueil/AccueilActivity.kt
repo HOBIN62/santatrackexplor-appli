@@ -73,6 +73,8 @@ class AccueilActivity : AppCompatActivity() {
         direct = findViewById(R.id.direct)
         titre = findViewById(R.id.titre)
         duo = findViewById(R.id.duo)
+        findViewById<View>(R.id.boite).setOnClickListener { startActivity(Intent(this, CartesActivity::class.java)) }
+        FicheJeu.appui(findViewById(R.id.boite))
         direct.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placerBouton() }
         compte.etiquettes = listOf(Textes.t("JOURS"), Textes.t("HEURES"), Textes.t("MIN"), Textes.t("SEC"))
         findViewById<TextView>(R.id.bouton_suivre).text = Textes.t("SUIVRE LE\nPÈRE NOËL")
@@ -173,6 +175,7 @@ class AccueilActivity : AppCompatActivity() {
         val maintenant = AdminClock.now()
         when (val etat = Tournee.etat(this, maintenant)) {
             is Tournee.Etat.Avant -> {
+                findViewById<View>(R.id.boite).visibility = View.GONE
                 nuit.moment = LuneView.Moment.AVANT
                 nuit.phase = LuneView.phasePour(maintenant)
                 titre.text = "SantaTrackExplor"
@@ -187,6 +190,8 @@ class AccueilActivity : AppCompatActivity() {
                 if (restant in 1..10_600 && !decollageVu()) lancerDecollage(restant)
             }
             is Tournee.Etat.EnCours -> {
+                Cartes.verifierNouvelles(this)
+                majBoite()
                 // la nuit de Noël : rien sur le trajet ni les cadeaux, la pleine lune, le traîneau et le bouton
                 nuit.moment = LuneView.Moment.NUIT_DE_NOEL
                 titre.text = Textes.t("Le père Noël est parti !")
@@ -204,6 +209,7 @@ class AccueilActivity : AppCompatActivity() {
                 }
             }
             Tournee.Etat.Apres -> {
+                majBoite()
                 nuit.moment = LuneView.Moment.APRES
                 titre.text = Textes.t("Joyeux Noël !")
                 phrase.visibility = View.VISIBLE
@@ -221,6 +227,14 @@ class AccueilActivity : AppCompatActivity() {
     private fun placerBouton() {
         if (direct.height == 0 || nuit.height == 0) { direct.post { if (direct.height > 0) placerBouton() }; return }
         direct.translationY = nuit.height * LuneView.CENTRE_NUIT - direct.height / 2f
+    }
+
+    /** La boîte aux lettres des cartes postales, en bas à gauche de la scène, avec le nombre reçu. */
+    private fun majBoite() {
+        val boite = findViewById<View>(R.id.boite)
+        val n = Cartes.recues(this).size
+        boite.visibility = View.VISIBLE
+        findViewById<TextView>(R.id.boite_nombre).apply { text = n.toString(); visibility = if (n > 0) View.VISIBLE else View.GONE }
     }
 
     private fun anneeTournee() = java.util.Calendar.getInstance().apply { timeInMillis = AdminClock.takeoffTime() }.get(java.util.Calendar.YEAR)
@@ -403,7 +417,8 @@ class AccueilActivity : AppCompatActivity() {
                         MenuTiroir.Lien("🎮", Textes.t("Jeux")) { startActivity(Intent(this, JeuxActivity::class.java)) },
                         MenuTiroir.Lien("📅", Textes.t("Calendrier")) { startActivity(Intent(this, CalendrierActivity::class.java)) },
                         MenuTiroir.Lien("✉️", Textes.t("Pôle Nord")) { startActivity(Intent(this, PoleNordActivity::class.java)) },
-                        MenuTiroir.Lien("🎬", Textes.t("Vidéos")) { startActivity(Intent(this, VideosActivity::class.java)) }),
+                        MenuTiroir.Lien("🎬", Textes.t("Vidéos")) { startActivity(Intent(this, VideosActivity::class.java)) },
+                        MenuTiroir.Lien("📮", Textes.t("Cartes postales")) { startActivity(Intent(this, CartesActivity::class.java)) }),
                 listOf(
                         MenuTiroir.Lien("🔔", Textes.t("Suivi sur l'écran de verrouillage")) { SuiviDirectService.demarrer(this) },
                         MenuTiroir.Lien("✨", Textes.t("Rechercher une mise à jour")) { MiseAJour.verifierMaintenant(this) },

@@ -169,7 +169,10 @@ class DestinationViewHolder(
         destination.photo.let { photo ->
             if (photo != null && !disablePhoto) {
                 // Wikimedia demande un User-Agent qui identifie l'appli
-                Glide.with(itemView.context)
+                if (photo.url.startsWith("file:")) {
+                    // carte postale du père Noël, incluse dans l'appli
+                    Glide.with(itemView.context).load(android.net.Uri.parse(photo.url)).centerCrop().into(image)
+                } else Glide.with(itemView.context)
                         .load(GlideUrl(photo.url, LazyHeaders.Builder()
                                 .addHeader("User-Agent", "SantaTrackExplor/1.0 (Android; https://test.generationcineado.fr)")
                                 .build()))
