@@ -270,6 +270,7 @@ jobs:
             adb shell input text 0000; sleep 1
             adb shell screencap -p /sdcard/tv-pin.png
             ./toucher.sh "Entrer"; sleep 4
+            adb shell input swipe 960 950 960 350 400; sleep 2
             adb shell screencap -p /sdcard/tv-admin.png
             ./toucher.sh "Pendant"; sleep 6
             adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.accueil.AccueilTvActivity || true
