@@ -275,7 +275,7 @@ jobs:
             ./toucher.sh "Pendant"; sleep 6
             adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.accueil.AccueilTvActivity || true
             sleep 10; adb shell screencap -p /sdcard/tv-4-accueil24.png
-            adb shell input keyevent 23; sleep 30; adb shell screencap -p /sdcard/tv-5-suivi.png
+            adb shell input keyevent 21; sleep 1; adb shell input keyevent 23; sleep 30; adb shell screencap -p /sdcard/tv-5-suivi.png
             sleep 15; adb shell screencap -p /sdcard/tv-6-suivi-b.png
             echo "===== PLANTAGES ====="
             adb logcat -d -b crash || true
