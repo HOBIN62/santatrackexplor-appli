@@ -224,6 +224,29 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Outil pour toucher un texte à l'écran
+        run: |
+          cat > toucher.sh <<'EOF'
+          #!/bin/bash
+          # toucher.sh "texte" : touche le premier élément qui contient ce texte
+          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+          adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+          xy=$(python3 - "$1" <<'PY'
+          import re,sys
+          t=open('/tmp/ui.xml',encoding='utf-8').read()
+          for m in re.finditer(r'<node [^>]*>', t):
+              n=m.group(0)
+              tx=re.search(r' text="([^"]*)"', n)
+              if tx and sys.argv[1] in tx.group(1):
+                  b=list(map(int,re.findall(r'\d+', re.search(r'bounds="([^"]*)"', n).group(1))))
+                  print((b[0]+b[2])//2, (b[1]+b[3])//2); break
+          PY
+          )
+          echo "toucher $1 -> $xy"
+          [ -n "$xy" ] && adb shell input tap $xy
+          EOF
+          chmod +x toucher.sh
+
       - name: Lancer l'appli dans un émulateur Android TV
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -243,8 +266,10 @@ jobs:
             adb shell input keyevent 22; sleep 2; adb shell screencap -p /sdcard/tv-2-focus.png
             adb shell input keyevent 23; sleep 8; adb shell screencap -p /sdcard/tv-3-calendrier.png
             adb shell input keyevent 4; sleep 2
-            adb shell am force-stop fr.generationcineado.santatrackexplor
-            adb shell date 122414002026.00 || true
+            adb shell input keyevent 82; sleep 4
+            adb shell input text 0000; sleep 1
+            ./toucher.sh "Entrer"; sleep 4
+            ./toucher.sh "Pendant"; sleep 6
             adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.accueil.AccueilTvActivity || true
             sleep 10; adb shell screencap -p /sdcard/tv-4-accueil24.png
             adb shell input keyevent 23; sleep 30; adb shell screencap -p /sdcard/tv-5-suivi.png

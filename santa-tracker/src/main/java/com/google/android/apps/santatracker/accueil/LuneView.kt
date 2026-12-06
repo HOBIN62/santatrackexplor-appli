@@ -121,9 +121,12 @@ class LuneView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         c.restore(); p.alpha = 255
 
         // lune
-        val rL = if (nuit) w * 0.32f else w * 0.225f
-        val cxL = (if (nuit) w * 0.5f else w * 0.61f) + inclX * 6 * d
-        val cyL = (if (nuit) h * CENTRE_NUIT else h * 0.42f) + inclY * 4 * d
+        // SantaTrackExplor : à l'horizontale (télé), la lune garde une taille raisonnable et se place à droite
+        val paysage = w > h * 1.2f
+        val base = if (paysage) h * 0.62f else w
+        val rL = if (nuit) base * 0.32f else base * 0.225f
+        val cxL = (if (paysage) w * 0.70f else if (nuit) w * 0.5f else w * 0.61f) + inclX * 6 * d
+        val cyL = (if (paysage) h * 0.36f else if (nuit) h * CENTRE_NUIT else h * 0.42f) + inclY * 4 * d
         dessinerLune(c, cxL, cyL, rL, if (nuit) 1f else phase)
 
         // voiles de nuages qui glissent devant la lune

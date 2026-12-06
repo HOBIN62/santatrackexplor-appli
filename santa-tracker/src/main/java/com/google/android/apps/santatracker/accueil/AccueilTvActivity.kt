@@ -66,16 +66,16 @@ class AccueilTvActivity : Activity() {
         }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { leftMargin = dp(48); topMargin = dp(32) })
 
         // compte à rebours sous la lune
-        val bloc = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+        val bloc = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.START }
         phrase = TextView(this).apply {
-            textSize = 20f; setTextColor(0xFFFFE9A8.toInt()); gravity = Gravity.CENTER
+            textSize = 20f; setTextColor(0xFFFFE9A8.toInt()); gravity = Gravity.START
             setShadowLayer(12f, 0f, 2f, 0xAA000000.toInt())
         }
         bloc.addView(phrase)
         compte = FlipView(this)
         compte.etiquettes = listOf(Textes.t("JOURS"), Textes.t("HEURES"), Textes.t("MIN"), Textes.t("SEC"))
         bloc.addView(compte, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(10) })
-        racine.addView(bloc, FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.TOP).apply { rightMargin = dp(64); topMargin = dp(150) })
+        racine.addView(bloc, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.TOP).apply { leftMargin = dp(48); topMargin = dp(110) })
 
         // la rangée de cartes
         val rangee = LinearLayout(this).apply {
@@ -91,10 +91,22 @@ class AccueilTvActivity : Activity() {
         rangee.addView(carteLottie("jamband", Textes.t("Vidéos")) { startActivity(Intent(c, VideosActivity::class.java)) })
         rangee.addView(carteImage("cartes/anadyr.webp", Textes.t("Cartes postales")) { startActivity(Intent(c, CartesActivity::class.java)) })
         rangee.addView(carteLottie("elfmaker", Textes.t("Pôle Nord")) { startActivity(Intent(c, PoleNordActivity::class.java)) })
-        racine.addView(rangee, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = dp(40) })
+        val defile = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false; clipChildren = false; clipToPadding = false; isSmoothScrollingEnabled = true
+        }
+        defile.addView(rangee)
+        racine.addView(defile, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = dp(28) })
 
         setContentView(racine)
         rangee.getChildAt(0).requestFocus()
+    }
+
+    /** Touche Menu de la télécommande : espace admin (code PIN). */
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if (keyCode == android.view.KeyEvent.KEYCODE_MENU) {
+            com.google.android.apps.santatracker.admin.AdminActivity.open(this); return true
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onResume() {
@@ -158,8 +170,8 @@ class AccueilTvActivity : Activity() {
     /* ---------- cartes ---------- */
 
     private fun cadreCarte(titre: String, grande: Boolean, action: () -> Unit): Pair<FrameLayout, FrameLayout> {
-        val l = if (grande) dp(400) else dp(250)
-        val h = dp(225)
+        val l = if (grande) dp(300) else dp(200)
+        val h = dp(170)
         val carte = FrameLayout(this).apply {
             isFocusable = true; isClickable = true
             background = GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setColor(0xFF1B3570.toInt()) }
@@ -176,7 +188,7 @@ class AccueilTvActivity : Activity() {
         }, FrameLayout.LayoutParams(-1, dp(110), Gravity.BOTTOM))
         carte.addView(TextView(this).apply {
             text = titre; typeface = ResourcesCompat.getFont(this@AccueilTvActivity, R.font.lobster)
-            textSize = if (grande) 30f else 24f; setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, 0x88000000.toInt())
+            textSize = if (grande) 26f else 20f; setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, 0x88000000.toInt())
         }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { leftMargin = dp(18); bottomMargin = dp(if (grande) 40 else 14) })
         // cadre doré quand la télécommande est dessus
         val contour = View(this).apply {
@@ -190,7 +202,7 @@ class AccueilTvActivity : Activity() {
                     .setDuration(180).setInterpolator(DecelerateInterpolator()).start()
             contour.animate().alpha(if (f) 1f else 0f).setDuration(180).start()
         }
-        carte.layoutParams = LinearLayout.LayoutParams(l, h).apply { rightMargin = dp(28) }
+        carte.layoutParams = LinearLayout.LayoutParams(l, h).apply { rightMargin = dp(22) }
         cartes += carte to action
         return carte to interieur
     }
@@ -207,10 +219,10 @@ class AccueilTvActivity : Activity() {
             sousSuivi = TextView(this).apply { textSize = 15f; setTextColor(0xFFFFE08A.toInt()) }
             carte.addView(sousSuivi, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { leftMargin = dp(20); bottomMargin = dp(16) })
             cadenas = TextView(this).apply {
-                text = "🔒"; textSize = 22f; gravity = Gravity.CENTER
+                text = "🔒"; textSize = 18f; gravity = Gravity.CENTER
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF0B1D47.toInt()); setStroke(dp(3), 0xFFF5B731.toInt()) }
             }
-            carte.addView(cadenas, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.TOP or Gravity.END).apply { topMargin = dp(16); rightMargin = dp(16) })
+            carte.addView(cadenas, FrameLayout.LayoutParams(dp(46), dp(46), Gravity.TOP or Gravity.END).apply { topMargin = dp(12); rightMargin = dp(12) })
         }
         return carte
     }

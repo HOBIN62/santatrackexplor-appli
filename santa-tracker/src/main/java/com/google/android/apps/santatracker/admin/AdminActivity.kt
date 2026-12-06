@@ -222,7 +222,10 @@ class AdminActivity : Activity() {
 
     private fun redemarrer(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-        val i = Intent(this, OuvertureActivity::class.java)
+        // SantaTrackExplor : sur la télé, on revient à l'accueil télé
+        val tele = (getSystemService(Context.UI_MODE_SERVICE) as? android.app.UiModeManager)?.currentModeType ==
+                android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+        val i = Intent(this, if (tele) com.google.android.apps.santatracker.accueil.AccueilTvActivity::class.java else OuvertureActivity::class.java)
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         startActivity(i)
         h.postDelayed({ finishAffinity(); Runtime.getRuntime().exit(0) }, 600)
