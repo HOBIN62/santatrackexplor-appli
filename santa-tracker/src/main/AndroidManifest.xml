@@ -61,7 +61,7 @@
         android:label="@string/app_name_santa"
         android:name=".SantaApplication"
         tools:replace="android:allowBackup, icon, label"
-        android:banner="@drawable/santatracker_logo_banner"
+        android:banner="@drawable/ste_banniere_tv"
         android:usesCleartextTraffic="false"
         android:largeHeap="true"
         android:theme="@style/SantaTheme">
@@ -262,9 +262,16 @@
         <activity
             android:name=".launch.TvStartupActivity"
             android:launchMode="singleTask"
-            android:exported="true"
-            android:theme="@style/Theme.Leanback">
+            android:exported="false"
+            android:theme="@style/Theme.Leanback" />
 
+        <!-- SantaTrackExplor : accueil pour la télévision (Android TV / Google TV) -->
+        <activity
+            android:name=".accueil.AccueilTvActivity"
+            android:launchMode="singleTask"
+            android:exported="true"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.STE.Accueil">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
