@@ -237,7 +237,7 @@ jobs:
           for m in re.finditer(r'<node [^>]*>', t):
               n=m.group(0)
               tx=re.search(r' text="([^"]*)"', n)
-              if tx and sys.argv[1] in tx.group(1):
+              if tx and sys.argv[1].lower() in tx.group(1).lower():
                   b=list(map(int,re.findall(r'\d+', re.search(r'bounds="([^"]*)"', n).group(1))))
                   print((b[0]+b[2])//2, (b[1]+b[3])//2); break
           PY
@@ -268,7 +268,9 @@ jobs:
             adb shell input keyevent 4; sleep 2
             adb shell input keyevent 82; sleep 4
             adb shell input text 0000; sleep 1
+            adb shell screencap -p /sdcard/tv-pin.png
             ./toucher.sh "Entrer"; sleep 4
+            adb shell screencap -p /sdcard/tv-admin.png
             ./toucher.sh "Pendant"; sleep 6
             adb shell am start -W -n fr.generationcineado.santatrackexplor/com.google.android.apps.santatracker.accueil.AccueilTvActivity || true
             sleep 10; adb shell screencap -p /sdcard/tv-4-accueil24.png
@@ -276,7 +278,7 @@ jobs:
             sleep 15; adb shell screencap -p /sdcard/tv-6-suivi-b.png
             echo "===== PLANTAGES ====="
             adb logcat -d -b crash || true
-            mkdir -p captures && for f in tv-1-accueil tv-2-focus tv-3-calendrier tv-4-accueil24 tv-5-suivi tv-6-suivi-b; do adb pull /sdcard/$f.png captures/$f.png || true; done
+            mkdir -p captures && for f in tv-pin tv-admin tv-1-accueil tv-2-focus tv-3-calendrier tv-4-accueil24 tv-5-suivi tv-6-suivi-b; do adb pull /sdcard/$f.png captures/$f.png || true; done
 
       - name: Envoyer les captures dans la branche « captures-tv »
         if: always()
