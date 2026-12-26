@@ -108,5 +108,5 @@ object Tournee {
 
     fun nomVille(e: Etape): String = if (e.pays.isNotEmpty() && e.pays != e.ville) "${e.ville}, ${e.pays}" else e.ville
 
-    fun formatCadeaux(n: Long): String = String.format(java.util.Locale.FRANCE, "%,d", n).replace(' ', ' ').replace(' ', ' ')
+    fun formatCadeaux(n: Long): String = String.format(java.util.Locale(com.google.android.apps.santatracker.accueil.Textes.langue), "%,d", n).replace(' ', ' ').replace(' ', ' ')
 }

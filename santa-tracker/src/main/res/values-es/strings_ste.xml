@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_tournee_nom">Papá Noel en directo</string>
+    <string name="widget_tournee_description">Cuenta atrás hasta el 24 de diciembre y, después, la posición de Papá Noel en directo</string>
+</resources>

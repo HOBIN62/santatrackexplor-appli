@@ -22,6 +22,8 @@ class OuvertureActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Sur une télé, le bouton « Ouvrir » de l'installateur arrive ici : on va droit à l'accueil télé
+        if (Tele.estTele(this)) { suite(); return }
         val d = resources.displayMetrics.density
         val racine = FrameLayout(this)
         racine.setBackgroundColor(0xFF00C6ED.toInt())
@@ -49,7 +51,8 @@ class OuvertureActivity : Activity() {
     private fun suite() {
         if (parti) return
         parti = true
-        startActivity(Intent(this, AccueilActivity::class.java).putExtras(intent?.extras ?: Bundle()))
+        val accueil = if (Tele.estTele(this)) AccueilTvActivity::class.java else AccueilActivity::class.java
+        startActivity(Intent(this, accueil).putExtras(intent?.extras ?: Bundle()))
         @Suppress("DEPRECATION")
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         finish()

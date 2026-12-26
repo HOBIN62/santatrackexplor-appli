@@ -343,9 +343,3 @@ open class CalendrierActivity : AppCompatActivity() {
         fun ouvrir(a: Activity) = a.startActivity(android.content.Intent(a, CalendrierActivity::class.java))
     }
 }
-
-/** Le calendrier sur la télévision : une grille large, parcourue à la télécommande. */
-class CalendrierTvActivity : CalendrierActivity() {
-    override val colonnes = 8
-    override val tele = true
-}

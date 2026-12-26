@@ -86,13 +86,9 @@ object Catalogue {
             Web("La danse du code", "codeboogie", JAUNE, false),
             Web("L'atelier de programmation", "codelab", BLEU, false),
             Web("Où est le père Noël ?", "santasearch", TURQUOISE, false),
-            Web("1, 2, 3, dessinez !", "speedsketch", VERT, false),
-            Web("Traductions", "translations", ORANGE, false),
-            Web("La saison des fêtes", "seasonofgiving", VERT, false),
             Web("Créateur de lutin", "elfmaker", CIEL, false),
             Web("Le selfie du père Noël", "santaselfie", ROSE, false),
             Web("La toile du père Noël", "santascanvas", NUIT, false),
-            Web("Codez un flocon de neige", "snowflake", VIOLET, false),
             Web("Bac à neige", "snowbox", BLEU, false)
     )
 
@@ -115,13 +111,9 @@ object Catalogue {
             "codeboogie" to "Programme une danse et apprends les bases du code.",
             "codelab" to "Aide le lutin à avancer en assemblant des blocs de code.",
             "santasearch" to "Retrouve le père Noël et ses amis cachés dans les décors.",
-            "speedsketch" to "Dessine vite : le robot des lutins doit deviner ce que c'est.",
-            "translations" to "Apprends à dire les mots de Noël dans d'autres langues.",
-            "seasonofgiving" to "Décore et colorie pour découvrir les fêtes du monde entier.",
             "elfmaker" to "Crée ton propre lutin : vêtements, cheveux, accessoires…",
             "santaselfie" to "Coupe, colore et décore la barbe du père Noël.",
             "santascanvas" to "Dessine et peins librement sur la toile du père Noël.",
-            "snowflake" to "Code ton propre flocon de neige et regarde-le tomber.",
             "snowbox" to "Construis ce que tu veux avec des blocs de neige.",
             "@rocketsleigh" to "Pilote le traîneau-fusée et évite les obstacles dans le ciel.",
             "@penguinswim" to "Nage avec le pingouin entre les glaçons.",
@@ -148,18 +140,18 @@ object Catalogue {
     /** Ordre d'ouverture : 0 = ouvert dès novembre ; n = ouvert le n décembre. */
     private val ouverture = listOf(
             "elfski" to 0, "penguindash" to 0, "@rocketsleigh" to 0,
-            "@snowballrun" to 0, "@presenttoss" to 0, "jetpack" to 0, "gumball" to 0, "codelab" to 0,
+            "@snowballrun" to 0, "@presenttoss" to 0, "jetpack" to 0, "gumball" to 0,
             "elfexpress" to 1, "presentbounce" to 2, "elfmaker" to 3, "snowball" to 4,
             "@penguinswim" to 5, "codeboogie" to 6, "presentdrop" to 7, "@dasherdancer" to 8,
             "wrapbattle" to 9, "santaselfie" to 10, "runner" to 11, "@cityquiz" to 12,
-            "glider" to 13, "snowflake" to 14, "jamband" to 15,
+            "glider" to 13, "codelab" to 14, "jamband" to 15,
             "racer" to 16, "santasearch" to 17, "buildandbolt" to 18, "boatload" to 19,
             "snowdodgeball" to 20, "santascanvas" to 21, "windtunnel" to 22, "snowbox" to 23
     )
 
     /**
      * Les jeux proposés, dans l'ordre où ils s'ouvrent.
-     * Laissés de côté : « 1, 2, 3, dessinez ! » (envoie les dessins à Google), « Traductions » (muet sans Internet) et « La saison des fêtes » (page de dons de Google).
+     * Retirés de l'appli : « 1, 2, 3, dessinez ! » (envoie les dessins à Google), « Traductions » (muet sans Internet), « La saison des fêtes » (page de dons de Google), « Codez un flocon » (son contenu n'a jamais été copié).
      */
     val selection: List<Jeu> by lazy {
         val tous = (jouer + android + apprendre).associateBy { cle(it) }

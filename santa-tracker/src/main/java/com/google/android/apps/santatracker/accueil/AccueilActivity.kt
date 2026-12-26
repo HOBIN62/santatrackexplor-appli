@@ -31,7 +31,6 @@ import com.google.android.apps.santatracker.direct.MiseAJour
 import com.google.android.apps.santatracker.direct.SuiviDirectService
 import com.google.android.apps.santatracker.direct.Tournee
 import com.google.android.apps.santatracker.direct.WidgetTournee
-import com.google.android.apps.santatracker.launch.StartupActivity
 import com.google.android.apps.santatracker.util.AdminClock
 
 /**
@@ -62,6 +61,11 @@ class AccueilActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Notifications, widget, retour d'un jeu : sur une télé, c'est toujours l'accueil télé
+        if (Tele.estTele(this)) {
+            startActivity(Intent(this, AccueilTvActivity::class.java).putExtras(intent?.extras ?: Bundle()))
+            finish(); return
+        }
         AdminClock.init(this)
         Textes.init(this); Distant.init(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -96,7 +100,10 @@ class AccueilActivity : AppCompatActivity() {
         val scene = findViewById<View>(R.id.scene)
         val entete = findViewById<View>(R.id.entete)
         val menu = findViewById<View>(R.id.bouton_menu)
+        findViewById<View>(R.id.boite).contentDescription = Textes.t("Cartes postales")
+        findViewById<View>(R.id.duo).contentDescription = Textes.t("Le père Noël et la mère Noël")
         val son = findViewById<TextView>(R.id.bouton_musique)
+        son.contentDescription = Textes.t("Musique")
         val hautScene = scene.layoutParams.height
         val hautEntete = entete.paddingTop
         val marge = (menu.layoutParams as FrameLayout.LayoutParams).topMargin
@@ -428,7 +435,6 @@ class AccueilActivity : AppCompatActivity() {
                 listOf(
                         MenuTiroir.Lien("🔔", Textes.t("Suivi sur l'écran de verrouillage")) { SuiviDirectService.demarrer(this) },
                         MenuTiroir.Lien("✨", Textes.t("Rechercher une mise à jour")) { MiseAJour.verifierMaintenant(this) },
-                        MenuTiroir.Lien("🏡", Textes.t("Ancien village (2018)")) { startActivity(Intent(this, StartupActivity::class.java)) },
                         MenuTiroir.Lien("🔐", Textes.t("Espace admin")) { AdminActivity.open(this) }))
     }
 

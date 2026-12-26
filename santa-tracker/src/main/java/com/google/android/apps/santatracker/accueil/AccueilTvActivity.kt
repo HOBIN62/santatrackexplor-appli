@@ -20,15 +20,13 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.res.ResourcesCompat
-import com.airbnb.lottie.LottieAnimationView
-import com.airbnb.lottie.LottieDrawable
 import com.google.android.apps.santatracker.R
 import com.google.android.apps.santatracker.direct.Tournee
 import com.google.android.apps.santatracker.util.AdminClock
 
 /**
  * Accueil pour la télévision (Android TV / Google TV) : la nuit et la lune en grand, le compte
- * à rebours, et une rangée de grandes cartes qu'on parcourt avec les flèches de la télécommande.
+ * à rebours, et la grande carte qui ouvre le suivi. Les jeux et le reste sont sur le téléphone.
  */
 class AccueilTvActivity : Activity() {
 
@@ -68,11 +66,11 @@ class AccueilTvActivity : Activity() {
         // compte à rebours sous la lune
         val bloc = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.START }
         phrase = TextView(this).apply {
-            textSize = 20f; setTextColor(0xFFFFE9A8.toInt()); gravity = Gravity.START
+            textSize = 26f; setTextColor(0xFFFFE9A8.toInt()); gravity = Gravity.START
             setShadowLayer(12f, 0f, 2f, 0xAA000000.toInt())
         }
         bloc.addView(phrase)
-        compte = FlipView(this)
+        compte = FlipView(this, null, 1.6f)
         compte.etiquettes = listOf(Textes.t("JOURS"), Textes.t("HEURES"), Textes.t("MIN"), Textes.t("SEC"))
         bloc.addView(compte, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(10) })
         racine.addView(bloc, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.TOP).apply { leftMargin = dp(48); topMargin = dp(110) })
@@ -83,22 +81,26 @@ class AccueilTvActivity : Activity() {
             clipChildren = false; clipToPadding = false
             setPadding(dp(48), dp(16), dp(48), dp(16))
         }
-        val c = this
+        // sur la télé : le compte à rebours et le suivi, rien d'autre
         carteSuivi = carteImage("noel/st/v2026/img/menu-tracker.png", Textes.t("Suivre le père Noël"), grande = true) { ouvrirSuivi() }
         rangee.addView(carteSuivi)
-        rangee.addView(carteLottie("santasearch", Textes.t("Calendrier de l'avent")) { startActivity(Intent(c, CalendrierTvActivity::class.java)) })
-        rangee.addView(carteImage("noel/st/v2026/img/menu-village.png", Textes.t("Jeux")) { startActivity(Intent(c, JeuxActivity::class.java)) })
-        rangee.addView(carteLottie("jamband", Textes.t("Vidéos")) { startActivity(Intent(c, VideosActivity::class.java)) })
-        rangee.addView(carteImage("cartes/anadyr.webp", Textes.t("Cartes postales")) { startActivity(Intent(c, CartesActivity::class.java)) })
-        rangee.addView(carteLottie("elfmaker", Textes.t("Pôle Nord")) { startActivity(Intent(c, PoleNordActivity::class.java)) })
-        val defile = android.widget.HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false; clipChildren = false; clipToPadding = false; isSmoothScrollingEnabled = true
-        }
-        defile.addView(rangee)
-        racine.addView(defile, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = dp(28) })
+        racine.addView(rangee, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { bottomMargin = dp(28) })
 
         setContentView(racine)
         rangee.getChildAt(0).requestFocus()
+        traiterIntent(intent)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        traiterIntent(intent)
+    }
+
+    /** Une notification du 24 demande d'ouvrir le suivi. */
+    private fun traiterIntent(i: android.content.Intent?) {
+        if (i?.getBooleanExtra(AccueilActivity.EXTRA_TRACKER, false) != true) return
+        i.removeExtra(AccueilActivity.EXTRA_TRACKER)
+        nuit.post { ouvrirSuivi() }
     }
 
     /** Touche Menu de la télécommande : espace admin (code PIN). */
@@ -225,17 +227,6 @@ class AccueilTvActivity : Activity() {
             }
             carte.addView(cadenas, FrameLayout.LayoutParams(dp(46), dp(46), Gravity.TOP or Gravity.END).apply { topMargin = dp(12); rightMargin = dp(12) })
         }
-        return carte
-    }
-
-    private fun carteLottie(nom: String, titre: String, action: () -> Unit): View {
-        val (carte, interieur) = cadreCarte(titre, false, action)
-        val a = LottieAnimationView(this).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            repeatCount = LottieDrawable.INFINITE
-            try { setAnimation("noel/st/v2026/img/card/$nom.json"); playAnimation() } catch (e: Exception) { }
-        }
-        interieur.addView(a, FrameLayout.LayoutParams(-1, -1))
         return carte
     }
 }

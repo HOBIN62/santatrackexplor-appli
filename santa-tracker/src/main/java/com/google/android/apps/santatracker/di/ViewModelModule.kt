@@ -19,7 +19,6 @@ package com.google.android.apps.santatracker.di
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.apps.santatracker.tracker.viewmodel.TrackerViewModel
-import com.google.android.apps.santatracker.viewmodel.VillageViewModel
 import dagger.Binds
 import dagger.Module
 import dagger.multibindings.IntoMap
@@ -31,11 +30,6 @@ internal abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(TrackerViewModel::class)
     abstract fun bindTrackerViewModel(trackerViewModel: TrackerViewModel): ViewModel
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(VillageViewModel::class)
-    abstract fun bindVillageViewModel(villageViewModel: VillageViewModel): ViewModel
 
     @Binds
     abstract fun bindViewModelFactory(factory: TrackerViewModelFactory): ViewModelProvider.Factory

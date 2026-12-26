@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_tournee_nom">Weihnachtsmann live</string>
+    <string name="widget_tournee_description">Countdown bis zum 24. Dezember, danach die Live-Position des Weihnachtsmanns</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_tournee_nom">Santa live</string>
+    <string name="widget_tournee_description">Countdown to 24 December, then Santa\'s live position</string>
+</resources>

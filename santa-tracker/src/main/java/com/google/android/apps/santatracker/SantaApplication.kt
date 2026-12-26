@@ -44,7 +44,8 @@ class SantaApplication : Application(), HasActivityInjector, HasServiceInjector 
         // SantaTrackExplor : horloge simulée de l'espace admin
         AdminClock.init(this)
 
-        SantaNotificationBuilder.createNotificationChannel(this)
+        // SantaTrackExplor : pages en largeur sur la télé
+        com.google.android.apps.santatracker.accueil.Tele.suivre(this)
 
     }
 

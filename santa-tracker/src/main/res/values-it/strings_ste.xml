@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_tournee_nom">Babbo Natale in diretta</string>
+    <string name="widget_tournee_description">Conto alla rovescia fino al 24 dicembre, poi la posizione di Babbo Natale in diretta</string>
+</resources>

@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.google.android.apps.santatracker.R
+import com.google.android.apps.santatracker.accueil.Textes
 import com.google.android.apps.santatracker.util.AdminClock
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -73,6 +74,7 @@ class SuiviDirectService : Service() {
 
     /** Met à jour la notification et les widgets. Faux si le service s'est arrêté. */
     private fun actualiser(): Boolean {
+        Textes.init(this)
         val etat = Tournee.etat(this)
         WidgetTournee.majTous(this)
         com.google.android.apps.santatracker.accueil.Cartes.verifierNouvelles(this)
@@ -81,8 +83,8 @@ class SuiviDirectService : Service() {
             arreter()
             nm.notify(ID_FIN, NotificationCompat.Builder(this, CANAL)
                     .setSmallIcon(R.drawable.notification_small)
-                    .setContentTitle("Le père Noël est rentré au pôle Nord 🎅")
-                    .setContentText("Joyeux Noël ! Rendez-vous l'année prochaine.")
+                    .setContentTitle(Textes.t("Le père Noël est rentré au pôle Nord 🎅"))
+                    .setContentText(Textes.t("Joyeux Noël ! Rendez-vous l'année prochaine."))
                     .setContentIntent(ouvrirAppli(this))
                     .setAutoCancel(true)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -112,18 +114,18 @@ class SuiviDirectService : Service() {
         /** Lancé à la main (menu) : démarre même si on l'avait arrêté. */
         @JvmStatic
         fun demarrer(context: Context) {
-            AdminClock.init(context)
+            AdminClock.init(context); Textes.init(context)
             if (!Tournee.proche(context, 2 * 60 * 60 * 1000L)) {
                 val etat = Tournee.etat(context)
                 val msg = if (etat is Tournee.Etat.Avant)
-                    "Le suivi en direct démarrera le 24 décembre, au départ du père Noël."
-                else "La tournée est terminée. Rendez-vous le 24 décembre !"
+                    Textes.t("Le suivi en direct démarrera le 24 décembre, au départ du père Noël.")
+                else Textes.t("La tournée est terminée. Rendez-vous le 24 décembre !")
                 Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                 return
             }
             prefs(context).edit().remove(PREF_ARRETE).apply()
             lancer(context)
-            Toast.makeText(context, "Suivi en direct activé sur l'écran de verrouillage", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, Textes.t("Suivi en direct activé sur l'écran de verrouillage"), Toast.LENGTH_SHORT).show()
         }
 
         /** À l'ouverture de l'appli : démarre tout seul pendant la tournée (sauf si arrêté). */
@@ -146,9 +148,10 @@ class SuiviDirectService : Service() {
         }
 
         fun creerCanal(context: Context) {
+            Textes.init(context)
             if (Build.VERSION.SDK_INT >= 26) {
-                val canal = NotificationChannel(CANAL, "Suivi en direct du père Noël", NotificationManager.IMPORTANCE_LOW)
-                canal.description = "Position du père Noël sur l'écran de verrouillage le 24 décembre"
+                val canal = NotificationChannel(CANAL, Textes.t("Suivi en direct du père Noël"), NotificationManager.IMPORTANCE_LOW)
+                canal.description = Textes.t("Position du père Noël sur l'écran de verrouillage le 24 décembre")
                 canal.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 canal.setShowBadge(false)
                 context.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
@@ -167,6 +170,7 @@ class SuiviDirectService : Service() {
                 SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date(ms))
 
         fun construire(context: Context, etat: Tournee.Etat): Notification {
+            Textes.init(context)
             val stop = PendingIntent.getService(context, 25,
                     Intent(context, SuiviDirectService::class.java).setAction(ACTION_ARRETER),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -178,12 +182,12 @@ class SuiviDirectService : Service() {
                     .setCategory(NotificationCompat.CATEGORY_PROGRESS)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                     .setContentIntent(ouvrirAppli(context))
-                    .addAction(0, "Arrêter le suivi", stop)
+                    .addAction(0, Textes.t("Arrêter le suivi"), stop)
 
             when (etat) {
                 is Tournee.Etat.Avant -> {
-                    b.setContentTitle("🎅 Le père Noël se prépare au pôle Nord")
-                            .setContentText("Décollage à ${heure(etat.depart)}")
+                    b.setContentTitle(Textes.t("🎅 Le père Noël se prépare au pôle Nord"))
+                            .setContentText(Textes.t("Décollage à {h}", "h" to heure(etat.depart)))
                             .setWhen(AdminClock.toReal(etat.depart))
                             .setUsesChronometer(true)
                             .setShowWhen(true)
@@ -191,17 +195,17 @@ class SuiviDirectService : Service() {
                 }
                 is Tournee.Etat.EnCours -> {
                     val titre = if (etat.enVol && etat.prochaine != null)
-                        "🛷 En route vers ${etat.prochaine.ville}"
-                    else "🎅 Le père Noël est à ${etat.actuelle.ville}"
+                        Textes.t("🛷 En route vers {ville}", "ville" to etat.prochaine.ville)
+                    else Textes.t("🎅 Le père Noël est à {ville}", "ville" to etat.actuelle.ville)
                     val texte = if (etat.enVol && etat.prochaine != null)
-                        "Arrivée à ${heure(etat.prochaine.arrivee)} · ${Tournee.nomVille(etat.prochaine)}"
+                        Textes.t("Arrivée à {h}", "h" to heure(etat.prochaine.arrivee)) + " · " + Tournee.nomVille(etat.prochaine)
                     else if (etat.prochaine != null)
-                        "Prochaine étape : ${etat.prochaine.ville}"
-                    else "Dernière étape !"
-                    val cadeaux = "🎁 ${Tournee.formatCadeaux(etat.cadeaux)} cadeaux distribués"
+                        Textes.t("Prochaine étape : {ville}", "ville" to etat.prochaine.ville)
+                    else Textes.t("Dernière étape !")
+                    val cadeaux = Textes.t("🎁 {n} cadeaux distribués", "n" to Tournee.formatCadeaux(etat.cadeaux))
                     b.setContentTitle(titre)
                             .setContentText(texte)
-                            .setSubText("Étape ${etat.numero} sur ${etat.total}")
+                            .setSubText(Textes.t("Étape {n} sur {t}", "n" to etat.numero, "t" to etat.total))
                             .setProgress(1000, etat.progression, false)
                             .setStyle(NotificationCompat.BigTextStyle().bigText("$texte\n$cadeaux"))
                     val cible = if (etat.enVol) etat.prochaine?.arrivee else etat.actuelle.depart
@@ -211,8 +215,8 @@ class SuiviDirectService : Service() {
                     }
                 }
                 Tournee.Etat.Apres -> {
-                    b.setContentTitle("Le père Noël est rentré au pôle Nord 🎅")
-                            .setContentText("Joyeux Noël !")
+                    b.setContentTitle(Textes.t("Le père Noël est rentré au pôle Nord 🎅"))
+                            .setContentText(Textes.t("Joyeux Noël !"))
                 }
             }
             return b.build()

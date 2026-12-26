@@ -15,9 +15,9 @@ import android.view.View
  * Quand un chiffre change, son volet bascule comme dans une gare.
  * Les jours prennent un troisième volet au-dessus de 99 (juste après Noël, il en reste plus de 360).
  */
-class FlipView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+class FlipView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null, echelle: Float = 1f) : View(context, attrs) {
 
-    private val d = resources.displayMetrics.density
+    private val d = resources.displayMetrics.density * echelle // plus grand sur la télé
     // jours sur trois chiffres (le premier n'est dessiné que s'il sert), puis heures, minutes, secondes
     private val chiffres = CharArray(9) { '0' }
     private val anciens = CharArray(9) { '0' }

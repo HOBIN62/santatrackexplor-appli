@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import com.google.android.apps.santatracker.R
+import com.google.android.apps.santatracker.accueil.Textes
 import com.google.android.apps.santatracker.util.AdminClock
 import java.util.Calendar
 import java.util.TimeZone
@@ -101,6 +102,7 @@ class WidgetTournee : AppWidgetProvider() {
         }
 
         private fun vues(context: Context, etat: Tournee.Etat): RemoteViews {
+            Textes.init(context)
             val v = RemoteViews(context.packageName, R.layout.widget_tournee)
             v.setOnClickPendingIntent(R.id.w_racine, SuiviDirectService.ouvrirAppli(context))
             v.setViewVisibility(R.id.w_chrono, View.GONE)
@@ -109,36 +111,36 @@ class WidgetTournee : AppWidgetProvider() {
             when (etat) {
                 is Tournee.Etat.Avant -> {
                     val jours = joursAvant(etat.depart)
-                    v.setTextViewText(R.id.w_etiquette, "Tournée du père Noël")
+                    v.setTextViewText(R.id.w_etiquette, Textes.t("Tournée du père Noël"))
                     if (jours >= 1) {
-                        v.setTextViewText(R.id.w_titre, if (jours == 1) "C'est demain !" else "J-$jours")
-                        v.setTextViewText(R.id.w_ligne, "avant le départ du pôle Nord")
+                        v.setTextViewText(R.id.w_titre, if (jours == 1) Textes.t("C'est demain !") else Textes.t("J-{n}", "n" to jours))
+                        v.setTextViewText(R.id.w_ligne, Textes.t("avant le départ du pôle Nord"))
                     } else {
-                        v.setTextViewText(R.id.w_titre, "C'est aujourd'hui !")
-                        v.setTextViewText(R.id.w_ligne, "avant le décollage")
+                        v.setTextViewText(R.id.w_titre, Textes.t("C'est aujourd'hui !"))
+                        v.setTextViewText(R.id.w_ligne, Textes.t("avant le décollage"))
                         chrono(v, etat.depart)
                     }
                 }
                 is Tournee.Etat.EnCours -> {
-                    v.setTextViewText(R.id.w_etiquette, "En direct · étape ${etat.numero} sur ${etat.total}")
+                    v.setTextViewText(R.id.w_etiquette, Textes.t("En direct · étape {n} sur {t}", "n" to etat.numero, "t" to etat.total))
                     if (etat.enVol && etat.prochaine != null) {
                         v.setTextViewText(R.id.w_titre, "→ ${etat.prochaine.ville}")
-                        v.setTextViewText(R.id.w_ligne, "avant l'arrivée")
+                        v.setTextViewText(R.id.w_ligne, Textes.t("avant l'arrivée"))
                         chrono(v, etat.prochaine.arrivee)
                     } else {
                         v.setTextViewText(R.id.w_titre, etat.actuelle.ville)
                         v.setTextViewText(R.id.w_ligne,
-                                etat.prochaine?.let { "Ensuite : ${it.ville}" } ?: "Dernière étape !")
+                                etat.prochaine?.let { Textes.t("Ensuite : {ville}", "ville" to it.ville) } ?: Textes.t("Dernière étape !"))
                     }
                     v.setViewVisibility(R.id.w_progression, View.VISIBLE)
                     v.setProgressBar(R.id.w_progression, 1000, etat.progression, false)
                     v.setViewVisibility(R.id.w_bas, View.VISIBLE)
-                    v.setTextViewText(R.id.w_bas, "🎁 ${Tournee.formatCadeaux(etat.cadeaux)} cadeaux")
+                    v.setTextViewText(R.id.w_bas, Textes.t("🎁 {n} cadeaux", "n" to Tournee.formatCadeaux(etat.cadeaux)))
                 }
                 Tournee.Etat.Apres -> {
-                    v.setTextViewText(R.id.w_etiquette, "Tournée terminée")
-                    v.setTextViewText(R.id.w_titre, "Joyeux Noël !")
-                    v.setTextViewText(R.id.w_ligne, "Rendez-vous le 24 décembre prochain")
+                    v.setTextViewText(R.id.w_etiquette, Textes.t("Tournée terminée"))
+                    v.setTextViewText(R.id.w_titre, Textes.t("Joyeux Noël !"))
+                    v.setTextViewText(R.id.w_ligne, Textes.t("Rendez-vous le 24 décembre prochain"))
                 }
             }
             return v

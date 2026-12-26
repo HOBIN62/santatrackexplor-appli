@@ -136,7 +136,7 @@ class LettreActivity : AppCompatActivity() {
         feuille.addView(texte, LinearLayout.LayoutParams(-1, -2))
         feuille.addView(TextView(a).apply { text = Textes.t("Signé :"); textSize = 15f; setTextColor(0xFF6D4C41.toInt()); setPadding(0, PN.dp(a, 8), 0, 0) })
         val prenom = EditText(a).apply {
-            hint = "Ton prénom"; setText(p.getString("prenom", "")); textSize = 20f; typeface = PN.lobster(a)
+            hint = Textes.t("Ton prénom"); setText(p.getString("prenom", "")); textSize = 20f; typeface = PN.lobster(a)
             setTextColor(0xFF3E2723.toInt()); setHintTextColor(0x803E2723.toInt()); isSingleLine = true
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         }

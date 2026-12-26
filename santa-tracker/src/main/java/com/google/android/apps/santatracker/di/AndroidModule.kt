@@ -16,11 +16,7 @@
 
 package com.google.android.apps.santatracker.di
 
-import com.google.android.apps.santatracker.launch.StartupActivity
-import com.google.android.apps.santatracker.launch.TvStartupActivity
 import com.google.android.apps.santatracker.tracker.ui.TrackerActivity
-import com.google.android.apps.santatracker.web.WebSceneActivityLandscape
-import com.google.android.apps.santatracker.web.WebSceneActivityPortrait
 import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
@@ -32,16 +28,4 @@ import dagger.android.ContributesAndroidInjector
 abstract class AndroidModule {
     @ContributesAndroidInjector(modules = arrayOf(FragmentBuildersModule::class))
     internal abstract fun contributeTrackerActivity(): TrackerActivity
-
-    @ContributesAndroidInjector
-    internal abstract fun contributeStartupActivity(): StartupActivity
-
-    @ContributesAndroidInjector
-    internal abstract fun contributeTvStartupActivity(): TvStartupActivity
-
-    @ContributesAndroidInjector
-    internal abstract fun contributeWebSceneActivityPortrait(): WebSceneActivityPortrait
-
-    @ContributesAndroidInjector
-    internal abstract fun contributeWebSceneLandscapeActivity(): WebSceneActivityLandscape
 }

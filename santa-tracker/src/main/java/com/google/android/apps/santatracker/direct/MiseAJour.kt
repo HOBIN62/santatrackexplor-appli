@@ -14,6 +14,8 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.google.android.apps.santatracker.accueil.Tele
+import com.google.android.apps.santatracker.accueil.Textes
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -48,6 +50,7 @@ object MiseAJour {
     /** À l'ouverture de l'appli : vérifie au plus toutes les 6 h, sans rien dire s'il n'y a rien. */
     @JvmStatic
     fun verifierAuDemarrage(activite: Activity) {
+        Textes.init(activite)
         val p = activite.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         // abs : si l'heure du téléphone a été reculée, on vérifie quand même
         if (Math.abs(System.currentTimeMillis() - p.getLong(PREF_DERNIERE, 0L)) < INTERVALLE) return
@@ -57,7 +60,8 @@ object MiseAJour {
     /** Depuis le menu : vérifie tout de suite et dit toujours le résultat. */
     @JvmStatic
     fun verifierMaintenant(activite: Activity) {
-        Toast.makeText(activite, "Recherche d'une mise à jour…", Toast.LENGTH_SHORT).show()
+        Textes.init(activite)
+        Toast.makeText(activite, Textes.t("Recherche d'une mise à jour…"), Toast.LENGTH_SHORT).show()
         verifier(activite, silencieux = false)
     }
 
@@ -84,8 +88,10 @@ object MiseAJour {
                 c.useCaches = false
                 val texte = c.inputStream.bufferedReader().use { it.readText() }
                 val j = JSONObject(texte)
-                Version(j.getLong("versionCode"), j.optString("versionName"), j.getString("apk"),
-                        j.optString("notes"), j.optLong("taille"), j.optString("sha256"))
+                // la télé a son propre fichier, plus léger
+                val fin = if (Tele.estTele(activite) && j.has("apk_tele")) "_tele" else ""
+                Version(j.getLong("versionCode"), j.optString("versionName"), j.getString("apk$fin"),
+                        j.optString("notes_" + Textes.langue).ifBlank { j.optString("notes") }, j.optLong("taille$fin"), j.optString("sha256$fin"))
             } catch (e: Exception) {
                 null
             }
@@ -98,9 +104,9 @@ object MiseAJour {
                 val installee = try { versionInstallee(activite) } catch (e: Exception) { Long.MAX_VALUE }
                 when {
                     v == null -> if (!silencieux) Toast.makeText(activite,
-                            "Impossible de vérifier : pas de connexion ?", Toast.LENGTH_LONG).show()
+                            Textes.t("Impossible de vérifier : pas de connexion ?"), Toast.LENGTH_LONG).show()
                     v.code <= installee -> if (!silencieux) Toast.makeText(activite,
-                            "Tu as déjà la dernière version 👍", Toast.LENGTH_LONG).show()
+                            Textes.t("Tu as déjà la dernière version 👍"), Toast.LENGTH_LONG).show()
                     silencieux && reportee(activite, v) -> Unit
                     else -> proposer(activite, v)
                 }
@@ -109,16 +115,16 @@ object MiseAJour {
     }
 
     private fun proposer(activite: Activity, v: Version) {
-        val taille = if (v.taille > 0) " (${v.taille / (1024 * 1024)} Mo)" else ""
+        val taille = if (v.taille > 0) " (${v.taille / (1024 * 1024)} ${Textes.t("Mo")})" else ""
         val message = buildString {
-            append("La version ${v.nom} est disponible$taille.")
+            append(Textes.t("La version {v} est disponible{t}.", "v" to v.nom, "t" to taille))
             if (v.notes.isNotBlank()) append("\n\n").append(v.notes)
         }
         AlertDialog.Builder(activite)
-                .setTitle("🎁 Nouvelle version")
+                .setTitle(Textes.t("🎁 Nouvelle version"))
                 .setMessage(message)
-                .setPositiveButton("Mettre à jour") { _, _ -> installer(activite, v) }
-                .setNegativeButton("Plus tard") { _, _ ->
+                .setPositiveButton(Textes.t("Mettre à jour")) { _, _ -> installer(activite, v) }
+                .setNegativeButton(Textes.t("Plus tard")) { _, _ ->
                     activite.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                             .putLong(PREF_IGNOREE, v.code)
                             .putLong(PREF_REPORT, System.currentTimeMillis()).apply()
@@ -129,24 +135,23 @@ object MiseAJour {
     private fun installer(activite: Activity, v: Version) {
         if (Build.VERSION.SDK_INT >= 26 && !activite.packageManager.canRequestPackageInstalls()) {
             AlertDialog.Builder(activite)
-                    .setTitle("Une autorisation est nécessaire")
-                    .setMessage("Android doit autoriser SantaTrackExplor à installer ses mises à jour.\n\n" +
-                            "Active « Autoriser cette source » sur l'écran suivant, puis reviens et " +
-                            "appuie à nouveau sur « Rechercher une mise à jour » dans le menu.")
-                    .setPositiveButton("Ouvrir les réglages") { _, _ ->
+                    .setTitle(Textes.t("Une autorisation est nécessaire"))
+                    .setMessage(Textes.t("Android doit autoriser SantaTrackExplor à installer ses mises à jour.") + "\n\n" +
+                            Textes.t("Active « Autoriser cette source » sur l'écran suivant, puis reviens et appuie à nouveau sur « Rechercher une mise à jour » dans le menu."))
+                    .setPositiveButton(Textes.t("Ouvrir les réglages")) { _, _ ->
                         try {
                             activite.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                     Uri.parse("package:" + activite.packageName)))
                         } catch (e: Exception) {
                         }
                     }
-                    .setNegativeButton("Annuler", null)
+                    .setNegativeButton(Textes.t("Annuler"), null)
                     .show()
             return
         }
 
         val barre = ProgressBar(activite, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
-        val texte = TextView(activite).apply { text = "Téléchargement… 0 %" }
+        val texte = TextView(activite).apply { text = Textes.t("Téléchargement… {n} %", "n" to 0) }
         val boite = LinearLayout(activite).apply {
             orientation = LinearLayout.VERTICAL
             val m = (20 * resources.displayMetrics.density).toInt()
@@ -157,10 +162,10 @@ object MiseAJour {
         var annule = false
         var abime = false
         val dialogue = AlertDialog.Builder(activite)
-                .setTitle("Mise à jour ${v.nom}")
+                .setTitle(Textes.t("Mise à jour {v}", "v" to v.nom))
                 .setView(boite)
                 .setCancelable(false)
-                .setNegativeButton("Annuler") { _, _ -> annule = true }
+                .setNegativeButton(Textes.t("Annuler")) { _, _ -> annule = true }
                 .show()
 
         Thread {
@@ -191,7 +196,7 @@ object MiseAJour {
                                     dernier = pc
                                     principal.post {
                                         barre.progress = pc
-                                        texte.text = "Téléchargement… $pc %"
+                                        texte.text = Textes.t("Téléchargement… {n} %", "n" to pc)
                                     }
                                 }
                             }
@@ -210,8 +215,8 @@ object MiseAJour {
                 try { dialogue.dismiss() } catch (e: Exception) {}
                 if (annule) return@post
                 if (!ok) {
-                    Toast.makeText(activite, if (abime) "Le fichier reçu n'est pas le bon : rien n'a été installé. Réessaie plus tard."
-                            else "Le téléchargement a échoué. Réessaie plus tard.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(activite, if (abime) Textes.t("Le fichier reçu n'est pas le bon : rien n'a été installé. Réessaie plus tard.")
+                            else Textes.t("Le téléchargement a échoué. Réessaie plus tard."), Toast.LENGTH_LONG).show()
                     return@post
                 }
                 lancerInstallation(activite, fichier)
@@ -227,7 +232,7 @@ object MiseAJour {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             activite.startActivity(i)
         } catch (e: Exception) {
-            Toast.makeText(activite, "Impossible de lancer l'installation : ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(activite, Textes.t("Impossible de lancer l'installation : {e}", "e" to (e.message ?: "")), Toast.LENGTH_LONG).show()
         }
     }
 }

@@ -23,6 +23,9 @@ object PageNuit {
 
     /** Construit la page et renvoie le conteneur où ajouter le contenu. */
     fun construire(a: Activity, titre: String, sousTitre: String): LinearLayout {
+        val tele = Tele.estTele(a)
+        // sur la télé (espace admin), la page reste centrée
+        val marge = if (!tele) dp(a, 16) else maxOf(dp(a, 48), (a.resources.displayMetrics.widthPixels - dp(a, 640)) / 2)
         Textes.init(a); Distant.init(a)
         WindowCompat.setDecorFitsSystemWindows(a.window, false)
         val racine = FrameLayout(a).apply {
@@ -34,7 +37,7 @@ object PageNuit {
         val defil = ScrollView(a).apply { isFillViewport = true; clipToPadding = false }
         val contenu = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(a, 16), dp(a, 70), dp(a, 16), dp(a, 28))
+            setPadding(marge, dp(a, 70), marge, dp(a, 28))
         }
         val lobster = ResourcesCompat.getFont(a, R.font.lobster)
         contenu.addView(TextView(a).apply {
@@ -51,7 +54,7 @@ object PageNuit {
         val retour = TextView(a).apply {
             text = "‹"; textSize = 30f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             setBackgroundResource(R.drawable.ste_rond_verre); includeFontPadding = false
-            setPadding(0, 0, 0, dp(a, 4)); contentDescription = "Retour"
+            setPadding(0, 0, 0, dp(a, 4)); contentDescription = Textes.t("Retour")
             setOnClickListener { a.finish() }
         }
         FicheJeu.appui(retour)
@@ -60,11 +63,19 @@ object PageNuit {
         }
         racine.addView(retour, lpR)
         a.setContentView(racine)
+        if (tele) {
+            Tele.telecommande(racine)
+            racine.post {
+                Tele.preparer(racine)
+                val f = racine.findFocus()
+                if (f == null || f === retour || f === defil) contenu.requestFocus(View.FOCUS_DOWN)
+            }
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(racine) { _, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             lpR.topMargin = dp(a, 14) + b.top; retour.layoutParams = lpR
-            contenu.setPadding(dp(a, 16), dp(a, 70) + b.top, dp(a, 16), dp(a, 28) + b.bottom)
+            contenu.setPadding(marge, dp(a, 70) + b.top, marge, dp(a, 28) + b.bottom)
             insets
         }
         return contenu
