@@ -1,8 +1,15 @@
 {
- "versionCode": 60000078,
- "versionName": "6.2.78",
+ "versionCode": 60000079,
+ "versionName": "6.2.79",
  "apk": "https://github.com/HOBIN62/santatrackexplor-appli/releases/download/derniere-version/SantaTrackExplor.apk",
- "taille": 230489137,
- "sha256": "9f2580c89e24e4b4c7e8ba8c0f62b89cf7622f37ddf918c022baf8708129446b",
- "notes": "13 nouveaux jeux ! La descente en skis et la tempête de boules de neige remarchent. Le calendrier de l'avent garde ses surprises : chaque porte s'ouvre le jour venu."
+ "taille": 153364406,
+ "sha256": "792ee0f4a39a9d3d25947652f125dbdbbe6be7a65a68d8e81eb532ff3fd23117",
+ "taille_tele": 50771845,
+ "sha256_tele": "5cdd17e2447c91663a5b8ac8dccb93909c095ae27385f442ebf57a8c57df5a36",
+ "apk_tele": "https://github.com/HOBIN62/santatrackexplor-appli/releases/download/derniere-version/SantaTrackExplor-TV.apk",
+ "notes": "Une appli plus légère, avec 30 jeux. Sur la télé : le compte à rebours en grand et le suivi du père Noël, avec le bon affichage.",
+ "notes_en": "A lighter app, with 30 games. On TV: the big countdown and the Santa tracker, with the right display.",
+ "notes_es": "Una aplicación más ligera, con 30 juegos. En la tele: la cuenta atrás en grande y el seguimiento de Papá Noel, con la pantalla correcta.",
+ "notes_de": "Eine kleinere App mit 30 Spielen. Auf dem Fernseher: der große Countdown und die Verfolgung des Weihnachtsmanns, richtig angezeigt.",
+ "notes_it": "Un'app più leggera, con 30 giochi. Sulla TV: il conto alla rovescia in grande e il viaggio di Babbo Natale, con la visualizzazione giusta."
 }
