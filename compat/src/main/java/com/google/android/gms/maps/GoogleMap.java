@@ -165,6 +165,14 @@ public final class GoogleMap implements OverlayHost {
         return ml.getProjection().toScreenLocation(toMl(l));
     }
 
+    /** Caméra du moment, pour savoir ce qui est derrière elle (voir {@link VueInclinee}). */
+    private VueInclinee vue() {
+        org.maplibre.android.camera.CameraPosition c = ml.getCameraPosition();
+        if (c == null || c.target == null) return new VueInclinee(0, 0, 0, 0, 0, 1);
+        return new VueInclinee(c.target.getLatitude(), c.target.getLongitude(), c.zoom, c.tilt, c.bearing,
+                mapView.getHeight() / context.getResources().getDisplayMetrics().density);
+    }
+
     LatLng fromScreen(PointF p) {
         org.maplibre.android.geometry.LatLng l = ml.getProjection().fromScreenLocation(p);
         return new LatLng(l.getLatitude(), l.getLongitude());
@@ -434,6 +442,11 @@ public final class GoogleMap implements OverlayHost {
             v.setVisibility(View.GONE);
             return;
         }
+        LatLng lieu = m.getPosition();
+        if (!vue().devant(lieu.latitude, nearLng(lieu.longitude))) {
+            v.setVisibility(View.GONE);
+            return;
+        }
         int w = 1, h = 1;
         if (m.getIcon() != null && m.getIcon().getBitmap() != null) {
             w = m.getIcon().getBitmap().getWidth();
@@ -606,15 +619,30 @@ public final class GoogleMap implements OverlayHost {
 
         @Override
         protected void onDraw(Canvas canvas) {
+            if (polylines.isEmpty()) return;
+            VueInclinee vue = vue();
             for (int i = 0; i < polylines.size(); i++) {
                 Polyline pl = polylines.get(i);
                 if (!pl.isVisible()) continue;
                 List<LatLng> pts = pl.getPoints();
                 if (pts.size() < 2) continue;
                 path.reset();
-                for (int j = 0; j < pts.size(); j++) {
-                    PointF p = screenPoint(pts.get(j));
-                    if (j == 0) path.moveTo(p.x, p.y); else path.lineTo(p.x, p.y);
+                boolean suite = false;
+                for (int j = 1; j < pts.size(); j++) {
+                    LatLng a = pts.get(j - 1), b = pts.get(j);
+                    // on ne garde que la partie du trait placée devant la caméra
+                    double[] c = vue.couper(a.latitude, nearLng(a.longitude), b.latitude, nearLng(b.longitude));
+                    if (c == null) {
+                        suite = false;
+                        continue;
+                    }
+                    if (!suite) {
+                        PointF p = screenPoint(new LatLng(c[0], c[1]));
+                        path.moveTo(p.x, p.y);
+                    }
+                    PointF q = screenPoint(new LatLng(c[2], c[3]));
+                    path.lineTo(q.x, q.y);
+                    suite = vue.devant(b.latitude, nearLng(b.longitude));
                 }
                 paint.setColor(pl.getColor());
                 paint.setStrokeWidth(pl.getWidth());
