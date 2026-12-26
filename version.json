@@ -1,0 +1,10 @@
+{
+ "versionCode": 60000080,
+ "versionName": "6.2.80",
+ "apk": "https://github.com/HOBIN62/santatrackexplor-appli/releases/download/derniere-version/SantaTrackExplor.apk",
+ "taille": 153364406,
+ "sha256": "b110f080e13aabb872fc535546367d50387e561a99d7efc8f68f90f2e9ecece2",
+ "taille_tele": 50771187,
+ "sha256_tele": "83881c3d1c417766ca0d3be03f08c889a51e8719a65b0bf534662e514fada594",
+ "notes": "Mise à jour 6.2.80 : compte à rebours et admin, itinéraire 2026, icônes."
+}
