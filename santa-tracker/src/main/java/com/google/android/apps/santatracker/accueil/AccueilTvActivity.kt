@@ -84,6 +84,7 @@ class AccueilTvActivity : Activity() {
         // sur la télé : le compte à rebours et le suivi, rien d'autre
         carteSuivi = carteImage("noel/st/v2026/img/menu-tracker.png", Textes.t("Suivre le père Noël"), grande = true) { ouvrirSuivi() }
         rangee.addView(carteSuivi)
+        carteSuivi?.setOnKeyListener { _, code, e -> toucheOk(code, e) }
         racine.addView(rangee, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { bottomMargin = dp(28) })
 
         setContentView(racine)
@@ -101,6 +102,32 @@ class AccueilTvActivity : Activity() {
         if (i?.getBooleanExtra(AccueilActivity.EXTRA_TRACKER, false) != true) return
         i.removeExtra(AccueilActivity.EXTRA_TRACKER)
         nuit.post { ouvrirSuivi() }
+    }
+
+    private var adminOuvert = false
+    private val ouvrirAdmin = Runnable {
+        adminOuvert = true
+        com.google.android.apps.santatracker.admin.AdminActivity.open(this)
+    }
+
+    /**
+     * OK maintenu trois secondes sur la carte du suivi : espace admin (code PIN), pour les
+     * télécommandes sans touche Menu. Un appui normal ouvre le suivi comme avant.
+     */
+    private fun toucheOk(code: Int, e: android.view.KeyEvent): Boolean {
+        if (code != android.view.KeyEvent.KEYCODE_DPAD_CENTER && code != android.view.KeyEvent.KEYCODE_ENTER &&
+                code != android.view.KeyEvent.KEYCODE_NUMPAD_ENTER && code != android.view.KeyEvent.KEYCODE_BUTTON_A) return false
+        if (e.action == android.view.KeyEvent.ACTION_DOWN) {
+            if (e.repeatCount == 0) {
+                adminOuvert = false
+                tic.removeCallbacks(ouvrirAdmin)
+                tic.postDelayed(ouvrirAdmin, 3000)
+            }
+            return false
+        }
+        tic.removeCallbacks(ouvrirAdmin)
+        // après un appui long, relâcher OK ne doit pas ouvrir le suivi
+        return adminOuvert
     }
 
     /** Touche Menu de la télécommande : espace admin (code PIN). */
