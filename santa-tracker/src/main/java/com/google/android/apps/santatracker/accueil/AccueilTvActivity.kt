@@ -112,6 +112,7 @@ class AccueilTvActivity : Activity() {
     override fun onResume() {
         super.onResume()
         nuit.actif = true
+        com.google.android.apps.santatracker.direct.MiseAJour.verifierAuDemarrage(this)
         tic.post(object : Runnable {
             override fun run() { majEtat(); tic.postDelayed(this, 1000) }
         })

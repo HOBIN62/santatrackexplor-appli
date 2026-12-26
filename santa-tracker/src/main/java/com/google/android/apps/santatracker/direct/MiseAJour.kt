@@ -18,6 +18,7 @@ import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 /**
  * SantaTrackExplor : mise à jour intégrée.
@@ -31,18 +32,25 @@ object MiseAJour {
     private const val PREFS = "santatrackexplor_maj"
     private const val PREF_DERNIERE = "derniere_verif"
     private const val PREF_IGNOREE = "version_ignoree"
+    private const val PREF_REPORT = "reportee_le"
     private const val INTERVALLE = 6 * 3600 * 1000L
+    /** « Plus tard » : la même version est reproposée au bout de trois jours. */
+    private const val REPORT = 3 * 24 * 3600 * 1000L
+
+    /** Une vérification est en cours (évite deux fenêtres en même temps). */
+    @Volatile private var enCours = false
 
     private val principal = Handler(Looper.getMainLooper())
 
-    private class Version(val code: Long, val nom: String, val apk: String, val notes: String, val taille: Long)
+    private class Version(val code: Long, val nom: String, val apk: String, val notes: String, val taille: Long,
+                          val sha256: String)
 
     /** À l'ouverture de l'appli : vérifie au plus toutes les 6 h, sans rien dire s'il n'y a rien. */
     @JvmStatic
     fun verifierAuDemarrage(activite: Activity) {
         val p = activite.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (System.currentTimeMillis() - p.getLong(PREF_DERNIERE, 0L) < INTERVALLE) return
-        p.edit().putLong(PREF_DERNIERE, System.currentTimeMillis()).apply()
+        // abs : si l'heure du téléphone a été reculée, on vérifie quand même
+        if (Math.abs(System.currentTimeMillis() - p.getLong(PREF_DERNIERE, 0L)) < INTERVALLE) return
         verifier(activite, silencieux = true)
     }
 
@@ -58,7 +66,16 @@ object MiseAJour {
         return if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
     }
 
+    /** Vrai si l'utilisateur a répondu « Plus tard » à cette version il y a moins de trois jours. */
+    private fun reportee(activite: Activity, v: Version): Boolean {
+        val p = activite.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return p.getLong(PREF_IGNOREE, 0L) == v.code &&
+                Math.abs(System.currentTimeMillis() - p.getLong(PREF_REPORT, 0L)) < REPORT
+    }
+
     private fun verifier(activite: Activity, silencieux: Boolean) {
+        if (enCours && silencieux) return
+        enCours = true
         Thread {
             val v = try {
                 val c = URL(URL_VERSION + "?t=" + System.currentTimeMillis() / 60000).openConnection() as HttpURLConnection
@@ -68,20 +85,23 @@ object MiseAJour {
                 val texte = c.inputStream.bufferedReader().use { it.readText() }
                 val j = JSONObject(texte)
                 Version(j.getLong("versionCode"), j.optString("versionName"), j.getString("apk"),
-                        j.optString("notes"), j.optLong("taille"))
+                        j.optString("notes"), j.optLong("taille"), j.optString("sha256"))
             } catch (e: Exception) {
                 null
             }
             principal.post {
-                if (activite.isFinishing) return@post
+                enCours = false
+                if (activite.isFinishing || activite.isDestroyed) return@post
+                // sans réponse (pas d'internet), on réessaiera à la prochaine ouverture
+                if (v != null) activite.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                        .putLong(PREF_DERNIERE, System.currentTimeMillis()).apply()
                 val installee = try { versionInstallee(activite) } catch (e: Exception) { Long.MAX_VALUE }
                 when {
                     v == null -> if (!silencieux) Toast.makeText(activite,
                             "Impossible de vérifier : pas de connexion ?", Toast.LENGTH_LONG).show()
                     v.code <= installee -> if (!silencieux) Toast.makeText(activite,
                             "Tu as déjà la dernière version 👍", Toast.LENGTH_LONG).show()
-                    silencieux && activite.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                            .getLong(PREF_IGNOREE, 0L) == v.code -> Unit
+                    silencieux && reportee(activite, v) -> Unit
                     else -> proposer(activite, v)
                 }
             }
@@ -100,7 +120,8 @@ object MiseAJour {
                 .setPositiveButton("Mettre à jour") { _, _ -> installer(activite, v) }
                 .setNegativeButton("Plus tard") { _, _ ->
                     activite.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                            .putLong(PREF_IGNOREE, v.code).apply()
+                            .putLong(PREF_IGNOREE, v.code)
+                            .putLong(PREF_REPORT, System.currentTimeMillis()).apply()
                 }
                 .show()
     }
@@ -134,6 +155,7 @@ object MiseAJour {
             addView(barre)
         }
         var annule = false
+        var abime = false
         val dialogue = AlertDialog.Builder(activite)
                 .setTitle("Mise à jour ${v.nom}")
                 .setView(boite)
@@ -150,6 +172,7 @@ object MiseAJour {
                 c.instanceFollowRedirects = true
                 c.connectTimeout = 15_000
                 c.readTimeout = 30_000
+                val empreinte = MessageDigest.getInstance("SHA-256")
                 val total = c.contentLengthLong.takeIf { it > 0 } ?: v.taille
                 c.inputStream.use { entree ->
                     fichier.outputStream().use { sortie ->
@@ -160,6 +183,7 @@ object MiseAJour {
                             val n = entree.read(tampon)
                             if (n < 0) break
                             sortie.write(tampon, 0, n)
+                            empreinte.update(tampon, 0, n)
                             lu += n
                             if (total > 0) {
                                 val pc = (lu * 100 / total).toInt()
@@ -174,7 +198,11 @@ object MiseAJour {
                         }
                     }
                 }
-                !annule
+                // le fichier reçu doit être exactement celui qui a été annoncé
+                val recu = empreinte.digest().joinToString("") { "%02x".format(it) }
+                abime = !annule && v.sha256.isNotBlank() && !recu.equals(v.sha256.trim(), ignoreCase = true)
+                if (abime) fichier.delete()
+                !annule && !abime
             } catch (e: Exception) {
                 false
             }
@@ -182,7 +210,8 @@ object MiseAJour {
                 try { dialogue.dismiss() } catch (e: Exception) {}
                 if (annule) return@post
                 if (!ok) {
-                    Toast.makeText(activite, "Le téléchargement a échoué. Réessaie plus tard.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(activite, if (abime) "Le fichier reçu n'est pas le bon : rien n'a été installé. Réessaie plus tard."
+                            else "Le téléchargement a échoué. Réessaie plus tard.", Toast.LENGTH_LONG).show()
                     return@post
                 }
                 lancerInstallation(activite, fichier)
