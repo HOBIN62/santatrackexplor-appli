@@ -1,8 +1,8 @@
 {
- "versionCode": 60000076,
- "versionName": "6.2.76",
+ "versionCode": 60000078,
+ "versionName": "6.2.78",
  "apk": "https://github.com/HOBIN62/santatrackexplor-appli/releases/download/derniere-version/SantaTrackExplor.apk",
- "taille": 230226890,
- "sha256": "0609b9d780482689828751695e478eda4695db3da99fed45581ec6dc50ee6fd7",
- "notes": "Le suivi du père Noël est réparé : traîneau, fil vert et cartes postales. Le compte à rebours affiche enfin tous les jours jusqu'à Noël. Les mises à jour sont aussi proposées sur la télé."
+ "taille": 230489137,
+ "sha256": "9f2580c89e24e4b4c7e8ba8c0f62b89cf7622f37ddf918c022baf8708129446b",
+ "notes": "13 nouveaux jeux ! La descente en skis et la tempête de boules de neige remarchent. Le calendrier de l'avent garde ses surprises : chaque porte s'ouvre le jour venu."
 }
