@@ -1,6 +1,6 @@
 # Textes SantaTrackExplor — français (langue de référence)
 import json
-HISTOIRES = json.load(open('/home/claude/santatrackexplor-appli/outils/textes/histoires_fr.json', encoding='utf-8'))
+HISTOIRES = json.load(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'histoires_fr.json'), encoding='utf-8'))
 
 # 24 cases : type = blague | recette | video | histoire
 CALENDRIER = [

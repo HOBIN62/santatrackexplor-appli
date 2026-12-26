@@ -108,7 +108,7 @@ object CaseCalendrier {
                 titre(s.optString("titre"))
                 val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
                     background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(couleur) } }
-                try { a.assets.open("noel/st/v2026/img/scenes/${id}_2x.png").use { img.setImageBitmap(BitmapFactory.decodeStream(it)) } } catch (e: Exception) { }
+                try { a.assets.open("noel/st/v2026/img/scenes/${id}_2x.png").use { img.setImageBitmap(BitmapFactory.decodeStream(it)) } } catch (e: Exception) { img.visibility = View.GONE }
                 corps.addView(img, LinearLayout.LayoutParams(-1, dp(150)).apply { topMargin = dp(10) })
                 if (s.optString("texte").isNotBlank()) corps.addView(paragraphe(s.optString("texte")))
                 bouton("▶  " + Textes.t("Regarder")) { dlg.dismiss(); a.startActivity(Intent(a, VideoActivity::class.java).putExtra("id", id)) }
@@ -138,7 +138,10 @@ object CaseCalendrier {
         carte.addView(defil, LinearLayout.LayoutParams(-1, -2))
         val racine = FrameLayout(a).apply { setPadding(dp(18), dp(40), dp(18), dp(40)); setOnClickListener { dlg.dismiss() } }
         carte.setOnClickListener { }
-        racine.addView(carte, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        // télécommande : le fond ne doit pas prendre la main à la place des boutons
+        racine.isFocusable = false; carte.isFocusable = false
+        val large = if (a.resources.configuration.screenWidthDp >= 700) dp(480) else -1
+        racine.addView(carte, FrameLayout.LayoutParams(large, -2, Gravity.CENTER))
         dlg.setContentView(racine)
         dlg.window?.apply {
             setBackgroundDrawable(ColorDrawable(0xAA000000.toInt()))
@@ -223,7 +226,10 @@ object CaseCalendrier {
 
         val racine = FrameLayout(a).apply { setPadding(dp(18), dp(40), dp(18), dp(40)); setOnClickListener { dlg.dismiss() } }
         carte.setOnClickListener { }
-        racine.addView(carte, FrameLayout.LayoutParams(-1, dp(350), Gravity.CENTER))
+        // télécommande : le fond ne doit pas prendre la main à la place des boutons
+        racine.isFocusable = false; carte.isFocusable = false
+        val large = if (a.resources.configuration.screenWidthDp >= 700) dp(480) else -1
+        racine.addView(carte, FrameLayout.LayoutParams(large, dp(350), Gravity.CENTER))
         dlg.setContentView(racine)
         dlg.window?.apply {
             setBackgroundDrawable(ColorDrawable(0xAA000000.toInt()))

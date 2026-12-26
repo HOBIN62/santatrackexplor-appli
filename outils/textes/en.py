@@ -179,6 +179,21 @@ JEUX = {
 }
 
 UI = {
+ "Reviens demain pour la prochaine surprise !": "Come back tomorrow for the next surprise!",
+ "Il reste des portes à ouvrir !": "There are still doors to open!",
+ "Portes ouvertes : {n} sur 24": "Doors opened: {n} of 24",
+ "🏆 Bravo ! Tu as ouvert toutes tes portes !": "🏆 Well done! You've opened all your doors!",
+ "Ouvrir la surprise du 24": "Open the surprise for the 24th",
+ "Me rappeler la case du jour": "Remind me about today's door",
+ "Une notification par jour à 17 h, du 1er au 24 décembre. Réglage réservé aux parents.": "One notification a day at 5 pm, from 1 to 24 December. For parents to set.",
+ "Ta case du {j} t'attend !": "Your door for the {j} is waiting!",
+ "Touche pour ouvrir ta porte et découvrir la surprise.": "Tap to open your door and discover the surprise.",
+ "Ouvre ta porte !": "Open your door!",
+ "Le {j} déc.": "{j} Dec",
+ "NOUVEAU": "NEW",
+ "Rappel du calendrier": "Calendar reminder",
+ "Autorise les notifications pour recevoir le rappel.": "Allow notifications to get the reminder.",
+ "Le père Noël est en route !": "Santa is on his way!",
  "1 idée": "1 idea",
  "Ancien village (2018)": "Old village (2018)",
  "Avoir la toute dernière version": "Get the very latest version",

@@ -86,7 +86,7 @@ class AccueilTvActivity : Activity() {
         val c = this
         carteSuivi = carteImage("noel/st/v2026/img/menu-tracker.png", Textes.t("Suivre le père Noël"), grande = true) { ouvrirSuivi() }
         rangee.addView(carteSuivi)
-        rangee.addView(carteLottie("santasearch", Textes.t("Calendrier de l'Avent")) { startActivity(Intent(c, CalendrierActivity::class.java)) })
+        rangee.addView(carteLottie("santasearch", Textes.t("Calendrier de l'avent")) { startActivity(Intent(c, CalendrierTvActivity::class.java)) })
         rangee.addView(carteImage("noel/st/v2026/img/menu-village.png", Textes.t("Jeux")) { startActivity(Intent(c, JeuxActivity::class.java)) })
         rangee.addView(carteLottie("jamband", Textes.t("Vidéos")) { startActivity(Intent(c, VideosActivity::class.java)) })
         rangee.addView(carteImage("cartes/anadyr.webp", Textes.t("Cartes postales")) { startActivity(Intent(c, CartesActivity::class.java)) })

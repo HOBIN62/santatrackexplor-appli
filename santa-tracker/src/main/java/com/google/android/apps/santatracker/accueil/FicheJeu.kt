@@ -26,7 +26,7 @@ object FicheJeu {
     /** Ouvre la fiche si le jeu est débloqué, sinon dit quand il s'ouvre. */
     fun ouvrir(a: Activity, jeu: Catalogue.Jeu) {
         if (!Catalogue.estOuvert(jeu, AdminClock.now())) {
-            Toast.makeText(a, Textes.t("Patience ! « {jeu} » s'ouvre le {j} décembre.", "jeu" to jeu.titre, "j" to Catalogue.jour(jeu)), Toast.LENGTH_LONG).show()
+            Toast.makeText(a, Textes.t("Patience ! Cette case s'ouvre le {j} décembre.", "j" to Catalogue.jour(jeu)), Toast.LENGTH_LONG).show()
             return
         }
         val dlg = Dialog(a)

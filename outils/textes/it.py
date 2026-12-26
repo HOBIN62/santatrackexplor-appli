@@ -179,6 +179,21 @@ JEUX = {
 }
 
 UI = {
+ "Reviens demain pour la prochaine surprise !": "Torna domani per la prossima sorpresa!",
+ "Il reste des portes à ouvrir !": "Ci sono ancora porte da aprire!",
+ "Portes ouvertes : {n} sur 24": "Porte aperte: {n} su 24",
+ "🏆 Bravo ! Tu as ouvert toutes tes portes !": "🏆 Bravo! Hai aperto tutte le tue porte!",
+ "Ouvrir la surprise du 24": "Apri la sorpresa del 24",
+ "Me rappeler la case du jour": "Ricordami la casella del giorno",
+ "Une notification par jour à 17 h, du 1er au 24 décembre. Réglage réservé aux parents.": "Una notifica al giorno alle 17, dal 1º al 24 dicembre. Impostazione riservata ai genitori.",
+ "Ta case du {j} t'attend !": "La tua casella del {j} ti aspetta!",
+ "Touche pour ouvrir ta porte et découvrir la surprise.": "Tocca per aprire la tua porta e scoprire la sorpresa.",
+ "Ouvre ta porte !": "Apri la tua porta!",
+ "Le {j} déc.": "{j} dic.",
+ "NOUVEAU": "NOVITÀ",
+ "Rappel du calendrier": "Promemoria del calendario",
+ "Autorise les notifications pour recevoir le rappel.": "Consenti le notifiche per ricevere il promemoria.",
+ "Le père Noël est en route !": "Babbo Natale è in viaggio!",
  "1 idée": "1 idea",
  "Ancien village (2018)": "Vecchio villaggio (2018)",
  "Avoir la toute dernière version": "Avere l'ultima versione",

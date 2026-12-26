@@ -151,6 +151,7 @@ class AccueilActivity : AppCompatActivity() {
         WidgetTournee.majTous(this)
         MiseAJour.verifierAuDemarrage(this)
         NotifTournee.programmer(this)
+        RappelAvent.programmer(this)
         // réglages envoyés par l'admin du site (message, calendrier, jeux ouverts)
         Distant.actualiser(this) { ok -> if (ok && !isFinishing) construireTuiles() }
         majMusique()
@@ -220,7 +221,7 @@ class AccueilActivity : AppCompatActivity() {
             }
         }
         // le jeu du jour change à minuit
-        if (Catalogue.cle(Catalogue.jeuDuJour(maintenant)) != jourCle) construireTuiles()
+        if (cleDuJour(maintenant) != jourCle) construireTuiles()
     }
 
     /** Le bouton se pose au centre de la pleine lune (recalculé à chaque mise en page). */
@@ -293,13 +294,15 @@ class AccueilActivity : AppCompatActivity() {
 
     /* ---------- Tuiles ---------- */
 
+    private fun cleDuJour(maintenant: Long) = Catalogue.cle(Catalogue.jeuDuJour(maintenant)) + "/" + (Avent.porteDuJour(this, maintenant) ?: 0)
+
     private fun construireTuiles() {
         val conteneur = findViewById<LinearLayout>(R.id.tuiles)
         conteneur.removeAllViews()
         val maintenant = AdminClock.now()
         val jeu = Catalogue.jeuDuJour(maintenant)
-        jourCle = Catalogue.cle(jeu)
-        val ouverts = Catalogue.selection.count { Catalogue.estOuvert(it, maintenant) }
+        jourCle = cleDuJour(maintenant)
+        val ouverts = Catalogue.selection.count { Catalogue.estOuvert(it, maintenant) && !Avent.encoreCache(this, it, maintenant) }
 
         // message du pôle Nord (écrit dans l'admin du site)
         Distant.message()?.let { m ->
@@ -316,22 +319,29 @@ class AccueilActivity : AppCompatActivity() {
             conteneur.addView(carteMsg, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
         }
 
-        // le jeu du jour, en grand
+        // en grand : la porte du jour tant qu'elle est fermée (sans rien dévoiler), puis le jeu du jour
         val ligne0 = ligne(conteneur, 0)
-        val t0 = tuile(ligne0, jeu.titre, Textes.t("Le jeu du jour"), jeu.couleur,
-                if (Catalogue.nouveauAujourdhui(jeu, maintenant)) Textes.t("NOUVEAU AUJOURD'HUI") else Textes.t("LE JEU DU JOUR"), 122)
-        val a0 = t0.findViewById<LottieAnimationView>(R.id.tuile_anim)
-        a0.layoutParams.width = dp(210); a0.layoutParams.height = dp(150)
-        (a0.layoutParams as FrameLayout.LayoutParams).bottomMargin = -dp(24)
-        FicheJeu.afficher(this, jeu, a0, t0.findViewById(R.id.tuile_image), boucle = true)
-        t0.setOnClickListener { FicheJeu.ouvrir(this, jeu) }
+        val porte = Avent.porteDuJour(this, maintenant)
+        if (porte != null) {
+            val t = tuile(ligne0, Textes.t("Ta case du {j} t'attend !", "j" to porte), Textes.t("Ouvre ta porte !"), 0xFFC9303F.toInt(),
+                    Textes.t("{j} décembre", "j" to porte).uppercase(), 122)
+            carte(t, "santasearch")
+            t.setOnClickListener { CalendrierActivity.ouvrir(this) }
+        } else {
+            val t0 = tuile(ligne0, jeu.titre, Textes.t("Le jeu du jour"), jeu.couleur,
+                    if (Catalogue.nouveauAujourdhui(jeu, maintenant)) Textes.t("NOUVEAU AUJOURD'HUI") else Textes.t("LE JEU DU JOUR"), 122)
+            val a0 = t0.findViewById<LottieAnimationView>(R.id.tuile_anim)
+            a0.layoutParams.width = dp(210); a0.layoutParams.height = dp(150)
+            (a0.layoutParams as FrameLayout.LayoutParams).bottomMargin = -dp(24)
+            FicheJeu.afficher(this, jeu, a0, t0.findViewById(R.id.tuile_image), boucle = true)
+            t0.setOnClickListener { FicheJeu.ouvrir(this, jeu) }
+        }
 
         val ligne1 = ligne(conteneur, 10)
         val tj = tuile(ligne1, Textes.t("Jeux"), Textes.t("{n} jeux · {o} ouverts", "n" to Catalogue.selection.size, "o" to ouverts), 0xFFE53950.toInt(), null, 118)
         carte(tj, "penguindash")
         tj.setOnClickListener { startActivity(Intent(this, JeuxActivity::class.java)) }
-        val jourAvent = jourDuCalendrier(maintenant)
-        val tc = tuile(ligne1, Textes.t("Calendrier"), if (jourAvent > 0) Textes.t("{n} cases sur 24", "n" to jourAvent) else Textes.t("Dès le 1er décembre"), 0xFF2E9E5A.toInt(), null, 118)
+        val tc = tuile(ligne1, Textes.t("Calendrier"), if (Avent.jour(maintenant) > 0) Textes.t("Portes ouvertes : {n} sur 24", "n" to Avent.ouvertes(this, maintenant).size) else Textes.t("Dès le 1er décembre"), 0xFF2E9E5A.toInt(), null, 118)
         carte(tc, "elfmaker")
         tc.setOnClickListener { startActivity(Intent(this, CalendrierActivity::class.java)) }
 
@@ -376,11 +386,6 @@ class AccueilActivity : AppCompatActivity() {
         a.repeatMode = com.airbnb.lottie.LottieDrawable.REVERSE
         a.repeatCount = com.airbnb.lottie.LottieDrawable.INFINITE
         a.playAnimation()
-    }
-
-    private fun jourDuCalendrier(maintenant: Long): Int {
-        val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Europe/Paris")).apply { timeInMillis = maintenant }
-        return if (c.get(java.util.Calendar.MONTH) == java.util.Calendar.DECEMBER) minOf(24, c.get(java.util.Calendar.DAY_OF_MONTH)) else 0
     }
 
     /* ---------- Musique douce du village ---------- */

@@ -19,6 +19,7 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- SantaTrackExplor : suivi en direct + mise à jour intégrée -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -112,6 +113,13 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.STE.Accueil" />
 
+        <!-- Le même calendrier, en grille large pour la télévision -->
+        <activity
+            android:name=".accueil.CalendrierTvActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.STE.Accueil" />
+
         <activity
             android:name=".accueil.CartesActivity"
             android:exported="true"
@@ -191,6 +199,16 @@
         <receiver
             android:name=".accueil.NotifTournee"
             android:exported="false" />
+
+        <!-- Rappel de la case du jour (remis en place après un redémarrage ou une mise à jour) -->
+        <receiver
+            android:name=".accueil.RappelAvent"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- SantaTrackExplor : jeux du village Google 2026 (copiés dans l'appli) -->
         <activity

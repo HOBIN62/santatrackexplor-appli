@@ -1,5 +1,6 @@
 """Génère assets/textes/<langue>.json à partir de outils/textes/<langue>.py"""
 import importlib.util, json, os, sys
+import calendrier_b
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.join(ICI, '..', '..', 'santa-tracker', 'src', 'main', 'assets', 'textes')
 os.makedirs(SORTIE, exist_ok=True)
@@ -10,6 +11,7 @@ for lang in ['fr', 'en', 'es', 'de', 'it']:
         continue
     spec = importlib.util.spec_from_file_location('t_' + lang, f); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     d = {k.lower(): getattr(m, k) for k in ('HISTOIRES', 'CALENDRIER', 'LETTRE', 'UI', 'JEUX')}
+    d['calendrier_b'] = calendrier_b.construire(lang, d['ui'])
     if lang == 'fr':
         fr = d
     else:

@@ -172,7 +172,7 @@ class AdminActivity : Activity() {
         }
         grille(k3, listOf(
                 Triple("Revoir le spectacle\ndu décollage", ROUGE, { revoirBouton(); Toast.makeText(this, "Le spectacle se rejouera à la prochaine ouverture du 24", Toast.LENGTH_SHORT).show() }),
-                Triple("Refermer les cases\ndéjà vues", VERT, { prefs.edit().remove("cases_vues").apply(); Toast.makeText(this, "Les cases brillent à nouveau", Toast.LENGTH_SHORT).show() }),
+                Triple("Refermer les cases\ndéjà vues", VERT, { com.google.android.apps.santatracker.accueil.Avent.toutRefermer(this); Toast.makeText(this, "Toutes les portes sont refermées", Toast.LENGTH_SHORT).show() }),
                 Triple("Effacer la lettre\net la liste", VIOLET, { getSharedPreferences("pole_nord", MODE_PRIVATE).edit().clear().apply(); Toast.makeText(this, "Lettre et liste effacées", Toast.LENGTH_SHORT).show() })))
 
         // Site

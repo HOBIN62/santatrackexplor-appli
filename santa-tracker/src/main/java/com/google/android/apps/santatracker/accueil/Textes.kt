@@ -18,6 +18,8 @@ object Textes {
     private var jeux: JSONObject = JSONObject()
     private var histoires: JSONArray = JSONArray()
     private var calendrier: JSONArray = JSONArray()
+    /** Le deuxième contenu, une année sur deux (jour → case) : les enfants ne retrouvent pas les mêmes surprises. */
+    private var calendrierB: JSONObject = JSONObject()
     private var lettre: JSONObject = JSONObject()
     private var histoiresFr: JSONArray = JSONArray()
 
@@ -35,6 +37,7 @@ object Textes {
                 jeux = j.optJSONObject("jeux") ?: JSONObject()
                 histoires = j.optJSONArray("histoires") ?: JSONArray()
                 calendrier = j.optJSONArray("calendrier") ?: JSONArray()
+                calendrierB = j.optJSONObject("calendrier_b") ?: JSONObject()
                 lettre = j.optJSONObject("lettre") ?: JSONObject()
             }
             histoiresFr = fr?.optJSONArray("histoires") ?: JSONArray()
@@ -72,7 +75,9 @@ object Textes {
     val nbHistoires get() = histoires.length().coerceAtLeast(histoiresFr.length())
 
     /** La surprise d'une case du calendrier (1 à 24) ; l'admin du site peut la remplacer. */
-    fun caseCalendrier(jour: Int): JSONObject = Distant.caseCalendrier(jour) ?: (calendrier.optJSONObject(jour - 1) ?: JSONObject())
+    fun caseCalendrier(jour: Int): JSONObject = Distant.caseCalendrier(jour)
+            ?: (if (Avent.saison() % 2 == 1) calendrierB.optJSONObject(jour.toString()) else null)
+            ?: (calendrier.optJSONObject(jour - 1) ?: JSONObject())
 
     fun lettre(): JSONObject = lettre
 }

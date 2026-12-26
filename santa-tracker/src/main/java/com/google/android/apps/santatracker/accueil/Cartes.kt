@@ -64,9 +64,16 @@ object Cartes {
                 val t = maintenant - AdminClock.routeShift()
                 gardees + cartes.filter { e.getOrNull(it.etape)?.let { s -> s.arrivee <= t } == true }.map { it.id }
             }
-            else -> gardees
+            // Noël est passé et le compte à rebours vise déjà le suivant : l'album reste plein jusqu'en novembre
+            else -> if (Avent.saison(maintenant) < annee()) (if (dejaLa(c, Avent.saison(maintenant))) cartes.map { it.id }.toSet() else emptySet()) else gardees
         }
     }
+
+    /** L'appli était-elle déjà installée pendant la tournée de [an] ? Sinon, l'album commence vide. */
+    private fun dejaLa(c: Context, an: Int): Boolean = try {
+        val fin = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Europe/Paris")).apply { clear(); set(an, java.util.Calendar.DECEMBER, 25, 12, 0, 0) }
+        c.packageManager.getPackageInfo(c.packageName, 0).firstInstallTime <= fin.timeInMillis
+    } catch (e: Exception) { true }
 
     /** À appeler régulièrement pendant la tournée : annonce chaque nouvelle carte par une notification. */
     fun verifierNouvelles(c: Context) {

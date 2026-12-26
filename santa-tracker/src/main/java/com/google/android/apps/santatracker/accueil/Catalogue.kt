@@ -183,7 +183,7 @@ object Catalogue {
         }
     }
 
-    fun texteOuverture(j: Jeu): String = "Le ${jour(j)} déc."
+    fun texteOuverture(j: Jeu): String = Textes.t("Le {j} déc.", "j" to jour(j))
 
     /** Le jeu mis en avant aujourd'hui : le dernier débloqué en décembre. */
     fun jeuDuJour(maintenant: Long): Jeu {
