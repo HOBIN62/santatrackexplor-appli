@@ -13,13 +13,16 @@ import android.view.View
 /**
  * Le compte à rebours de l'accueil : une horloge à volets (jours, heures, minutes, secondes).
  * Quand un chiffre change, son volet bascule comme dans une gare.
+ * Les jours prennent un troisième volet au-dessus de 99 (juste après Noël, il en reste plus de 360).
  */
 class FlipView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     private val d = resources.displayMetrics.density
-    private val chiffres = CharArray(8) { '0' }
-    private val anciens = CharArray(8) { '0' }
-    private val bascule = LongArray(8)
+    // jours sur trois chiffres (le premier n'est dessiné que s'il sert), puis heures, minutes, secondes
+    private val chiffres = CharArray(9) { '0' }
+    private val anciens = CharArray(9) { '0' }
+    private val bascule = LongArray(9)
+    private var troisJours = false
     private val DUREE = 260L
     var etiquettes = listOf("JOURS", "HEURES", "MIN", "SEC")
         set(v) { field = v; invalidate() }
@@ -35,41 +38,52 @@ class FlipView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     private val r = RectF()
     private val tw = 30 * d; private val th = 44 * d; private val gap = 3 * d; private val gGap = 12 * d
 
+    /** Largeur de l'horloge, avec deux ou trois volets pour les jours. */
+    private fun largeur() = 4 * (2 * tw + gap) + 3 * gGap + (if (troisJours) tw + gap else 0f)
+
     override fun onMeasure(wm: Int, hm: Int) {
-        val w = (4 * (2 * tw + gap) + 3 * gGap + 8 * d).toInt()
+        val w = (largeur() + 8 * d).toInt()
         val h = (th + 22 * d).toInt()
         setMeasuredDimension(resolveSize(w, wm), resolveSize(h, hm))
     }
 
     /** Valeurs : jours, heures, minutes, secondes. */
     fun afficher(j: Long, hh: Long, mm: Long, ss: Long) {
-        val s = String.format("%02d%02d%02d%02d", j.coerceAtMost(99), hh, mm, ss)
+        val s = String.format(java.util.Locale.ROOT, "%03d%02d%02d%02d", j.coerceIn(0, 999), hh, mm, ss)
+        if (troisJours != (j > 99)) { troisJours = j > 99; requestLayout() }
         val now = System.currentTimeMillis()
-        for (i in 0 until 8) if (s[i] != chiffres[i]) {
+        for (i in 0 until 9) if (s[i] != chiffres[i]) {
             anciens[i] = chiffres[i]; chiffres[i] = s[i]; bascule[i] = now
         }
         invalidate()
     }
 
     override fun onDraw(c: Canvas) {
-        val total = 4 * (2 * tw + gap) + 3 * gGap
+        val total = largeur()
+        // petit écran : on réduit l'horloge pour qu'elle tienne en largeur
+        val e = (width / total).coerceAtMost(1f)
+        c.save()
+        c.scale(e, e, width / 2f, 0f)
         var x = (width - total) / 2f
+        var i = if (troisJours) 0 else 1
         val now = System.currentTimeMillis()
         var anime = false
         txt.textSize = th * 0.68f
         lab.textSize = 9.5f * d
         for (g in 0 until 4) {
             val gx = x
-            for (k in 0 until 2) {
-                val i = g * 2 + k
+            val volets = if (g == 0 && troisJours) 3 else 2
+            for (k in 0 until volets) {
                 val p = ((now - bascule[i]).toFloat() / DUREE).coerceIn(0f, 1f)
                 if (p < 1f) anime = true
                 tuile(c, x, 0f, chiffres[i], anciens[i], p)
                 x += tw + gap
+                i++
             }
-            c.drawText(etiquettes.getOrElse(g) { "" }, gx + tw + gap / 2, th + 16 * d, lab)
+            c.drawText(etiquettes.getOrElse(g) { "" }, gx + (volets * (tw + gap) - gap) / 2, th + 16 * d, lab)
             x += gGap - gap
         }
+        c.restore()
         if (anime) postInvalidateOnAnimation()
     }
 
