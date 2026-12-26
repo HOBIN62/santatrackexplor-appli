@@ -88,7 +88,7 @@ object AdminClock {
      */
     @JvmStatic
     fun takeoffTime(): Long {
-        val real = realNow()
+        val real = now()  // heure simulée si l'admin en a réglé une, sinon l'heure réelle
         val cal = Calendar.getInstance(TimeZone.getTimeZone("Europe/Paris"))
         cal.timeInMillis = real
         var year = cal.get(Calendar.YEAR)
