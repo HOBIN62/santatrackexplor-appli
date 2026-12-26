@@ -21,7 +21,7 @@ object AdminClock {
     private const val KEY_SPEED = "speed"
 
     /** Départ de l'itinéraire Google d'origine (24/12/2017 10:00 UTC). */
-    const val ORIGINAL_TAKEOFF_MS = 1514109600000L
+    const val ORIGINAL_TAKEOFF_MS = 1798106400000L  // décollage de l'itinéraire 2026 : 24 déc. 11h (Paris)
     /** Durée de la tournée : 25 heures. */
     const val TOUR_DURATION_MS = 25L * 3600 * 1000
 
@@ -101,7 +101,7 @@ object AdminClock {
     @JvmStatic
     fun landingTime(): Long = takeoffTime() + TOUR_DURATION_MS
 
-    /** Décalage à ajouter aux horaires de l'itinéraire Google 2017. */
+    /** Décalage à ajouter aux horaires de l'itinéraire (calé sur le décollage 2026). */
     @JvmStatic
     fun routeShift(): Long = takeoffTime() - ORIGINAL_TAKEOFF_MS
 
