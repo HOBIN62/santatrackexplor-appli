@@ -11,6 +11,7 @@
 # generated files
 bin/
 build/
+!santa-tracker/src/main/assets/noel/**/build/
 gen/
 out/
 

@@ -154,6 +154,16 @@ LETTRE = {
 }
 
 JEUX = {
+ "snowbox": {"titre": "Snowbox", "desc": "Build whatever you like with blocks of snow."},
+ "racer": {"titre": "Rudolph Racer", "desc": "Drive Rudolph's sleigh and catch all the presents."},
+ "santasearch": {"titre": "Where's Santa?", "desc": "Find Santa and his friends hidden in the scenes."},
+ "buildandbolt": {"titre": "Build & Bolt", "desc": "Build the toys in the workshop as fast as you can."},
+ "boatload": {"titre": "Gift Slingshot", "desc": "Launch the presents to the elves' boats as they pass by."},
+ "snowdodgeball": {"titre": "Snow Dodgeball", "desc": "Dodge the snowballs and aim well to win."},
+ "santascanvas": {"titre": "Santa's Canvas", "desc": "Draw and paint freely on Santa's canvas."},
+ "windtunnel": {"titre": "Wind Tunnel", "desc": "Turn on the giant fan and see what flies away!"},
+ "speedsketch": {"titre": "Quick, Draw!", "desc": "Draw fast: the elves' robot has to guess what it is."},
+ "codelab": {"titre": "Code Lab", "desc": "Help the elf move forward by putting code blocks together."},
  "elfski": {"titre": "Elf Ski", "desc": "Race down the snowy slope, dodge the trees and jump as far as you can."},
  "penguindash": {"titre": "Penguin Dash", "desc": "Tilt your phone to guide the penguin and collect the presents."},
  "@rocketsleigh": {"titre": "Rocket Sleigh", "desc": "Fly the rocket sleigh and avoid the obstacles in the sky."},

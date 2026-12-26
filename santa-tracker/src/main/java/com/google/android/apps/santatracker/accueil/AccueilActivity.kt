@@ -343,6 +343,7 @@ class AccueilActivity : AppCompatActivity() {
         tj.setOnClickListener { startActivity(Intent(this, JeuxActivity::class.java)) }
         val tc = tuile(ligne1, Textes.t("Calendrier"), if (Avent.jour(maintenant) > 0) Textes.t("Portes ouvertes : {n} sur 24", "n" to Avent.ouvertes(this, maintenant).size) else Textes.t("Dès le 1er décembre"), 0xFF2E9E5A.toInt(), null, 118)
         carte(tc, "elfmaker")
+        tc.findViewById<TextView>(R.id.tuile_texte).maxWidth = dp(92)   // sur deux lignes, sans passer sur le dessin
         tc.setOnClickListener { startActivity(Intent(this, CalendrierActivity::class.java)) }
 
         val ligne2 = ligne(conteneur, 10)

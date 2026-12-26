@@ -154,6 +154,16 @@ LETTRE = {
 }
 
 JEUX = {
+ "snowbox": {"titre": "Scatola di neve", "desc": "Costruisci quello che vuoi con i blocchi di neve."},
+ "racer": {"titre": "La corsa di Rudolph", "desc": "Guida la slitta di Rudolph e prendi tutti i regali."},
+ "santasearch": {"titre": "Dov'è Babbo Natale?", "desc": "Trova Babbo Natale e i suoi amici nascosti nelle scene."},
+ "buildandbolt": {"titre": "Fabbrica a tutta velocità", "desc": "Monta i giocattoli nel laboratorio il più velocemente possibile."},
+ "boatload": {"titre": "Il lanciaregali", "desc": "Lancia i regali alle barche degli elfi che passano."},
+ "snowdodgeball": {"titre": "Dodgeball di neve", "desc": "Schiva le palle di neve e mira bene per vincere."},
+ "santascanvas": {"titre": "La tela di Babbo Natale", "desc": "Disegna e dipingi liberamente sulla tela di Babbo Natale."},
+ "windtunnel": {"titre": "La galleria del vento", "desc": "Accendi il ventilatore gigante e guarda che cosa vola via!"},
+ "speedsketch": {"titre": "1, 2, 3, disegna!", "desc": "Disegna in fretta: il robot degli elfi deve indovinare che cos'è."},
+ "codelab": {"titre": "Laboratorio di codice", "desc": "Aiuta l'elfo ad avanzare unendo blocchi di codice."},
  "elfski": {"titre": "Lo sci dell'elfo", "desc": "Scendi lungo la pista innevata, evita gli abeti e salta il più lontano possibile."},
  "penguindash": {"titre": "La passeggiata del pinguino", "desc": "Inclina il telefono per guidare il pinguino e raccogli i regali."},
  "@rocketsleigh": {"titre": "La slitta razzo", "desc": "Pilota la slitta razzo ed evita gli ostacoli nel cielo."},

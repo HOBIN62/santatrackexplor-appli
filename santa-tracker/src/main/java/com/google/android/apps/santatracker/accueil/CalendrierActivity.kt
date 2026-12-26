@@ -209,7 +209,7 @@ open class CalendrierActivity : AppCompatActivity() {
             FicheJeu.afficher(this, jeu, a, img, boucle = false)
         } else {
             interieur.addView(img, FrameLayout.LayoutParams(-1, -1))
-            dessin = scene(img, if (type == "video") s.optString("video") else "") || scene(img, DESSINS[j] ?: "")
+            dessin = scene(img, if (type == "video") s.optString("video") else "storybook")
         }
         interieur.addView(TextView(this).apply {
             text = j.toString(); typeface = ResourcesCompat.getFont(this@CalendrierActivity, R.font.lobster); setTextColor(Color.WHITE)
@@ -339,9 +339,6 @@ open class CalendrierActivity : AppCompatActivity() {
 
     companion object {
         private const val DEMANDE_NOTIF = 4244
-        /** Les cases sans jeu : un dessin du village derrière la porte. */
-        private val DESSINS = mapOf(16 to "storybook", 17 to "playground", 18 to "factory", 19 to "commandcentre",
-                20 to "traditionsquiz", 21 to "callfromsanta", 22 to "smatch", 23 to "airport")
 
         fun ouvrir(a: Activity) = a.startActivity(android.content.Intent(a, CalendrierActivity::class.java))
     }

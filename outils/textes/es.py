@@ -154,6 +154,16 @@ LETTRE = {
 }
 
 JEUX = {
+ "snowbox": {"titre": "Caja de nieve", "desc": "Construye lo que quieras con bloques de nieve."},
+ "racer": {"titre": "La carrera de Rudolph", "desc": "Conduce el trineo de Rudolph y atrapa todos los regalos."},
+ "santasearch": {"titre": "¿Dónde está Papá Noel?", "desc": "Encuentra a Papá Noel y a sus amigos escondidos en los decorados."},
+ "buildandbolt": {"titre": "Fábrica a toda velocidad", "desc": "Monta los juguetes en el taller lo más rápido posible."},
+ "boatload": {"titre": "El lanzarregalos", "desc": "Lanza los regalos a los barcos de los duendes que pasan."},
+ "snowdodgeball": {"titre": "Balón prisionero de nieve", "desc": "Esquiva las bolas de nieve y apunta bien para ganar."},
+ "santascanvas": {"titre": "El lienzo de Papá Noel", "desc": "Dibuja y pinta libremente en el lienzo de Papá Noel."},
+ "windtunnel": {"titre": "El túnel de viento", "desc": "¡Enciende el ventilador gigante y mira qué sale volando!"},
+ "speedsketch": {"titre": "1, 2, 3, ¡a dibujar!", "desc": "Dibuja rápido: el robot de los duendes debe adivinar qué es."},
+ "codelab": {"titre": "Laboratorio de código", "desc": "Ayuda al duende a avanzar uniendo bloques de código."},
  "elfski": {"titre": "El esquí del elfo", "desc": "Baja la pista nevada, esquiva los abetos y salta lo más lejos posible."},
  "penguindash": {"titre": "El paseo del pingüino", "desc": "Inclina el teléfono para guiar al pingüino y recoge los regalos."},
  "@rocketsleigh": {"titre": "El trineo cohete", "desc": "Pilota el trineo cohete y esquiva los obstáculos del cielo."},

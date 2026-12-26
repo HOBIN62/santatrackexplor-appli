@@ -154,6 +154,16 @@ LETTRE = {
 }
 
 JEUX = {
+ "snowbox": {"titre": "Schneekasten", "desc": "Baue mit Schneeblöcken, was du willst."},
+ "racer": {"titre": "Rudolphs Rennen", "desc": "Lenke Rudolphs Schlitten und fange alle Geschenke."},
+ "santasearch": {"titre": "Wo ist der Weihnachtsmann?", "desc": "Finde den Weihnachtsmann und seine Freunde, die sich in den Bildern verstecken."},
+ "buildandbolt": {"titre": "Die Turbo-Werkstatt", "desc": "Baue die Spielzeuge in der Werkstatt so schnell du kannst."},
+ "boatload": {"titre": "Die Geschenkeschleuder", "desc": "Schieße die Geschenke zu den vorbeifahrenden Booten der Wichtel."},
+ "snowdodgeball": {"titre": "Schnee-Völkerball", "desc": "Weiche den Schneebällen aus und ziele gut, um zu gewinnen."},
+ "santascanvas": {"titre": "Die Leinwand des Weihnachtsmanns", "desc": "Zeichne und male frei auf der Leinwand des Weihnachtsmanns."},
+ "windtunnel": {"titre": "Der Windkanal", "desc": "Schalte den Riesenventilator ein und schau, was davonfliegt!"},
+ "speedsketch": {"titre": "1, 2, 3, zeichne!", "desc": "Zeichne schnell: Der Roboter der Wichtel muss erraten, was es ist."},
+ "codelab": {"titre": "Programmierwerkstatt", "desc": "Hilf dem Wichtel voranzukommen, indem du Code-Blöcke zusammensetzt."},
  "elfski": {"titre": "Elfen-Skifahren", "desc": "Fahr den verschneiten Hang hinunter, weiche den Tannen aus und spring so weit du kannst."},
  "penguindash": {"titre": "Pinguin-Spaziergang", "desc": "Neige das Handy, um den Pinguin zu lenken, und sammle die Geschenke ein."},
  "@rocketsleigh": {"titre": "Raketenschlitten", "desc": "Steuere den Raketenschlitten und weiche den Hindernissen am Himmel aus."},

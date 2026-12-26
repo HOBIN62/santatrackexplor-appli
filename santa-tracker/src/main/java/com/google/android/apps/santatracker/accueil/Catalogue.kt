@@ -51,7 +51,7 @@ object Catalogue {
             Web("La course du renne", "runner", ORANGE, true),
             Web("Le lutin en parachute", "glider", CIEL, true),
             Web("Le lance-cadeaux", "boatload", BLEU, true),
-            Web("La soufflerie", "windtunnel", VIOLET, false),
+            Web("La soufflerie", "windtunnel", VIOLET, true),
             Web("Le groupe des lutins", "jamband", ROSE, true)
     )
 
@@ -109,8 +109,8 @@ object Catalogue {
             "racer" to "Pilote le traîneau de Rudolphe et attrape tous les cadeaux.",
             "runner" to "Cours avec le renne, saute les obstacles et ne lâche rien.",
             "glider" to "Le lutin descend en parachute : guide-le jusqu'aux cadeaux.",
-            "boatload" to "Lance les cadeaux depuis le bateau vers les bonnes maisons.",
-            "windtunnel" to "Le lutin vole dans la soufflerie : attrape les cadeaux en l'air.",
+            "boatload" to "Lance les cadeaux aux bateaux des lutins qui passent.",
+            "windtunnel" to "Allume le ventilateur géant et regarde ce qui s'envole !",
             "jamband" to "Monte ton groupe de musique avec les lutins.",
             "codeboogie" to "Programme une danse et apprends les bases du code.",
             "codelab" to "Aide le lutin à avancer en assemblant des blocs de code.",
@@ -148,13 +148,19 @@ object Catalogue {
     /** Ordre d'ouverture : 0 = ouvert dès novembre ; n = ouvert le n décembre. */
     private val ouverture = listOf(
             "elfski" to 0, "penguindash" to 0, "@rocketsleigh" to 0,
+            "@snowballrun" to 0, "@presenttoss" to 0, "jetpack" to 0, "gumball" to 0, "codelab" to 0,
             "elfexpress" to 1, "presentbounce" to 2, "elfmaker" to 3, "snowball" to 4,
             "@penguinswim" to 5, "codeboogie" to 6, "presentdrop" to 7, "@dasherdancer" to 8,
             "wrapbattle" to 9, "santaselfie" to 10, "runner" to 11, "@cityquiz" to 12,
-            "glider" to 13, "snowflake" to 14, "jamband" to 15
+            "glider" to 13, "snowflake" to 14, "jamband" to 15,
+            "racer" to 16, "santasearch" to 17, "buildandbolt" to 18, "boatload" to 19,
+            "snowdodgeball" to 20, "santascanvas" to 21, "windtunnel" to 22, "snowbox" to 23
     )
 
-    /** Les jeux gardés pour la nouvelle version, dans l'ordre où ils s'ouvrent. */
+    /**
+     * Les jeux proposés, dans l'ordre où ils s'ouvrent.
+     * Laissés de côté : « 1, 2, 3, dessinez ! » (envoie les dessins à Google), « Traductions » (muet sans Internet) et « La saison des fêtes » (page de dons de Google).
+     */
     val selection: List<Jeu> by lazy {
         val tous = (jouer + android + apprendre).associateBy { cle(it) }
         ouverture.mapNotNull { (k, _) -> tous[k] }
