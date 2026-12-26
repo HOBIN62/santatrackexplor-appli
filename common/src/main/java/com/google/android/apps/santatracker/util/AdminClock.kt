@@ -20,8 +20,8 @@ object AdminClock {
     private const val KEY_TARGET = "target"
     private const val KEY_SPEED = "speed"
 
-    /** Départ de l'itinéraire Google d'origine (24/12/2017 10:00 UTC). */
-    const val ORIGINAL_TAKEOFF_MS = 1798106400000L  // décollage de l'itinéraire 2026 : 24 déc. 11h (Paris)
+    /** Départ écrit dans res/raw/santa_route.json (24/12/2026 10:00 UTC) : villes et messages doivent partir de cette date. */
+    const val ORIGINAL_TAKEOFF_MS = 1798106400000L
     /** Durée de la tournée : 25 heures. */
     const val TOUR_DURATION_MS = 25L * 3600 * 1000
 
