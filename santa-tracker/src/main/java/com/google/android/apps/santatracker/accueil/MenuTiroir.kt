@@ -64,7 +64,9 @@ object MenuTiroir {
 
         // carte 1 : le village
         tiroir.addView(grandeCarte(a, "noel/st/v2026/img/menu-village.png",
-                Textes.t("{j} décembre", "j" to cal.get(java.util.Calendar.DAY_OF_MONTH)).uppercase(),
+                // la date du jour n'a de sens qu'en décembre
+                if (cal.get(java.util.Calendar.MONTH) == java.util.Calendar.DECEMBER)
+                    Textes.t("{j} décembre", "j" to cal.get(java.util.Calendar.DAY_OF_MONTH)).uppercase() else "",
                 Textes.t("Le village"), ferme = false, brille = false, sous = null) { dlg.dismiss() },
                 LinearLayout.LayoutParams(-1, dp(118)).apply { bottomMargin = dp(12) })
 
@@ -73,7 +75,8 @@ object MenuTiroir {
         val sous = when (etat) {
             is Tournee.Etat.Avant -> {
                 val s = ((etat.depart - maintenant) / 1000).coerceAtLeast(0)
-                Textes.t("Dans {j} j {h} h", "j" to s / 86400, "h" to (s % 86400) / 3600)
+                if (s < 86400) Textes.t("Le père Noël décolle dans {h} h {m} min", "h" to s / 3600, "m" to (s % 3600) / 60)
+                else Textes.t("Dans {j} j {h} h", "j" to s / 86400, "h" to (s % 86400) / 3600)
             }
             is Tournee.Etat.EnCours -> Textes.t("C'est maintenant !")
             else -> Textes.t("À l'année prochaine")
@@ -157,7 +160,7 @@ object MenuTiroir {
                     intArrayOf(if (ferme) 0xE60B1D47.toInt() else 0xCC0B1D47.toInt(), if (ferme) 0x990B1D47.toInt() else 0x000B1D47))
         }, FrameLayout.LayoutParams(-1, -1))
         val txt = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(18), 0, dp(80), 0) }
-        txt.addView(TextView(a).apply { text = date; textSize = 11f; setTextColor(0xFFFFE08A.toInt()); letterSpacing = 0.12f; setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        if (date.isNotEmpty()) txt.addView(TextView(a).apply { text = date; textSize = 11f; setTextColor(0xFFFFE08A.toInt()); letterSpacing = 0.12f; setTypeface(typeface, android.graphics.Typeface.BOLD) })
         txt.addView(TextView(a).apply {
             text = titre; typeface = ResourcesCompat.getFont(a, R.font.lobster); textSize = 25f; setTextColor(Color.WHITE)
             setShadowLayer(8f, 0f, 2f, 0x66000000)

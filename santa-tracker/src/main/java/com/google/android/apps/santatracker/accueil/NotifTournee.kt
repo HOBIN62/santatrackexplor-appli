@@ -19,6 +19,10 @@ class NotifTournee : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Textes.init(context)
         if (intent.action == ACTION_SPECTACLE) {
+            // Android peut livrer ce rappel en retard : une fois le père Noël parti, on ne sort plus l'enfant de son jeu
+            AdminClock.init(context)
+            val etat = Tournee.etat(context)
+            if (etat !is Tournee.Etat.Avant || etat.depart - AdminClock.now() > 60_000L) return
             // 11 s avant le départ : si l'enfant est dans l'appli (un jeu, le calendrier…), on le ramène
             // sur l'accueil pour le spectacle du décollage. Android l'ignore si l'appli n'est pas à l'écran.
             try {
@@ -40,16 +44,19 @@ class NotifTournee : BroadcastReceiver() {
                 .setContentText(if (decollage) Textes.t("Touche pour le suivre ville après ville.") else Textes.t("Tous les cadeaux sont livrés. Joyeux Noël !"))
                 .setContentIntent(ouvrir)
                 .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build()
         try {
-            (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(if (decollage) 2431 else 2432, n)
+            (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(if (decollage) 2431 else ID_FIN, n)
         } catch (e: SecurityException) {
         }
     }
 
     companion object {
         private const val CANAL = "tournee_24"
+        /** Le retour au pôle Nord : le même numéro que le suivi en direct, pour ne l'annoncer qu'une fois. */
+        const val ID_FIN = 2432
         private const val ACTION_DECOLLAGE = "fr.generationcineado.santatrackexplor.DECOLLAGE"
         private const val ACTION_FIN = "fr.generationcineado.santatrackexplor.FIN_TOURNEE"
         private const val ACTION_SPECTACLE = "fr.generationcineado.santatrackexplor.SPECTACLE"

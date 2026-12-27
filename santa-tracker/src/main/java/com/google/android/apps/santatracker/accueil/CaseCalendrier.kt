@@ -108,7 +108,7 @@ object CaseCalendrier {
                 titre(s.optString("titre"))
                 val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
                     background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(couleur) } }
-                try { a.assets.open("noel/st/v2026/img/scenes/${id}_2x.png").use { img.setImageBitmap(BitmapFactory.decodeStream(it)) } } catch (e: Exception) { img.visibility = View.GONE }
+                try { a.assets.open(VideosActivity.image(id)).use { img.setImageBitmap(BitmapFactory.decodeStream(it)) } } catch (e: Exception) { img.visibility = View.GONE }
                 corps.addView(img, LinearLayout.LayoutParams(-1, dp(150)).apply { topMargin = dp(10) })
                 if (s.optString("texte").isNotBlank()) corps.addView(paragraphe(s.optString("texte")))
                 bouton("▶  " + Textes.t("Regarder")) { dlg.dismiss(); a.startActivity(Intent(a, VideoActivity::class.java).putExtra("id", id)) }

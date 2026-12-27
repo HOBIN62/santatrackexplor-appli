@@ -41,6 +41,11 @@ object MiseAJour {
 
     /** Une vérification est en cours (évite deux fenêtres en même temps). */
     @Volatile private var enCours = false
+    /** Une recherche demandée depuis le menu attend la réponse de la vérification déjà partie. */
+    @Volatile private var demandee = false
+    @Volatile private var telecharge = false
+    /** Mise à jour reçue pendant que l'appli n'était plus à l'écran : installée au retour. */
+    @Volatile private var enAttente: File? = null
 
     private val principal = Handler(Looper.getMainLooper())
 
@@ -51,6 +56,11 @@ object MiseAJour {
     @JvmStatic
     fun verifierAuDemarrage(activite: Activity) {
         Textes.init(activite)
+        enAttente?.let { f ->
+            enAttente = null
+            if (f.exists()) { lancerInstallation(activite, f); return }
+        }
+        menage(activite)
         val p = activite.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         // abs : si l'heure du téléphone a été reculée, on vérifie quand même
         if (Math.abs(System.currentTimeMillis() - p.getLong(PREF_DERNIERE, 0L)) < INTERVALLE) return
@@ -63,6 +73,20 @@ object MiseAJour {
         Textes.init(activite)
         Toast.makeText(activite, Textes.t("Recherche d'une mise à jour…"), Toast.LENGTH_SHORT).show()
         verifier(activite, silencieux = false)
+    }
+
+    /** Où ranger l'APK : l'installateur d'Android 6 ne lit que les fichiers du stockage partagé. */
+    private fun dossier(c: Context): File =
+            File((if (Build.VERSION.SDK_INT < 24) c.externalCacheDir else null) ?: c.cacheDir, "maj")
+
+    /** Efface l'APK d'une ancienne mise à jour (150 Mo) ; un fichier récent sert peut-être encore à l'installation. */
+    private fun menage(c: Context) {
+        if (telecharge) return
+        try {
+            dossier(c).listFiles()?.forEach {
+                if (Math.abs(System.currentTimeMillis() - it.lastModified()) > 3600 * 1000L) it.delete()
+            }
+        } catch (e: Exception) { }
     }
 
     private fun versionInstallee(context: Context): Long {
@@ -78,7 +102,8 @@ object MiseAJour {
     }
 
     private fun verifier(activite: Activity, silencieux: Boolean) {
-        if (enCours && silencieux) return
+        if (!silencieux) demandee = true
+        if (enCours) return
         enCours = true
         Thread {
             val v = try {
@@ -97,17 +122,19 @@ object MiseAJour {
             }
             principal.post {
                 enCours = false
+                val parler = demandee
+                demandee = false
                 if (activite.isFinishing || activite.isDestroyed) return@post
                 // sans réponse (pas d'internet), on réessaiera à la prochaine ouverture
                 if (v != null) activite.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                         .putLong(PREF_DERNIERE, System.currentTimeMillis()).apply()
                 val installee = try { versionInstallee(activite) } catch (e: Exception) { Long.MAX_VALUE }
                 when {
-                    v == null -> if (!silencieux) Toast.makeText(activite,
+                    v == null -> if (parler) Toast.makeText(activite,
                             Textes.t("Impossible de vérifier : pas de connexion ?"), Toast.LENGTH_LONG).show()
-                    v.code <= installee -> if (!silencieux) Toast.makeText(activite,
+                    v.code <= installee -> if (parler) Toast.makeText(activite,
                             Textes.t("Tu as déjà la dernière version 👍"), Toast.LENGTH_LONG).show()
-                    silencieux && reportee(activite, v) -> Unit
+                    !parler && reportee(activite, v) -> Unit
                     else -> proposer(activite, v)
                 }
             }
@@ -137,18 +164,31 @@ object MiseAJour {
             AlertDialog.Builder(activite)
                     .setTitle(Textes.t("Une autorisation est nécessaire"))
                     .setMessage(Textes.t("Android doit autoriser SantaTrackExplor à installer ses mises à jour.") + "\n\n" +
-                            Textes.t("Active « Autoriser cette source » sur l'écran suivant, puis reviens et appuie à nouveau sur « Rechercher une mise à jour » dans le menu."))
+                            Textes.t("Active « Autoriser cette source » sur l'écran suivant, puis reviens : la mise à jour te sera proposée à nouveau."))
                     .setPositiveButton(Textes.t("Ouvrir les réglages")) { _, _ ->
+                        // au retour, la mise à jour est reproposée tout de suite (la télé n'a pas de menu)
+                        activite.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(PREF_DERNIERE).apply()
                         try {
                             activite.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                     Uri.parse("package:" + activite.packageName)))
                         } catch (e: Exception) {
+                            Toast.makeText(activite, Textes.t("Ouvre les réglages de l'appareil et autorise SantaTrackExplor à installer des applications."), Toast.LENGTH_LONG).show()
                         }
                     }
                     .setNegativeButton(Textes.t("Annuler"), null)
                     .show()
             return
         }
+
+        if (telecharge) return
+        val dossier = dossier(activite).apply { mkdirs() }
+        val libre = dossier.usableSpace
+        if (libre in 1 until v.taille + 50L * 1024 * 1024) {
+            Toast.makeText(activite, Textes.t("Pas assez de place sur l'appareil : libère environ {n} Mo, puis réessaie.",
+                    "n" to (v.taille + 50L * 1024 * 1024 - libre) / (1024 * 1024) + 1), Toast.LENGTH_LONG).show()
+            return
+        }
+        telecharge = true
 
         val barre = ProgressBar(activite, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
         val texte = TextView(activite).apply { text = Textes.t("Téléchargement… {n} %", "n" to 0) }
@@ -169,7 +209,6 @@ object MiseAJour {
                 .show()
 
         Thread {
-            val dossier = File(activite.cacheDir, "maj").apply { mkdirs() }
             val fichier = File(dossier, "SantaTrackExplor.apk")
             val ok = try {
                 val url = URL(v.apk)
@@ -178,7 +217,7 @@ object MiseAJour {
                 c.connectTimeout = 15_000
                 c.readTimeout = 30_000
                 val empreinte = MessageDigest.getInstance("SHA-256")
-                val total = c.contentLengthLong.takeIf { it > 0 } ?: v.taille
+                val total = c.getHeaderField("Content-Length")?.trim()?.toLongOrNull()?.takeIf { it > 0 } ?: v.taille
                 c.inputStream.use { entree ->
                     fichier.outputStream().use { sortie ->
                         val tampon = ByteArray(64 * 1024)
@@ -206,11 +245,12 @@ object MiseAJour {
                 // le fichier reçu doit être exactement celui qui a été annoncé
                 val recu = empreinte.digest().joinToString("") { "%02x".format(it) }
                 abime = !annule && v.sha256.isNotBlank() && !recu.equals(v.sha256.trim(), ignoreCase = true)
-                if (abime) fichier.delete()
                 !annule && !abime
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 false
             }
+            if (!ok) fichier.delete()
+            telecharge = false
             principal.post {
                 try { dialogue.dismiss() } catch (e: Exception) {}
                 if (annule) return@post
@@ -219,14 +259,20 @@ object MiseAJour {
                             else Textes.t("Le téléchargement a échoué. Réessaie plus tard."), Toast.LENGTH_LONG).show()
                     return@post
                 }
-                lancerInstallation(activite, fichier)
+                // depuis l'arrière-plan, Android bloque l'installateur sans prévenir : on attend le retour dans l'appli
+                if (aLEcran(activite)) lancerInstallation(activite, fichier) else enAttente = fichier
             }
         }.start()
     }
 
+    private fun aLEcran(a: Activity): Boolean = !a.isFinishing && !a.isDestroyed && a.window.decorView.let {
+        it.windowVisibility == android.view.View.VISIBLE && it.isShown
+    }
+
     private fun lancerInstallation(activite: Activity, fichier: File) {
         try {
-            val uri = FileProvider.getUriForFile(activite, activite.packageName + ".maj", fichier)
+            val uri = if (Build.VERSION.SDK_INT < 24) Uri.fromFile(fichier)
+                    else FileProvider.getUriForFile(activite, activite.packageName + ".maj", fichier)
             val i = Intent(Intent.ACTION_VIEW)
                     .setDataAndType(uri, "application/vnd.android.package-archive")
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)

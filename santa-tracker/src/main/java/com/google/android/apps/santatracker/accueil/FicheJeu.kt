@@ -26,7 +26,9 @@ object FicheJeu {
     /** Ouvre la fiche si le jeu est débloqué, sinon dit quand il s'ouvre. */
     fun ouvrir(a: Activity, jeu: Catalogue.Jeu) {
         if (!Catalogue.estOuvert(jeu, AdminClock.now())) {
-            Toast.makeText(a, Textes.t("Patience ! Cette case s'ouvre le {j} décembre.", "j" to Catalogue.jour(jeu)), Toast.LENGTH_LONG).show()
+            val jour = Catalogue.jour(jeu)
+            Toast.makeText(a, if (jour > 0) Textes.t("Patience ! Cette case s'ouvre le {j} décembre.", "j" to jour)
+                    else Textes.t("Ce jeu n'est pas disponible"), Toast.LENGTH_LONG).show()
             return
         }
         val dlg = Dialog(a)
@@ -50,10 +52,11 @@ object FicheJeu {
         }
         val anim = v.findViewById<LottieAnimationView>(R.id.intro_anim)
         afficher(a, jeu, anim, v.findViewById(R.id.intro_image), boucle = true)
-        v.findViewById<View>(R.id.intro_retour).setOnClickListener { dlg.dismiss() }
+        v.findViewById<TextView>(R.id.intro_retour).apply { text = Textes.t("Retour"); setOnClickListener { dlg.dismiss() } }
         v.setOnClickListener { dlg.dismiss() }
         carte.setOnClickListener { }
-        val jouer = v.findViewById<View>(R.id.intro_jouer)
+        val jouer = v.findViewById<TextView>(R.id.intro_jouer)
+        jouer.text = Textes.t("Jouer")
         appui(jouer)
         jouer.setOnClickListener { dlg.dismiss(); lancer(a, jeu) }
         dlg.show()
@@ -79,8 +82,9 @@ object FicheJeu {
         when (jeu) {
             is Catalogue.Web -> JeuNoelActivity.ouvrir(a, jeu.scene, jeu.paysage)
             is Catalogue.Natif -> try {
-                a.startActivity(SplashActivity.getIntent(a, R.drawable.android_game_cards_rocket_sleigh,
-                        jeu.titreRes, jeu.module, jeu.fondSplash, jeu.paysage, null, null, a.packageName, jeu.classe))
+                a.startActivity(SplashActivity.getIntent(a, -1,
+                        jeu.titreRes, jeu.module, jeu.fondSplash, jeu.paysage, null, null, a.packageName, jeu.classe)
+                        .putExtra(SplashActivity.EXTRA_DESSIN, Catalogue.cheminCarte(jeu)))
             } catch (e: Exception) {
                 Toast.makeText(a, Textes.t("Ce jeu n'est pas disponible"), Toast.LENGTH_SHORT).show()
             }

@@ -139,10 +139,15 @@ class AccueilActivity : AppCompatActivity() {
         traiterIntent(intent)
     }
 
+    /** Une notification ou le widget ouvre la carte : pas de décollage par-dessus. */
+    private var versCarte = false
+
     private fun traiterIntent(i: Intent?) {
         if (i?.getBooleanExtra(EXTRA_TRACKER, false) == true) {
             i.removeExtra(EXTRA_TRACKER)
-            nuit.post { ouvrirTracker() }
+            // la carte d'abord ; le spectacle du décollage attendra le retour sur l'accueil
+            versCarte = true
+            nuit.post { if (!ouvrirTracker()) versCarte = false }
         }
     }
 
@@ -165,7 +170,8 @@ class AccueilActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
-        if (!DecollageActivity.enCours) nuit.actif = false
+        if (!DecollageActivity.enCours && !decollageLance) nuit.actif = false
+        versCarte = false
         musique?.pause()
         horloge.removeCallbacks(tic)
         super.onPause()
@@ -206,7 +212,7 @@ class AccueilActivity : AppCompatActivity() {
                 phrase.visibility = View.GONE
                 compte.visibility = View.GONE
                 duo.visibility = View.GONE
-                if (!decollageVu()) { lancerDecollage(0L); return }
+                if (!decollageVu() && !versCarte) { lancerDecollage(0L); return }
                 if (direct.visibility != View.VISIBLE) {
                     direct.visibility = View.VISIBLE
                     placerBouton()
@@ -287,15 +293,18 @@ class AccueilActivity : AppCompatActivity() {
         } catch (e: Exception) { }
     }
 
-    private fun ouvrirTracker() {
+    /** Vrai si la carte s'ouvre. */
+    private fun ouvrirTracker(): Boolean {
         if (Tournee.etat(this) !is Tournee.Etat.EnCours) {
             Toast.makeText(this, Textes.t("Le suivi commence le 24 décembre au départ du père Noël."), Toast.LENGTH_LONG).show()
-            return
+            return false
         }
-        try {
+        return try {
             startActivity(Intent().setClassName(this, "com.google.android.apps.santatracker.tracker.ui.TrackerActivity"))
+            true
         } catch (e: Exception) {
             Toast.makeText(this, Textes.t("Impossible d'ouvrir la carte"), Toast.LENGTH_SHORT).show()
+            false
         }
     }
 

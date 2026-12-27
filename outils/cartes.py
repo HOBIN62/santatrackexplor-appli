@@ -24,6 +24,8 @@ def dist(a, b, c, d):
     p = math.pi / 180
     return math.acos(max(-1, min(1, math.sin(a*p)*math.sin(c*p) + math.cos(a*p)*math.cos(c*p)*math.cos((b-d)*p))))
 notes = {l: json.loads(git(f'_messages_postcards/{l}.json') or '{}') for l in ['fr', 'en', 'es', 'de', 'it']}
+# les cartes sans mot chez Google ont le nôtre
+NOS_NOTES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cartes_notes.json'), encoding='utf-8'))
 cartes = []
 for i in ids:
     if i in idx:
@@ -32,7 +34,7 @@ for i in ids:
         ville, lat, lng = HORS[i]
         e = min(range(len(route)), key=lambda k: dist(lat, lng, route[k]['location']['lat'], route[k]['location']['lng']))
     cartes.append({'id': i, 'ville': ville, 'etape': e, 'lat': lat, 'lng': lng,
-                   'notes': {l: notes[l].get('postcard_note_' + i, {}).get('message', '') for l in notes}})
+                   'notes': {l: notes[l].get('postcard_note_' + i, {}).get('message', '') or NOS_NOTES.get(i, {}).get(l, '') for l in notes}})
     im = Image.open(os.path.join(SRC, 'static/img/postcards', i + '.jpg')).convert('RGB')
     im.resize((1200, int(1200 * im.height / im.width)), Image.LANCZOS).save(os.path.join(OUT, i + '.webp'), 'WEBP', quality=82, method=6)
 cartes.sort(key=lambda c: (c['etape'], c['id']))

@@ -47,7 +47,8 @@ class SuiviDirectService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_ARRETER) {
-            prefs(this).edit().putLong(PREF_ARRETE, AdminClock.takeoffTime()).apply()
+            // hors tournée, ne rien retenir : sinon le suivi ne démarrerait pas tout seul l'an prochain
+            if (Tournee.proche(this, AVANCE)) prefs(this).edit().putLong(PREF_ARRETE, AdminClock.takeoffTime()).apply()
             arreter()
             return START_NOT_STICKY
         }
@@ -87,8 +88,14 @@ class SuiviDirectService : Service() {
                     .setContentText(Textes.t("Joyeux Noël ! Rendez-vous l'année prochaine."))
                     .setContentIntent(ouvrirAppli(this))
                     .setAutoCancel(true)
+                    .setOnlyAlertOnce(true)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                     .build())
+            return false
+        }
+        // relancé par Android longtemps après Noël (ou horloge de l'admin remise à l'heure) : on s'arrête
+        if (!Tournee.proche(this, AVANCE)) {
+            arreter()
             return false
         }
         nm.notify(ID, construire(this, etat))
@@ -105,7 +112,9 @@ class SuiviDirectService : Service() {
     companion object {
         const val CANAL = "suivi_direct"
         const val ID = 2412
-        const val ID_FIN = 2512
+        const val ID_FIN = com.google.android.apps.santatracker.accueil.NotifTournee.ID_FIN
+        /** Le suivi ne tourne qu'à partir de deux heures avant le départ. */
+        private const val AVANCE = 2 * 60 * 60 * 1000L
         const val ACTION_ARRETER = "fr.generationcineado.santatrackexplor.ARRETER_SUIVI"
         private const val PREF_ARRETE = "suivi_arrete_pour"
 
@@ -115,7 +124,7 @@ class SuiviDirectService : Service() {
         @JvmStatic
         fun demarrer(context: Context) {
             AdminClock.init(context); Textes.init(context)
-            if (!Tournee.proche(context, 2 * 60 * 60 * 1000L)) {
+            if (!Tournee.proche(context, AVANCE)) {
                 val etat = Tournee.etat(context)
                 val msg = if (etat is Tournee.Etat.Avant)
                     Textes.t("Le suivi en direct démarrera le 24 décembre, au départ du père Noël.")

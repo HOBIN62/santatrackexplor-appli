@@ -64,11 +64,14 @@ class WidgetTournee : AppWidgetProvider() {
             }
         }
 
-        /** Prochaine mise à jour : toutes les 2 min pendant la tournée, sinon au bon moment. */
+        /** Prochaine mise à jour : à la prochaine arrivée ou au prochain départ pendant la tournée, sinon au bon moment. */
         private fun programmer(context: Context, etat: Tournee.Etat) {
             val reel = System.currentTimeMillis()
             val delai = when (etat) {
-                is Tournee.Etat.EnCours -> 2 * 60 * 1000L
+                is Tournee.Etat.EnCours -> {
+                    val prochain = if (etat.enVol) etat.prochaine?.arrivee else etat.actuelle.depart
+                    ((prochain?.let { AdminClock.toReal(it) } ?: 0L) - reel + 1000L).coerceIn(5_000L, 2 * 60 * 1000L)
+                }
                 is Tournee.Etat.Avant -> {
                     val reste = AdminClock.toReal(etat.depart) - reel
                     when {
@@ -79,8 +82,9 @@ class WidgetTournee : AppWidgetProvider() {
                 }
                 else -> 6 * 3600 * 1000L
             }
+            val mini = if (etat is Tournee.Etat.EnCours) 5_000L else 30_000L
             context.getSystemService(AlarmManager::class.java)
-                    ?.set(AlarmManager.RTC, reel + delai.coerceAtLeast(30_000L), alarme(context))
+                    ?.set(AlarmManager.RTC, reel + delai.coerceAtLeast(mini), alarme(context))
         }
 
         private fun joursAvant(depart: Long): Int {

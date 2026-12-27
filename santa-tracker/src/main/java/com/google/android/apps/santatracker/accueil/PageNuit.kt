@@ -21,8 +21,14 @@ object PageNuit {
 
     fun dp(a: Activity, v: Int) = (v * a.resources.displayMetrics.density).toInt()
 
-    /** Construit la page et renvoie le conteneur où ajouter le contenu. */
-    fun construire(a: Activity, titre: String, sousTitre: String): LinearLayout {
+    private const val REPERE = "page_nuit"
+
+    /**
+     * Construit la page et renvoie le conteneur où ajouter le contenu.
+     * Une page reconstruite (retour d'un jeu, cadeau coché…) reste où l'enfant l'avait laissée, sauf si [garder] est faux.
+     */
+    fun construire(a: Activity, titre: String, sousTitre: String, garder: Boolean = true): LinearLayout {
+        val position = if (garder) a.window.decorView.findViewWithTag<ScrollView>(REPERE)?.scrollY ?: 0 else 0
         val tele = Tele.estTele(a)
         // sur la télé (espace admin), la page reste centrée
         val marge = if (!tele) dp(a, 16) else maxOf(dp(a, 48), (a.resources.displayMetrics.widthPixels - dp(a, 640)) / 2)
@@ -34,7 +40,7 @@ object PageNuit {
         }
         val neige = NeigeView(a)
         racine.addView(neige, FrameLayout.LayoutParams(-1, -1))
-        val defil = ScrollView(a).apply { isFillViewport = true; clipToPadding = false }
+        val defil = ScrollView(a).apply { isFillViewport = true; clipToPadding = false; tag = REPERE }
         val contenu = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(marge, dp(a, 70), marge, dp(a, 28))
@@ -49,7 +55,8 @@ object PageNuit {
             gravity = Gravity.CENTER; setPadding(0, dp(a, 4), 0, dp(a, 18))
         })
         defil.addView(contenu, ViewGroup.LayoutParams(-1, -2))
-        racine.addView(defil, FrameLayout.LayoutParams(-1, -1))
+        val lpD = FrameLayout.LayoutParams(-1, -1)
+        racine.addView(defil, lpD)
 
         val retour = TextView(a).apply {
             text = "‹"; textSize = 30f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
@@ -76,8 +83,13 @@ object PageNuit {
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             lpR.topMargin = dp(a, 14) + b.top; retour.layoutParams = lpR
             contenu.setPadding(marge, dp(a, 70) + b.top, marge, dp(a, 28) + b.bottom)
+            // le clavier pousse la page au lieu de cacher ce qu'on écrit
+            val clavier = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            if (lpD.bottomMargin != clavier) { lpD.bottomMargin = clavier; defil.layoutParams = lpD }
             insets
         }
+        ViewCompat.requestApplyInsets(racine)
+        if (position > 0) defil.post { defil.scrollTo(0, position) }
         return contenu
     }
 

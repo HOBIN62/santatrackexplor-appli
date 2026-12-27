@@ -67,22 +67,29 @@ open class CalendrierActivity : AppCompatActivity() {
 
     private fun arreterAnimations() { animations.forEach { it.cancel() }; animations.clear() }
 
+    private var sousTitre: TextView? = null
+
+    private fun phraseDuHaut(): String {
+        val maintenant = AdminClock.now()
+        val jour = Avent.jour(maintenant)
+        return when {
+            Avent.porteDuJour(this, maintenant) != null -> Textes.t("Ouvre la case du jour !")
+            jour == 0 -> Textes.t("La première case s'ouvre le 1er décembre")
+            jour < 24 -> Textes.t("Reviens demain pour la prochaine surprise !")
+            Avent.ouvertes(this, maintenant).size < 24 -> Textes.t("Il reste des portes à ouvrir !")
+            else -> Textes.t("Toutes les cases sont ouvertes")
+        }
+    }
+
     private fun afficher() {
         Textes.init(this); Distant.init(this)
         arreterAnimations()
         ouvertureEnCours = false
         val maintenant = AdminClock.now()
-        val jour = Avent.jour(maintenant)
         val vues = Avent.ouvertes(this, maintenant)
         val duJour = Avent.porteDuJour(this, maintenant)
-        val c = PageNuit.construire(this, Textes.t("Calendrier de l'avent"),
-                when {
-                    duJour != null -> Textes.t("Ouvre la case du jour !")
-                    jour == 0 -> Textes.t("La première case s'ouvre le 1er décembre")
-                    jour < 24 -> Textes.t("Reviens demain pour la prochaine surprise !")
-                    vues.size < 24 -> Textes.t("Il reste des portes à ouvrir !")
-                    else -> Textes.t("Toutes les cases sont ouvertes")
-                })
+        val c = PageNuit.construire(this, Textes.t("Calendrier de l'avent"), phraseDuHaut(), garder = false)
+        sousTitre = c.getChildAt(1) as? TextView
         c.clipChildren = false
         defil = c.parent as? ScrollView
         compteur = TextView(this).apply {
@@ -182,6 +189,7 @@ open class CalendrierActivity : AppCompatActivity() {
         if (j == Avent.jour(AdminClock.now())) RappelAvent.effacer(this)
         remplir(interieur, j)
         majCompteur()
+        sousTitre?.text = phraseDuHaut()
         case.translationZ = dp(10).toFloat()
         porte.pivotX = 0f; porte.pivotY = porte.height / 2f
         porte.cameraDistance = 9000 * resources.displayMetrics.density

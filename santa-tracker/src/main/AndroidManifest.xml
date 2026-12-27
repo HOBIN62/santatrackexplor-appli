@@ -17,6 +17,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- SantaTrackExplor : Android 11+ cache la voix du téléphone sans cette déclaration (histoires à écouter) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -124,7 +131,7 @@
         <activity
             android:name=".accueil.DecollageActivity"
             android:exported="false"
-            android:screenOrientation="portrait"
+            android:screenOrientation="behind"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
 

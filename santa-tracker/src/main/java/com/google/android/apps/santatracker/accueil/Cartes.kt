@@ -58,7 +58,8 @@ object Cartes {
         val gardees = prefs(c).getStringSet("recues_${annee()}", emptySet())!!
         val cartes = toutes(c)
         return when (Tournee.etat(c, maintenant)) {
-            Tournee.Etat.Apres -> cartes.map { it.id }.toSet()
+            // installée après la tournée : l'album commence vide, comme le reste de l'année
+            Tournee.Etat.Apres -> if (dejaLa(c, annee())) cartes.map { it.id }.toSet() else gardees
             is Tournee.Etat.EnCours -> {
                 val e = Tournee.etapes(c)
                 val t = maintenant - AdminClock.routeShift()

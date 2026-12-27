@@ -1,0 +1,30 @@
+{
+ "bikini": {
+  "fr": "Petite halte sur l'atoll de Bikini ! J'ai gardé mon bonnet, mais j'ai enlevé mes bottes : le sable est si doux. Les rennes, eux, ont fait la course avec les poissons du lagon.",
+  "en": "A quick stop on Bikini Atoll! I kept my hat on but took off my boots, because the sand is so soft. The reindeer raced the fish in the lagoon.",
+  "es": "¡Una paradita en el atolón de Bikini! Me dejé el gorro, pero me quité las botas: la arena es muy suave. Los renos echaron una carrera con los peces de la laguna.",
+  "de": "Ein kurzer Halt auf dem Bikini-Atoll! Die Mütze blieb auf, aber die Stiefel habe ich ausgezogen, so weich ist der Sand. Die Rentiere sind mit den Fischen in der Lagune um die Wette gelaufen.",
+  "it": "Una piccola sosta sull'atollo di Bikini! Ho tenuto il cappello, ma mi sono tolto gli stivali: la sabbia è così morbida. Le renne hanno fatto a gara con i pesci della laguna."
+ },
+ "majuro": {
+  "fr": "Me voici à Majuro, un long ruban d'îles posé sur l'océan Pacifique. Vu du traîneau, on dirait un collier de lumières ! J'ai déposé les cadeaux sans réveiller personne.",
+  "en": "Here I am in Majuro, a long ribbon of islands resting on the Pacific Ocean. From the sleigh it looks like a necklace of lights! I left the presents without waking anyone.",
+  "es": "Aquí estoy, en Majuro, una larga cinta de islas sobre el océano Pacífico. ¡Desde el trineo parece un collar de luces! Dejé los regalos sin despertar a nadie.",
+  "de": "Hier bin ich auf Majuro, einem langen Band aus Inseln im Pazifischen Ozean. Vom Schlitten aus sieht es aus wie eine Lichterkette! Die Geschenke habe ich verteilt, ohne jemanden zu wecken.",
+  "it": "Eccomi a Majuro, un lungo nastro di isole sull'oceano Pacifico. Dalla slitta sembra una collana di luci! Ho lasciato i regali senza svegliare nessuno."
+ },
+ "atafu": {
+  "fr": "Atafu est si petite que Rudolphe a failli la rater ! Heureusement, son nez rouge éclaire bien les vagues. Les enfants d'ici ont droit à un gros bisou du père Noël.",
+  "en": "Atafu is so tiny that Rudolph almost missed it! Luckily his red nose lights up the waves. The children here get a big kiss from Santa.",
+  "es": "¡Atafu es tan pequeña que Rudolph casi pasa de largo! Por suerte, su nariz roja ilumina muy bien las olas. Los niños de aquí reciben un gran beso de Papá Noel.",
+  "de": "Atafu ist so klein, dass Rudolph fast vorbeigeflogen wäre! Zum Glück leuchtet seine rote Nase hell über die Wellen. Die Kinder hier bekommen einen dicken Kuss vom Weihnachtsmann.",
+  "it": "Atafu è così piccola che Rudolph stava per non vederla! Per fortuna il suo naso rosso illumina bene le onde. I bambini di qui ricevono un grosso bacio da Babbo Natale."
+ },
+ "suva": {
+  "fr": "Bula ! C'est ainsi qu'on dit bonjour à Suva, aux îles Fidji. L'air sent bon les fleurs et les rennes ont voulu goûter une noix de coco. Direction la prochaine ville !",
+  "en": "Bula! That's how you say hello in Suva, in the Fiji Islands. The air smells of flowers and the reindeer wanted to taste a coconut. Off to the next city!",
+  "es": "¡Bula! Así se dice hola en Suva, en las islas Fiyi. El aire huele a flores y los renos quisieron probar un coco. ¡Rumbo a la próxima ciudad!",
+  "de": "Bula! So sagt man Hallo in Suva auf den Fidschi-Inseln. Die Luft duftet nach Blumen, und die Rentiere wollten unbedingt eine Kokosnuss probieren. Auf zur nächsten Stadt!",
+  "it": "Bula! Così si dice ciao a Suva, nelle isole Figi. L'aria profuma di fiori e le renne hanno voluto assaggiare una noce di cocco. Via verso la prossima città!"
+ }
+}

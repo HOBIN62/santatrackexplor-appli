@@ -112,7 +112,7 @@ class LettreActivity : AppCompatActivity() {
     private fun afficher() {
         val a = this
         val p = PN.prefs(a)
-        val c = PageNuit.construire(a, Textes.t("Ma lettre"), Textes.t("Écris au père Noël, il te répondra"))
+        val c = PageNuit.construire(a, Textes.t("Ma lettre"), Textes.t("Écris au père Noël, il te répondra"), garder = false)
         val reponse = p.getString("reponse", null)
         if (reponse != null) {
             c.addView(carteReponse(reponse))
@@ -146,10 +146,11 @@ class LettreActivity : AppCompatActivity() {
             val corps = texte.text.toString().trim()
             if (corps.length < 3) { Toast.makeText(a, Textes.t("Écris d'abord quelques mots au père Noël !"), Toast.LENGTH_SHORT).show(); return@bouton }
             val nom = prenom.text.toString().trim()
-            p.edit().putString("prenom", nom).putString("lettre", corps).remove("brouillon").apply()
+            // la réponse est gardée tout de suite : elle sera là même si l'enfant quitte la page avant la fin
+            p.edit().putString("prenom", nom).putString("lettre", corps).putString("reponse", reponse(nom, corps)).remove("brouillon").apply()
             // la lettre s'envole…
             feuille.animate().translationY(-PN.dp(a, 600).toFloat()).rotation(-12f).scaleX(0.3f).scaleY(0.3f).alpha(0f)
-                    .setDuration(1100).withEndAction { attente(c, nom, corps) }.start()
+                    .setDuration(1100).withEndAction { attente(c) }.start()
         }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = PN.dp(a, 18) })
         texte.addTextChangedListener(object : android.text.TextWatcher {
             override fun afterTextChanged(s: android.text.Editable?) { p.edit().putString("brouillon", s.toString()).apply() }
@@ -159,7 +160,7 @@ class LettreActivity : AppCompatActivity() {
     }
 
     /** Le père Noël danse pendant qu'il écrit sa réponse. */
-    private fun attente(c: LinearLayout, nom: String, corps: String) {
+    private fun attente(c: LinearLayout) {
         val a = this
         while (c.childCount > 2) c.removeViewAt(2)
         val anim = LottieAnimationView(a).apply {
@@ -170,11 +171,7 @@ class LettreActivity : AppCompatActivity() {
             text = Textes.t("Ta lettre est arrivée au pôle Nord !\nLe père Noël est en train de te répondre…")
             textSize = 17f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
         })
-        val rep = reponse(nom, corps)
-        h.postDelayed({
-            PN.prefs(a).edit().putString("reponse", rep).apply()
-            if (!isFinishing) afficher()
-        }, 5200)
+        h.postDelayed({ if (!isFinishing) afficher() }, 5200)
     }
 
     private fun carteReponse(texte: String): View {
@@ -311,6 +308,7 @@ class HistoireActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Textes.init(this)
         h = Histoires.toutes[intent.getIntExtra("n", 0).coerceIn(0, Histoires.toutes.size - 1)]
         val c = PageNuit.construire(this, h.titre, "")
         ecouter = PN.bouton(this, Textes.t("🔊  Écouter l'histoire"), 0x33FFFFFF) { basculer() }
@@ -331,7 +329,21 @@ class HistoireActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             val r = tts?.setLanguage(loc) ?: TextToSpeech.LANG_NOT_SUPPORTED
             pret = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
             tts?.setSpeechRate(0.92f); tts?.setPitch(0.95f)
+            // fin de l'histoire : le bouton redevient « Écouter »
+            tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                override fun onStart(id: String?) {}
+                override fun onDone(id: String?) { if (id == dernier) finLecture() }
+                @Deprecated("Deprecated in Java")
+                override fun onError(id: String?) { finLecture() }
+            })
         }
+    }
+
+    /** Le numéro du dernier morceau de l'histoire en cours de lecture. */
+    @Volatile private var dernier = ""
+
+    private fun finLecture() = runOnUiThread {
+        if (lecture) { lecture = false; ecouter.text = Textes.t("🔊  Écouter l'histoire") }
     }
 
     private fun basculer() {
@@ -339,6 +351,7 @@ class HistoireActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         if (lecture) { tts?.stop(); lecture = false; ecouter.text = Textes.t("🔊  Écouter l'histoire"); return }
         lecture = true; ecouter.text = Textes.t("⏸  Arrêter")
         val morceaux = (h.titre + ".\n\n" + h.texte).split("\n\n")
+        dernier = "h${morceaux.size - 1}"
         morceaux.forEachIndexed { i, m -> tts?.speak(m, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "h$i") }
     }
 
@@ -397,6 +410,7 @@ class MusiquesActivity : AppCompatActivity() {
         }
         lecteur?.release(); lecteur = null
         if (enCours >= 0) lignes[enCours].text = "▶"
+        enCours = -1
         try {
             lecteur = MediaPlayer().apply {
                 assets.openFd("noel/st/v2026/audio/${morceaux[i].third}.ogg").use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
@@ -425,6 +439,12 @@ class VideosActivity : AppCompatActivity() {
                 "office" to Textes.t("Farce au bureau"), "onvacation" to Textes.t("Toujours en vadrouille"), "reload" to Textes.t("Rechargement de cadeaux"),
                 "satellite" to Textes.t("Le satellite"), "selfies" to Textes.t("Selfies du père Noël"), "slackingoff" to Textes.t("Moment de détente"),
                 "temptation" to Textes.t("Tentation"), "tired" to Textes.t("Un renne fatigué"), "workshop" to Textes.t("L'atelier du père Noël"))
+
+        /** Les vidéos sans image à elles : un dessin du village qui va avec. */
+        private val dessins = mapOf("comroom" to "commandcentre", "jingle" to "jamband", "office" to "briefing",
+                "onvacation" to "postcard", "reload" to "presentdrop", "satellite" to "citylights", "selfies" to "santaselfie",
+                "slackingoff" to "playground", "temptation" to "callfromsanta", "tired" to "runner", "workshop" to "buildandbolt")
+        fun image(id: String) = "noel/st/v2026/img/scenes/${dessins[id] ?: id}_2x.png"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -442,7 +462,7 @@ class VideosActivity : AppCompatActivity() {
                 val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
                 val cadre = FrameLayout(this)
                 val img = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-                try { assets.open("noel/st/v2026/img/scenes/${id}_2x.png").use { img.setImageBitmap(BitmapFactory.decodeStream(it)) } } catch (e: Exception) { }
+                try { assets.open(image(id)).use { img.setImageBitmap(BitmapFactory.decodeStream(it)) } } catch (e: Exception) { }
                 cadre.addView(img, FrameLayout.LayoutParams(-1, -1))
                 cadre.addView(TextView(this).apply {
                     text = "▶"; textSize = 20f; setTextColor(Color.WHITE); gravity = Gravity.CENTER

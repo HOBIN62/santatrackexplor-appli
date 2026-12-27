@@ -114,7 +114,9 @@ class SplashActivity : AppCompatActivity() {
         activityClassName = intent.getStringExtra(EXTRA_CLASS_NAME)
         val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-        if (isLandscape != gameIsLandscape) {
+        // en écran partagé, Android ignore la rotation demandée : on lance le jeu quand même
+        val partage = android.os.Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode
+        if (isLandscape != gameIsLandscape && !partage) {
             requestedOrientation = if (gameIsLandscape) {
                 ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             } else {
@@ -140,6 +142,18 @@ class SplashActivity : AppCompatActivity() {
             }
         } else {
             Glide.with(splash_image.context).load(splashImageUrl).into(splash_image)
+        }
+
+        // SantaTrackExplor : le dessin du jeu choisi (sa carte animée)
+        intent.getStringExtra(EXTRA_DESSIN)?.let { dessin ->
+            com.airbnb.lottie.LottieCompositionFactory.fromAsset(this, dessin).addListener { composition ->
+                if (isFinishing || isDestroyed) return@addListener
+                splash_image.setImageDrawable(com.airbnb.lottie.LottieDrawable().apply {
+                    setComposition(composition)
+                    repeatCount = com.airbnb.lottie.LottieDrawable.INFINITE
+                    playAnimation()
+                })
+            }
         }
 
         val splashScreenColorId = intent.getIntExtra(EXTRA_SPLASH_SCREEN_COLOR_ID, -1)
@@ -310,6 +324,8 @@ class SplashActivity : AppCompatActivity() {
         const val MIN_PROGRESS_DETERMINATE_PERC = 0.05f
 
         private const val EXTRA_DYNAMIC_FEATURE_NAME_ID = "extra_dynamic_feature_name_id"
+        /** SantaTrackExplor : chemin (assets) du dessin animé du jeu. */
+        const val EXTRA_DESSIN = "extra_dessin"
         private const val EXTRA_SPLASH_IMAGE_ID = "extra_splash_image_id"
         private const val EXTRA_SPLASH_IMAGE_URL = "extra_splash_image_url"
         private const val EXTRA_SPLASH_TITLE_ID = "extra_splash_title_id"

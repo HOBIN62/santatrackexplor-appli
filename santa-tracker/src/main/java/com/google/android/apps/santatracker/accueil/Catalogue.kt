@@ -181,7 +181,7 @@ object Catalogue {
         }
     }
 
-    fun texteOuverture(j: Jeu): String = Textes.t("Le {j} déc.", "j" to jour(j))
+    fun texteOuverture(j: Jeu): String = if (jour(j) == 0) Textes.t("Bientôt") else Textes.t("Le {j} déc.", "j" to jour(j))
 
     /** Le jeu mis en avant aujourd'hui : le dernier débloqué en décembre. */
     fun jeuDuJour(maintenant: Long): Jeu {

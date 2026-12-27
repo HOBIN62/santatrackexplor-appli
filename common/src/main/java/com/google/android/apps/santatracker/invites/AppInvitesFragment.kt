@@ -75,7 +75,7 @@ class AppInvitesFragment : Fragment() {
         private const val TAG = "AppInvitesFragment"
         private const val FRAGMENT_TAG = "AppInvitesFragment"
 
-        val BASE_URI: Uri = Uri.parse("https://test.generationcineado.fr/")
+        val BASE_URI: Uri = Uri.parse("https://noel.generationcineado.fr/")
 
         @JvmStatic
         fun getInstance(activity: FragmentActivity): AppInvitesFragment? {

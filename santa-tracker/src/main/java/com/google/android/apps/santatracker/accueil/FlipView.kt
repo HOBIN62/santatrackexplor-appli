@@ -55,6 +55,9 @@ class FlipView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         for (i in 0 until 9) if (s[i] != chiffres[i]) {
             anciens[i] = chiffres[i]; chiffres[i] = s[i]; bascule[i] = now
         }
+        // lu à voix haute par TalkBack (sans les secondes, pour ne pas changer sans arrêt)
+        val lu = "$j ${etiquettes[0]}, $hh ${etiquettes[1]}, $mm ${etiquettes[2]}"
+        if (lu != contentDescription) contentDescription = lu
         invalidate()
     }
 

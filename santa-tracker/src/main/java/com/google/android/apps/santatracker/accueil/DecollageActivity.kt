@@ -33,6 +33,9 @@ class DecollageActivity : Activity() {
     }
 
     private lateinit var web: WebView
+    private val h = android.os.Handler(android.os.Looper.getMainLooper())
+    /** Page restée bloquée (vieux WebView, erreur) : on rend l'accueil à l'enfant. */
+    private val secours = Runnable { terminer() }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,8 +74,34 @@ class DecollageActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() { }
 
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+        web.evaluateJavascript("window.reprise && window.reprise()", null)
+        h.removeCallbacks(secours)
+        h.postDelayed(secours, 30_000)
+    }
+
+    /** Appli quittée pendant le spectacle : l'image et les sons s'arrêtent, et reprennent au retour. */
+    override fun onPause() {
+        h.removeCallbacks(secours)
+        web.evaluateJavascript("window.pause && window.pause()", null)
+        web.onPause()
+        super.onPause()
+    }
+
+    private fun terminer() {
+        if (isFinishing) return
+        reveler()
+        finish()
+        overridePendingTransition(0, android.R.anim.fade_out)
+    }
+
+    private fun reveler() { val f = surBouton; surBouton = null; f?.invoke() }
+
     override fun onDestroy() {
         enCours = false
+        if (isFinishing) surBouton = null
         try { web.destroy() } catch (e: Exception) { }
         super.onDestroy()
     }
@@ -96,14 +125,9 @@ class DecollageActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun revelerBouton() { runOnUiThread { surBouton?.invoke() } }
+        fun revelerBouton() { runOnUiThread { reveler() } }
 
         @JavascriptInterface
-        fun fin() {
-            runOnUiThread {
-                finish()
-                overridePendingTransition(0, android.R.anim.fade_out)
-            }
-        }
+        fun fin() { runOnUiThread { terminer() } }
     }
 }

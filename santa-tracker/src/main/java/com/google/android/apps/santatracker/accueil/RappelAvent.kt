@@ -23,6 +23,8 @@ class RappelAvent : BroadcastReceiver() {
         // téléphone redémarré ou appli mise à jour : Android a oublié l'alarme, on la remet
         if (intent.action == ACTION && actif(context)) try { annoncer(context) } catch (e: Exception) { }
         programmer(context)
+        // le décollage et le retour du 24 aussi (la télé n'a pas ces notifications)
+        if (!Tele.estTele(context)) NotifTournee.programmer(context)
     }
 
     private fun annoncer(c: Context) {

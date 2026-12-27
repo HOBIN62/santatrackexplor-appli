@@ -192,6 +192,9 @@ function evenements(z,kk){
   une('bouton', z>=4.45, ()=>{son('elfmaker_win_01',1); A.revelerBouton();});
   une('fin', z>=5.1, ()=>A.fin());
 }
-window.lancer=(debut)=>{const s=performance.now()-debut*1000;(function f(){render((performance.now()-s)/1000);requestAnimationFrame(f)})()};
+window.lancer=(debut)=>{let s=performance.now()-debut*1000,gel=0;const w=SONS['AMB_Wind_5000'];
+ window.pause=()=>{if(!gel){gel=performance.now();window.ventPause=!w.paused;w.pause()}};
+ window.reprise=()=>{if(gel){s+=performance.now()-gel;gel=0;if(window.ventPause){try{w.play()}catch(e){}}}};
+ (function f(){if(!gel)render((performance.now()-s)/1000);requestAnimationFrame(f)})()};
 render(0);
 </script></body></html>
